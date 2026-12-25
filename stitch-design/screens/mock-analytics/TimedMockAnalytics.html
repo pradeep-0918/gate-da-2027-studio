@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timed Mock Test &amp; Analytics — GATE DA 2027 Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Left Navigation Rail (Identical Shell) -->
+    <aside class="w-56 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-lg">DA</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface">GATE DA 2027</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">IIT Madras Studio</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../study-dashboard/StudyDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">space_dashboard</span>
+            <span>Study Dashboard</span>
+          </a>
+          <a href="../theory-reader/TheoryNotesReader.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span>Theory &amp; Playbook</span>
+          </a>
+          <a href="../practice-arena/PracticeArena.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">quiz</span>
+            <span>Practice Arena</span>
+          </a>
+          <a href="../mock-analytics/TimedMockAnalytics.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">monitoring</span>
+            <span>Mocks &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant">GATE 2027 Target</span>
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums">78+ / 100</span>
+        </div>
+        <div class="w-full h-1.5 bg-light-surface-container-high rounded-full overflow-hidden">
+          <div class="h-full bg-light-primary rounded-full" style="width: 68%;"></div>
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">43 days to Feb 2027 exam</span>
+      </div>
+    </aside>
+
+    <!-- Main Mock & Analytics Workspace -->
+    <main class="flex-1 min-w-0 p-page-margin flex flex-col gap-gutter-xl">
+
+      <!-- Page Header -->
+      <header class="flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Timed Mock Test &amp; Analytics</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Configure custom timed drills with authentic GATE DA marking, and diagnose weak subtopics across 14 completed mocks.</p>
+        </div>
+        <a href="../practice-arena/PracticeArena.html" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-lg">Start Full 65-Q Mock (180 min)</span>
+        </a>
+      </header>
+
+      <!-- Custom Mock-Test Builder Card -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Custom Mock-Test Builder</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm">MCQ: +1 / -0.33 · +2 / -0.67</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-mono text-mono-sm">MSQ &amp; NAT: 0 Negative Marking</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-gutter-xl items-end">
+          <!-- Section Picker (7 cols) -->
+          <div class="col-span-7 flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant">Select Syllabus Sections</span>
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Probability and Statistics</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Linear Algebra</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Calculus and Optimization</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Programming, Data Structures and Algorithms</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Database Management and Warehousing</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Machine Learning</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">Artificial Intelligence</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface">General Aptitude</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Duration & Count + Launch (5 cols) -->
+          <div class="col-span-5 flex flex-col gap-gutter-md">
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="mock-duration" class="font-label text-label-md text-light-on-surface-variant">Duration</label>
+                <select id="mock-duration" class="rounded border border-light-outline-variant bg-light-surface-container-low font-body text-body-md text-light-on-surface py-gutter-sm px-gutter-md focus:border-light-primary focus:ring-0">
+                  <option>30 min</option>
+                  <option selected>60 min</option>
+                  <option>90 min</option>
+                  <option>180 min (Full)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="mock-count" class="font-label text-label-md text-light-on-surface-variant">Question Count</label>
+                <select id="mock-count" class="rounded border border-light-outline-variant bg-light-surface-container-low font-body text-body-md text-light-on-surface py-gutter-sm px-gutter-md focus:border-light-primary focus:ring-0">
+                  <option>15 Questions</option>
+                  <option selected>30 Questions</option>
+                  <option>65 Questions (100M)</option>
+                </select>
+              </div>
+            </div>
+            <a href="../practice-arena/PracticeArena.html" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Launch 30-Question Custom Mock</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Grid: Row 1 (Subject Accuracy + Question Type Breakdown + Weak-Subtopic Heatmap) -->
+      <div class="grid grid-cols-12 gap-gutter-xl items-stretch">
+
+        <!-- Accuracy by Subject (5 cols) -->
+        <section class="col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Accuracy by Subject</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Avg 74.6%</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Probability and Statistics</span><span class="font-mono tabular-nums">79.2%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-primary rounded-full" style="width: 79.2%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Linear Algebra</span><span class="font-mono tabular-nums">74.0%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-primary rounded-full" style="width: 74%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Calculus and Optimization</span><span class="font-mono tabular-nums">68.5%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-primary rounded-full" style="width: 68.5%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Programming, Data Structures and Algorithms</span><span class="font-mono tabular-nums">76.1%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-primary rounded-full" style="width: 76.1%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Database Management and Warehousing</span><span class="font-mono text-light-secondary tabular-nums">58.4%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-secondary rounded-full" style="width: 58.4%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Machine Learning</span><span class="font-mono tabular-nums">71.3%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-light-primary rounded-full" style="width: 71.3%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>Artificial Intelligence</span><span class="font-mono text-success tabular-nums">82.0%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-success rounded-full" style="width: 82%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex justify-between font-body text-body-sm"><span>General Aptitude</span><span class="font-mono tabular-nums">84.5%</span></div>
+              <div class="w-full h-2 bg-light-surface-container-high rounded-full"><div class="h-full bg-success rounded-full" style="width: 84.5%;"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MCQ vs MSQ vs NAT Breakdown (3 cols) -->
+        <section class="col-span-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Format Breakdown</h2>
+          <div class="flex flex-col gap-gutter-md">
+            <div class="bg-light-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-light-on-surface">MCQ</span>
+                <span class="font-mono text-mono-sm text-success tabular-nums">78.4% acc</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Net: +41.3M · -4.67M lost</span>
+            </div>
+            <div class="bg-light-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-light-on-surface">MSQ</span>
+                <span class="font-mono text-mono-sm text-light-secondary tabular-nums">56.2% acc</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Net: +18.0M · 0 neg penalty</span>
+            </div>
+            <div class="bg-light-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-light-on-surface">NAT</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums">72.0% acc</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Net: +22.0M · 0 neg penalty</span>
+            </div>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">MSQ partial-option misses are your largest score opportunity (+8.5M).</p>
+        </section>
+
+        <!-- Weak-Subtopic Heatmap (4 cols) -->
+        <section class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Subtopic Heatmap</h2>
+            <span class="font-label text-label-sm text-light-on-surface-variant">12 Core Topics</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="p-gutter-sm rounded-md bg-light-secondary-container text-light-on-secondary-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">SQL NULL</span>
+              <span class="font-mono text-mono-sm tabular-nums">48%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-secondary-container text-light-on-secondary-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">Lasso L1</span>
+              <span class="font-mono text-mono-sm tabular-nums">52%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-tertiary-container text-light-on-tertiary-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">B+ Trees</span>
+              <span class="font-mono text-mono-sm tabular-nums">61%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-tertiary-container text-light-on-tertiary-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">Hessian</span>
+              <span class="font-mono text-mono-sm tabular-nums">64%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-light-tertiary-container text-light-on-tertiary-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">SVM Dual</span>
+              <span class="font-mono text-mono-sm tabular-nums">67%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-primary-tint text-on-primary-tint flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">Mat Lemma</span>
+              <span class="font-mono text-mono-sm tabular-nums">73%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-primary-tint text-on-primary-tint flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">Bayes Odds</span>
+              <span class="font-mono text-mono-sm tabular-nums">79%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-success-container text-on-success-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">Alpha-Beta</span>
+              <span class="font-mono text-mono-sm tabular-nums">84%</span>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-success-container text-on-success-container flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm">DP &amp; DAGs</span>
+              <span class="font-mono text-mono-sm tabular-nums">86%</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-label text-label-sm text-light-on-surface-variant">
+            <span>Red: &lt;55%</span>
+            <span>Amber: 55–70%</span>
+            <span>Green: &gt;80%</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Recent Mistake Log with One-Click Retry -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Recent Mistake Log</h2>
+          <span class="font-label text-label-md text-light-on-surface-variant">One-click retry opens the exact question in Practice Arena</span>
+        </div>
+
+        <!-- COMPONENT: table-interactive -->
+        <div
+          data-component-id="table-interactive"
+          data-component-type="table"
+          data-component-variant="interactive"
+          class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg"
+        >
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" aria-sort="none" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Question &amp; Concept</span></th>
+                <th scope="col" aria-sort="none" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Section</span></th>
+                <th scope="col" aria-sort="none" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Type</span></th>
+                <th scope="col" aria-sort="ascending" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Marks Impact</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Action</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">SQL 3-Valued NULL in NOT IN Subquery</span></td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Database Management and Warehousing</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">2M MCQ</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-error tabular-nums"><span data-design-text-token="mono-sm">-0.67</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../practice-arena/PracticeArena.html" class="inline-flex items-center px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-md text-light-primary">Retry</a></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Matrix Determinant Lemma Rank-1 Sign</span></td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Linear Algebra</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">1M MCQ</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-error tabular-nums"><span data-design-text-token="mono-sm">-0.33</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../practice-arena/PracticeArena.html" class="inline-flex items-center px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-md text-light-primary">Retry</a></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Lasso (L1) vs Ridge (L2) Corner Solution</span></td>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Machine Learning</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">2M MSQ</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">0.00</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../practice-arena/PracticeArena.html" class="inline-flex items-center px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-md text-light-primary">Retry</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

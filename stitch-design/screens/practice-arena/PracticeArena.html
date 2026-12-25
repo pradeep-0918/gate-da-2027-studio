@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Arena (800 Questions Bank) — GATE DA 2027 Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Left Navigation Rail (Identical Shell) -->
+    <aside class="w-56 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-lg">DA</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface">GATE DA 2027</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">IIT Madras Studio</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../study-dashboard/StudyDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">space_dashboard</span>
+            <span>Study Dashboard</span>
+          </a>
+          <a href="../theory-reader/TheoryNotesReader.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span>Theory &amp; Playbook</span>
+          </a>
+          <a href="../practice-arena/PracticeArena.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">quiz</span>
+            <span>Practice Arena</span>
+          </a>
+          <a href="../mock-analytics/TimedMockAnalytics.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+            <span>Mocks &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant">GATE 2027 Target</span>
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums">78+ / 100</span>
+        </div>
+        <div class="w-full h-1.5 bg-light-surface-container-high rounded-full overflow-hidden">
+          <div class="h-full bg-light-primary rounded-full" style="width: 68%;"></div>
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">43 days to Feb 2027 exam</span>
+      </div>
+    </aside>
+
+    <!-- Main Practice Arena -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Compact Multi-Filter Bar -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select aria-label="Filter by Section" class="rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+            <option selected>Database Management and Warehousing</option>
+            <option>Probability and Statistics</option>
+            <option>Linear Algebra</option>
+            <option>Calculus and Optimization</option>
+            <option>Programming, Data Structures and Algorithms</option>
+            <option>Machine Learning</option>
+            <option>Artificial Intelligence</option>
+            <option>General Aptitude</option>
+          </select>
+
+          <select aria-label="Filter by Subtopic" class="rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+            <option selected>SQL 3-Valued NULL Logic</option>
+            <option>B+ Trees &amp; Indexing</option>
+            <option>BCNF &amp; Dependency Preservation</option>
+          </select>
+
+          <!-- Question Type Segmented Control -->
+          <div role="group" aria-label="Question Type" class="inline-flex rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-xs gap-gutter-xs">
+            <button type="button" data-qtype="mcq" class="qtype-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm">MCQ</button>
+            <button type="button" data-qtype="msq" class="qtype-btn px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">MSQ</button>
+            <button type="button" data-qtype="nat" class="qtype-btn px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">NAT</button>
+          </div>
+
+          <select aria-label="Filter by Marks" class="rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+            <option>Marks: All</option>
+            <option>1M</option>
+            <option selected>2M</option>
+          </select>
+
+          <select aria-label="Filter by Difficulty" class="rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+            <option>Foundation</option>
+            <option selected>GATE Level</option>
+            <option>Challenge</option>
+          </select>
+
+          <select aria-label="Filter by Status" class="rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+            <option selected>Status: All (800)</option>
+            <option>Unsolved (388)</option>
+            <option>Incorrect (46)</option>
+            <option>Bookmarked (34)</option>
+          </select>
+        </div>
+
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Showing 142 of 800</span>
+      </header>
+
+      <!-- Main Split: Question Card + Question Palette -->
+      <main class="flex-1 p-page-margin grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left 8 Columns: Central Interactive Question Card + Solution Drawer -->
+        <div class="col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- Question Card -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+
+            <!-- Question Metadata Strip -->
+            <div class="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary font-medium tabular-nums">Q.142</span>
+                <span class="font-label text-label-md text-light-on-surface-variant">Database Management and Warehousing · SQL 3-Valued NULL Logic</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span id="badge-qtype" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-label text-label-sm">MCQ · +2 / -0.67</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">GATE Level</span>
+              </div>
+            </div>
+
+            <!-- Question Panel 1: MCQ (Default Active) -->
+            <div id="panel-mcq" class="flex flex-col gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <p class="font-body text-body-lg text-light-on-surface max-w-prose">Consider two relations <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">Employees(emp_id, dept_id)</code> with 12 rows (no NULLs) and <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">Managers(mgr_id, dept_id)</code> with 3 rows having <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">dept_id</code> values <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">{10, 20, NULL}</code>. What does the following SQL query return?</p>
+                <pre class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg font-mono text-mono-md text-light-on-surface overflow-x-auto">SELECT COUNT(*) AS non_mgr_count
+FROM Employees
+WHERE dept_id NOT IN (SELECT dept_id FROM Managers);</pre>
+              </div>
+
+              <!-- Radio Options for MCQ -->
+              <fieldset class="flex flex-col gap-gutter-sm">
+                <legend class="sr-only">Select one answer for Q.142</legend>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <input type="radio" name="q142" value="A" class="text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">A.</span>
+                  <span class="font-body text-body-md text-light-on-surface">Count of employees whose <code class="font-mono text-mono-sm">dept_id</code> is neither 10 nor 20</span>
+                </label>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-primary bg-primary-tint cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <input type="radio" name="q142" value="B" checked class="text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-on-primary-tint">B.</span>
+                  <span class="font-body text-body-md text-on-primary-tint font-medium">0 (zero rows match the WHERE predicate)</span>
+                </label>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <input type="radio" name="q142" value="C" class="text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">C.</span>
+                  <span class="font-body text-body-md text-light-on-surface">NULL, because the subquery returns a NULL tuple</span>
+                </label>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change ease-state-change">
+                  <input type="radio" name="q142" value="D" class="text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">D.</span>
+                  <span class="font-body text-body-md text-light-on-surface">12, because NULL is ignored by NOT IN</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <!-- Question Panel 2: MSQ (Checkboxes) -->
+            <div id="panel-msq" hidden class="flex flex-col gap-gutter-lg">
+              <p class="font-body text-body-lg text-light-on-surface max-w-prose"><strong>[MSQ · B+ Trees]</strong> Consider a B+ tree of order <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">p = 4</code> (internal) and <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">p_leaf = 3</code>. Which of the following statements are ALWAYS TRUE?</p>
+              <fieldset class="flex flex-col gap-gutter-sm">
+                <legend class="sr-only">Select all correct options</legend>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer">
+                  <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">A.</span>
+                  <span class="font-body text-body-md text-light-on-surface">Every non-root leaf node holds at least ⌈(p_leaf)/2⌉ = 2 search keys</span>
+                </label>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer">
+                  <input type="checkbox" checked class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">B.</span>
+                  <span class="font-body text-body-md text-light-on-surface">All data record pointers reside exclusively in leaf nodes</span>
+                </label>
+                <label class="flex items-center gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer">
+                  <input type="checkbox" class="rounded-sm text-light-primary border-light-outline focus:ring-0">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">C.</span>
+                  <span class="font-body text-body-md text-light-on-surface">Internal node keys are deleted when the corresponding leaf key is removed</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <!-- Question Panel 3: NAT (Numeric Input) -->
+            <div id="panel-nat" hidden class="flex flex-col gap-gutter-lg">
+              <p class="font-body text-body-lg text-light-on-surface max-w-prose"><strong>[NAT · Alpha-Beta Pruning]</strong> A complete binary game tree of depth 4 (root at depth 0, MAX plays first) has 16 leaf values from left to right: <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">[3, 5, 2, 9, 12, 5, 23, 23, 1, 8, 4, 7, 11, 6, 2, 10]</code>. How many leaf nodes are pruned under standard left-to-right Alpha-Beta pruning?</p>
+              <div class="flex items-center gap-gutter-md">
+                <label for="nat-input" class="font-label text-label-md text-light-on-surface">Numeric Answer:</label>
+                <input id="nat-input" type="text" value="5" placeholder="Enter integer or decimal" class="w-48 rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface-variant">No negative marking for NAT</span>
+              </div>
+            </div>
+
+            <!-- Subtle Action Row -->
+            <div class="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <button id="toggle-hint-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-tertiary" aria-hidden="true">lightbulb</span>
+                  <span>Show Pattern Angle Hint</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>
+                  <span>Bookmark</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-secondary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
+                  <span>Flag for Revision</span>
+                </button>
+              </div>
+
+              <!-- COMPONENT: button-primary -->
+              <button
+                id="check-answer-btn"
+                data-component-id="button-primary"
+                data-component-type="button"
+                data-component-variant="primary"
+                type="button"
+                class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              >
+                <span data-design-text-token="label-lg">Check Answer</span>
+              </button>
+            </div>
+
+            <!-- Pattern Angle Hint Box (Toggleable) -->
+            <div id="hint-box" hidden class="bg-light-tertiary-container border border-light-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-on-tertiary-container shrink-0" aria-hidden="true">tips_and_updates</span>
+              <p class="font-body text-body-md text-light-on-tertiary-container"><strong>Pattern Angle:</strong> Expand <code class="font-mono text-mono-sm">x NOT IN (10, 20, NULL)</code> into <code class="font-mono text-mono-sm">(x != 10) AND (x != 20) AND (x != NULL)</code>. In SQL 3-valued logic, <code class="font-mono text-mono-sm">x != NULL</code> evaluates to <code class="font-mono text-mono-sm">UNKNOWN</code>.</p>
+            </div>
+          </article>
+
+          <!-- Collapsible Step-by-Step Solution & Hidden Trick Drawer -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+            <button id="toggle-solution-btn" type="button" aria-expanded="true" class="w-full px-gutter-xl py-gutter-md bg-light-surface-container-low flex items-center justify-between text-left border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
+                <span class="font-headline text-title-lg text-light-on-surface">Step-by-Step Solution &amp; Hidden Trick</span>
+              </div>
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">expand_less</span>
+            </button>
+            <div id="solution-drawer" class="p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-success">Correct Answer: B (Returns 0)</span>
+                <p class="font-body text-body-md text-light-on-surface max-w-prose">In SQL 3-valued logic (<code class="font-mono text-mono-sm">TRUE</code>, <code class="font-mono text-mono-sm">FALSE</code>, <code class="font-mono text-mono-sm">UNKNOWN</code>), <code class="font-mono text-mono-sm">NOT IN</code> is equivalent to a conjunction of <code class="font-mono text-mono-sm">!=</code> comparisons. Even if <code class="font-mono text-mono-sm">dept_id != 10</code> and <code class="font-mono text-mono-sm">!= 20</code> are <code class="font-mono text-mono-sm">TRUE</code>, <code class="font-mono text-mono-sm">dept_id != NULL</code> is <code class="font-mono text-mono-sm">UNKNOWN</code>. Since <code class="font-mono text-mono-sm">TRUE AND UNKNOWN = UNKNOWN</code>, no row passes the <code class="font-mono text-mono-sm">WHERE</code> filter, so <code class="font-mono text-mono-sm">COUNT(*)</code> over 0 rows returns <code class="font-mono text-mono-sm">0</code>.</p>
+              </div>
+              <div class="bg-light-tertiary-container rounded-md p-gutter-md font-body text-body-md text-light-on-tertiary-container">
+                <strong>Hidden Trick:</strong> Whenever a GATE SQL question has <code class="font-mono text-mono-sm">NOT IN (subquery)</code> and the subquery can emit even a single <code class="font-mono text-mono-sm">NULL</code>, the <code class="font-mono text-mono-sm">WHERE</code> clause filters out <em>all</em> rows. Use <code class="font-mono text-mono-sm">NOT EXISTS</code> to avoid this trap.
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right 4 Columns: Session Timer + Compact Question Palette Grid -->
+        <aside class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Session Timer -->
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Session Timer</span>
+              <span class="font-mono text-headline-lg text-light-on-surface tabular-nums">42:18</span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+              <span>Pause</span>
+            </button>
+          </div>
+
+          <!-- Palette Legend -->
+          <div class="grid grid-cols-2 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-success"></span>
+              <span>Correct (14)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-light-error"></span>
+              <span>Wrong (3)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-warning"></span>
+              <span>Bookmarked (4)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-light-surface-container-high border border-light-outline-variant"></span>
+              <span>Unsolved (9)</span>
+            </div>
+          </div>
+
+          <!-- Compact 5x6 Question-Palette Grid (Q121 - Q150) -->
+          <div class="grid grid-cols-5 gap-gutter-sm">
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">121</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">122</button>
+            <button type="button" class="h-9 rounded-sm bg-light-error text-light-on-error font-mono text-mono-sm tabular-nums">123</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">124</button>
+            <button type="button" class="h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm tabular-nums">125</button>
+
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">126</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">127</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">128</button>
+            <button type="button" class="h-9 rounded-sm bg-light-error text-light-on-error font-mono text-mono-sm tabular-nums">129</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">130</button>
+
+            <button type="button" class="h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm tabular-nums">131</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">132</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">133</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">134</button>
+            <button type="button" class="h-9 rounded-sm bg-light-error text-light-on-error font-mono text-mono-sm tabular-nums">135</button>
+
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">136</button>
+            <button type="button" class="h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm tabular-nums">137</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">138</button>
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">139</button>
+            <button type="button" class="h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm tabular-nums">140</button>
+
+            <button type="button" class="h-9 rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">141</button>
+            <button type="button" aria-current="true" class="h-9 rounded-sm bg-light-primary text-light-on-primary ring-2 ring-light-primary ring-offset-2 font-mono text-mono-sm tabular-nums">142</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">143</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">144</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">145</button>
+
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">146</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">147</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">148</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">149</button>
+            <button type="button" class="h-9 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">150</button>
+          </div>
+
+          <div class="bg-light-surface-container-low rounded-md p-gutter-md flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            <span>Batch Accuracy: <strong class="text-light-on-surface">82.4%</strong></span>
+            <span>Avg Time: <strong class="text-light-on-surface">1m 52s</strong></span>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const qtypeBtns = document.querySelectorAll('.qtype-btn');
+    const panels = {
+      mcq: document.getElementById('panel-mcq'),
+      msq: document.getElementById('panel-msq'),
+      nat: document.getElementById('panel-nat')
+    };
+    const badgeQtype = document.getElementById('badge-qtype');
+    const labels = {
+      mcq: 'MCQ · +2 / -0.67',
+      msq: 'MSQ · +2 / 0 Neg',
+      nat: 'NAT · +2 / 0 Neg'
+    };
+
+    qtypeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-qtype');
+        qtypeBtns.forEach(b => {
+          b.classList.remove('bg-light-primary', 'text-light-on-primary');
+          b.classList.add('text-light-on-surface-variant');
+        });
+        btn.classList.add('bg-light-primary', 'text-light-on-primary');
+        btn.classList.remove('text-light-on-surface-variant');
+        Object.keys(panels).forEach(k => {
+          if (panels[k]) panels[k].hidden = (k !== t);
+        });
+        if (badgeQtype) badgeQtype.textContent = labels[t];
+      });
+    });
+
+    const hintBtn = document.getElementById('toggle-hint-btn');
+    const hintBox = document.getElementById('hint-box');
+    if (hintBtn && hintBox) {
+      hintBtn.addEventListener('click', () => {
+        hintBox.hidden = !hintBox.hidden;
+      });
+    }
+
+    const solBtn = document.getElementById('toggle-solution-btn');
+    const solDrawer = document.getElementById('solution-drawer');
+    if (solBtn && solDrawer) {
+      solBtn.addEventListener('click', () => {
+        const isHidden = solDrawer.hidden;
+        solDrawer.hidden = !isHidden;
+        solBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+    }
+  </script>
+</body>
+</html>

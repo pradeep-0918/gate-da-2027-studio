@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Dashboard — GATE DA 2027 Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside class="w-56 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-lg">DA</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface">GATE DA 2027</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">IIT Madras Studio</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../study-dashboard/StudyDashboard.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">space_dashboard</span>
+            <span>Study Dashboard</span>
+          </a>
+          <a href="../theory-reader/TheoryNotesReader.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span>Theory &amp; Playbook</span>
+          </a>
+          <a href="../practice-arena/PracticeArena.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">quiz</span>
+            <span>Practice Arena</span>
+          </a>
+          <a href="../mock-analytics/TimedMockAnalytics.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+            <span>Mocks &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Exam Target Footer Pill -->
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant">GATE 2027 Target</span>
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums">78+ / 100</span>
+        </div>
+        <div class="w-full h-1.5 bg-light-surface-container-high rounded-full overflow-hidden">
+          <div class="h-full bg-light-primary rounded-full" style="width: 68%;"></div>
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">43 days to Feb 2027 exam</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-page-margin flex flex-col gap-gutter-xl">
+
+      <!-- Welcome Header -->
+      <header class="flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Welcome back, Aarav — GATE DA 2027 Readiness</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Organizing Institute: IIT Madras · Deep-study session focused on high-weightage core concepts.</p>
+        </div>
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <!-- COMPONENT: button-secondary -->
+          <a
+            href="../mock-analytics/TimedMockAnalytics.html"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            class="inline-flex items-center justify-center gap-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Build Custom Mock</span>
+          </a>
+          <!-- COMPONENT: button-with-icon -->
+          <a
+            href="../practice-arena/PracticeArena.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Start Daily 15-Q Sprint</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Overall Readiness Stats (5-Column Grid) -->
+      <section aria-label="Overall readiness metrics" class="grid grid-cols-5 gap-gutter-md">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Question Bank</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">800</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Practice Questions</span>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Official Syllabus</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">8</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Syllabus Sections</span>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Overall Accuracy</span>
+          <span class="font-headline text-headline-lg text-success tabular-nums">74.6%</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">+3.2% vs last 14 days</span>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Questions Solved</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">412 <span class="font-body text-body-md text-light-on-surface-variant">/ 800</span></span>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">51.5% bank completed</span>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Study Streak</span>
+          <span class="font-headline text-headline-lg text-light-secondary tabular-nums">19 Days</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">2.4 hrs/day average</span>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Content Grid -->
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left 8 Columns: Continue Studying Hero + 8-Section Mastery Grid -->
+        <div class="col-span-8 flex flex-col gap-gutter-xl">
+
+          <!-- Continue Studying Hero Card -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex items-center justify-between gap-gutter-xl"
+          >
+            <div class="flex flex-col gap-gutter-sm max-w-prose">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Continue Studying</span>
+                </span>
+                <span class="font-label text-label-md text-light-on-surface-variant">Linear Algebra · 3 of 5 blocks read</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-headline text-headline-md text-light-on-surface">Matrix Determinant Lemma &amp; Rank-1 Updates</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Next block: All Exam Angles — how IIT Madras twists <code class="font-mono text-mono-sm bg-light-surface-container-low px-gutter-xs rounded-sm">det(A + uv^T)</code> in eigenvalue and Sherman-Morrison inverse questions.</p>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-sm shrink-0">
+              <a
+                href="../theory-reader/TheoryNotesReader.html"
+                class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              >
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="label-lg">Resume Playbook</span>
+              </a>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">~12 min remaining</span>
+            </div>
+          </article>
+
+          <!-- 8 Syllabus Sections Mastery Grid -->
+          <section class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Syllabus Mastery (8 Official Sections)</h2>
+              <span class="font-label text-label-md text-light-on-surface-variant">Weightage based on 2024–2026 GATE DA papers</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+              <!-- 1. Probability and Statistics -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">1. Probability and Statistics</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">21.6%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>98 / 160 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">78% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 78%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 2. Linear Algebra -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">2. Linear Algebra</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">11.2%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>54 / 96 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">71% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 71%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 3. Calculus and Optimization -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">3. Calculus and Optimization</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">9.4%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>38 / 80 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">66% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 66%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 4. Programming, Data Structures and Algorithms -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">4. Programming, Data Structures and Algorithms</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">18.8%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>76 / 140 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">74% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 74%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 5. Database Management and Warehousing -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">5. Database Management and Warehousing</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">14.1%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>48 / 110 solved</span>
+                    <span class="font-label text-label-md text-light-secondary">58% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-secondary rounded-full" style="width: 58%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 6. Machine Learning -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">6. Machine Learning</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">16.9%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>56 / 120 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">69% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 69%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 7. Artificial Intelligence -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">7. Artificial Intelligence</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">5.0%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>24 / 40 solved</span>
+                    <span class="font-label text-label-md text-success">80% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-success rounded-full" style="width: 80%;"></div>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 8. General Aptitude -->
+              <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change h-full">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">8. General Aptitude</h3>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-mono text-mono-sm tabular-nums shrink-0">15.0%</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>22 / 54 solved</span>
+                    <span class="font-label text-label-md text-light-on-surface">76% mastery</span>
+                  </div>
+                  <div class="w-full h-2 bg-light-surface-container-high rounded-full overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 76%;"></div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 4 Columns: High-Yield / Overdue 2027 Focus Panel -->
+        <aside class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="inline-flex items-center self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Priority Queue</span>
+              <h2 class="font-headline text-headline-md text-light-on-surface">High-Yield / Overdue 2027 Focus</h2>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Item 1 -->
+            <a href="../practice-arena/PracticeArena.html" class="bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-secondary">Overdue 6d · DBMS &amp; DW</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">52% acc</span>
+              </div>
+              <span class="font-title text-title-md text-light-on-surface">SQL 3-Valued NULL Logic (NOT IN Trap)</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Frequently tested in 2M MSQ queries</span>
+            </a>
+
+            <!-- Item 2 -->
+            <a href="../theory-reader/TheoryNotesReader.html" class="bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-primary">High-Yield · P&amp;S (21.6%)</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 PYQs</span>
+              </div>
+              <span class="font-title text-title-md text-light-on-surface">Bayes Theorem &amp; Posterior Odds</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Review sequential sensor updating angle</span>
+            </a>
+
+            <!-- Item 3 -->
+            <a href="../practice-arena/PracticeArena.html" class="bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-secondary">Weak Subtopic · ML</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">54% acc</span>
+              </div>
+              <span class="font-title text-title-md text-light-on-surface">Lasso (L1) vs Ridge (L2) Sparsity</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">8 unsolved GATE-level questions left</span>
+            </a>
+
+            <!-- Item 4 -->
+            <a href="../practice-arena/PracticeArena.html" class="bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Overdue 4d · AI</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">NAT</span>
+              </div>
+              <span class="font-title text-title-md text-light-on-surface">Alpha-Beta Pruning Leaf Cutoffs</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Verify left-to-right vs worst-case order</span>
+            </a>
+          </div>
+
+          <a href="../practice-arena/PracticeArena.html" class="inline-flex items-center justify-center gap-gutter-sm bg-secondary-tint text-on-secondary-tint hover:bg-light-secondary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span>Drill 12 Overdue Questions</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

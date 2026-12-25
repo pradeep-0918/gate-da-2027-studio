@@ -1,0 +1,1846 @@
+[
+  {
+    "id": "AI-001",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which search algorithm is **NOT** uninformed (blind)?",
+    "options": [
+      "BFS",
+      "Depth-Limited Search",
+      "DFS",
+      "A* Search"
+    ],
+    "answer": "D",
+    "solution": "A* uses a heuristic $h(n)$ — informed search (2026 Q.13)!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "A* uses a heuristic $h(n)$ — informed search (2026 Q.13)!"
+  },
+  {
+    "id": "AI-002",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which uninformed search guarantees the **optimal** (minimum-cost) path for arbitrary **positive** edge costs?",
+    "options": [
+      "BFS",
+      "Uniform-Cost Search (UCS)",
+      "DFS",
+      "Depth-Limited Search"
+    ],
+    "answer": "B",
+    "solution": "BFS is optimal only when all step costs are identical; UCS expands lowest $g(n)$!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "BFS is optimal only when all step costs are identical; UCS expands lowest $g(n)$!"
+  },
+  {
+    "id": "AI-003",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **space complexity** of Iterative Deepening DFS (IDDFS) with branching factor $b$ and shallowest goal depth $d$?",
+    "options": [
+      "$O(d^2)$",
+      "$O(b^d)$",
+      "$O(bd)$",
+      "$O(b^{d/2})$"
+    ],
+    "answer": "C",
+    "solution": "IDDFS combines BFS's optimality (unit costs) & completeness with DFS's tiny $O(bd)$ linear memory!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "IDDFS combines BFS's optimality (unit costs) & completeness with DFS's tiny $O(bd)$ linear memory!"
+  },
+  {
+    "id": "AI-004",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In a finite branching factor $b$ graph with an infinite-depth branch and no goal there, which algorithm is **NOT complete**?",
+    "options": [
+      "BFS",
+      "DFS (tree search)",
+      "IDDFS",
+      "UCS (with step cost $\\ge \\varepsilon > 0$)"
+    ],
+    "answer": "B",
+    "solution": "Tree-search DFS can dive forever down an infinite branch!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "Tree-search DFS can dive forever down an infinite branch!"
+  },
+  {
+    "id": "AI-005",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Bidirectional BFS on branching factor $b$ and goal depth $d$ reduces time complexity from $O(b^d)$ to:",
+    "options": [
+      "$O(b^{d/2})$",
+      "$O(b^{d-1})$",
+      "$O(b \\cdot d)$",
+      "$O(d \\log b)$"
+    ],
+    "answer": "A",
+    "solution": "Two frontiers meet in the middle: $b^{d/2} + b^{d/2} = O(b^{d/2})$!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "Two frontiers meet in the middle: $b^{d/2} + b^{d/2} = O(b^{d/2})$!"
+  },
+  {
+    "id": "AI-006",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "A heuristic $h(n)$ is **admissible** if for every node $n$:",
+    "options": [
+      "$0 \\le h(n) \\le h^*(n)$ (never overestimates true cost to goal)",
+      "$h(n) = h^*(n)$ only",
+      "$h(n) \\le c(n, n') + h(n')$ only",
+      "$h(n) \\ge h^*(n)$"
+    ],
+    "answer": "A",
+    "solution": "Admissibility suffices for A* **tree** search optimality; consistency is needed for A* **graph** search without re-opening!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "Admissibility suffices for A* **tree** search optimality; consistency is needed for A* **graph** search without re-opening!"
+  },
+  {
+    "id": "AI-007",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If $h_1$ and $h_2$ are both admissible heuristics, which combination is **ALWAYS admissible**?",
+    "options": [
+      "$2 h_1$",
+      "$h_1 \\times h_2$",
+      "$h_1 + h_2$",
+      "$\\max(h_1, h_2)$ (and $|h_1 - h_2|$)"
+    ],
+    "answer": "D",
+    "solution": "$\\max(h_1, h_2)$ dominates both while staying $\\le h^*$! (2024 Q.23 also confirmed $|h_1-h_2|$ works since $\\le \\max(h_1,h_2) \\le h^*$.)",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "$\\max(h_1, h_2)$ dominates both while staying $\\le h^*$! (2024 Q.23 also confirmed $|h_1-h_2|$ works since $\\le \\max(h_1,h_2) \\le h^*$.)"
+  },
+  {
+    "id": "AI-008",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If $h_2(n) \\ge h_1(n)$ for all $n$ and both are admissible, then $h_2$ **dominates** $h_1$, meaning:",
+    "options": [
+      "Both behave identically.",
+      "A* using $h_2$ expands more nodes.",
+      "A* using $h_2$ never expands more nodes than with $h_1$ (ignoring ties).",
+      "$h_2$ becomes inadmissible."
+    ],
+    "answer": "C",
+    "solution": "Closer-to-$h^*$ admissible heuristics prune more of the search space!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "Closer-to-$h^*$ admissible heuristics prune more of the search space!"
+  },
+  {
+    "id": "AI-009",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Greedy Best-First Search**, nodes are ordered by:",
+    "options": [
+      "$f(n) = g(n) - h(n)$",
+      "$f(n) = g(n) + h(n)$",
+      "$f(n) = g(n)$ only",
+      "$f(n) = h(n)$ only"
+    ],
+    "answer": "D",
+    "solution": "Greedy ignores path cost $g(n)$ — fast, NOT optimal, NOT complete in infinite trees!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "Greedy ignores path cost $g(n)$ — fast, NOT optimal, NOT complete in infinite trees!"
+  },
+  {
+    "id": "AI-010",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "When $h(n) \\equiv 0$ for all $n$, **A* search** reduces identically to:",
+    "options": [
+      "Uniform-Cost Search (UCS / Dijkstra)",
+      "BFS",
+      "DFS",
+      "Greedy Best-First Search"
+    ],
+    "answer": "A",
+    "solution": "$f(n) = g(n) + 0 = g(n)$!",
+    "pattern_angle": "Search taxonomy & optimality",
+    "hidden_trick": "$f(n) = g(n) + 0 = g(n)$!"
+  },
+  {
+    "id": "AI-011",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Challenge",
+    "type": "MCQ",
+    "marks": 2,
+    "prompt": "Graph: `S→A(1), S→B(1), A→C(1), B→C(3), C→G(3)`. Heuristics: `h(S)=0, h(A)=4, h(B)=0, h(C)=0, h(G)=0`. Closed-set **A* Graph Search** (no re-opening) runs from `S` to `G`. Which is TRUE?",
+    "options": [
+      "`h` is admissible, NOT consistent; A* returns suboptimal cost `7`.",
+      "`h` is admissible and consistent; A* returns optimal cost `5`.",
+      "`h` is admissible, NOT consistent; A* still returns `5`.",
+      "`h` is not admissible; A* returns `7`."
+    ],
+    "answer": "A",
+    "solution": "True $h^*$: `S=5, A=4, B=6, C=3, G=0` ⇒ admissible! Edge `(A,C)` breaks consistency: `4 > 1+0`. `B(1)→C(4)` closes `C` before `A(5)` expands!",
+    "pattern_angle": "Admissible vs Consistent trap",
+    "hidden_trick": "Consistency $\\implies$ Admissibility (assuming $h(G)=0$), NOT vice-versa!"
+  },
+  {
+    "id": "AI-012",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 2,
+    "prompt": "State graph: `S→A(4), S→E(1), A→B(2), B→C(2), E→C(2), C→D(3), D→G(3)` with `h(S)=6, h(A)=2, h(E)=6, h(B)=2, h(C)=6, h(D)=2, h(G)=0`. In what exact order are nodes **expanded** by A* graph search?",
+    "options": [
+      "S,A,B,E,C,D,G",
+      "S,A,E,B,C,D,G",
+      "S,A,E,C,B,D,G",
+      "S,E,A,C,B,D,G"
+    ],
+    "answer": "B",
+    "solution": "Exact priority-queue pop order using $f(n)=g(n)+h(n)$: **`S,A,E,B,C,D,G`** (2025 Q.44 verified in Python!).",
+    "pattern_angle": "Step-by-step A* trace (2025 Q.44)",
+    "hidden_trick": "Write `(node, g, f)` in the frontier at every single expansion — never eyeball!"
+  },
+  {
+    "id": "AI-013",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In a complete $b=2$-ary search tree of depth $d=4$ (root at depth $0$), how many total nodes exist up to and including depth $d$? (Answer in integer)",
+    "options": [],
+    "answer": "31",
+    "solution": "$\\sum_{i=0}^{4} 2^i = \\frac{2^{5}-1}{2-1} = 31$.",
+    "pattern_angle": "Search tree size formula",
+    "hidden_trick": "Geometric series $\\frac{b^{d+1}-1}{b-1}$!"
+  },
+  {
+    "id": "AI-014",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In a complete $b=3$-ary search tree of depth $d=3$ (root at depth $0$), how many total nodes exist up to and including depth $d$? (Answer in integer)",
+    "options": [],
+    "answer": "40",
+    "solution": "$\\sum_{i=0}^{3} 3^i = \\frac{3^{4}-1}{3-1} = 40$.",
+    "pattern_angle": "Search tree size formula",
+    "hidden_trick": "Geometric series $\\frac{b^{d+1}-1}{b-1}$!"
+  },
+  {
+    "id": "AI-015",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In a complete $b=2$-ary search tree of depth $d=5$ (root at depth $0$), how many total nodes exist up to and including depth $d$? (Answer in integer)",
+    "options": [],
+    "answer": "63",
+    "solution": "$\\sum_{i=0}^{5} 2^i = \\frac{2^{6}-1}{2-1} = 63$.",
+    "pattern_angle": "Search tree size formula",
+    "hidden_trick": "Geometric series $\\frac{b^{d+1}-1}{b-1}$!"
+  },
+  {
+    "id": "AI-016",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "Start state is `1`, successors of `n` are `n+1` and `n+2`, goal is `6`. Frontier removes duplicates and picks the **smallest** number first. How many states are **expanded** before reaching goal `6`? (Answer in integer)",
+    "options": [],
+    "answer": "5",
+    "solution": "Picking smallest number expands `1, 2, ..., 5` in exact order — **5** expansions!",
+    "pattern_angle": "State-space duplicate handling (2024 Q.44)",
+    "hidden_trick": "Always check whether 'unexpanded list' behaves as a queue, stack, or priority queue!"
+  },
+  {
+    "id": "AI-017",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "Start state is `1`, successors of `n` are `n+1` and `n+2`, goal is `7`. Frontier removes duplicates and picks the **smallest** number first. How many states are **expanded** before reaching goal `7`? (Answer in integer)",
+    "options": [],
+    "answer": "6",
+    "solution": "Picking smallest number expands `1, 2, ..., 6` in exact order — **6** expansions!",
+    "pattern_angle": "State-space duplicate handling (2024 Q.44)",
+    "hidden_trick": "Always check whether 'unexpanded list' behaves as a queue, stack, or priority queue!"
+  },
+  {
+    "id": "AI-018",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "For edge $u \\to v$ of cost $c=2$ with $h(u)=7$ and $h(v)=4$, does this edge satisfy the **consistency (triangle)** inequality? Enter `1` for Yes, `0` for No.",
+    "options": [],
+    "answer": "0",
+    "solution": "Check $h(u) \\le c + h(v)$: $7 \\le 2 + 4 = 6$ → **No**.",
+    "pattern_angle": "Consistency inequality check",
+    "hidden_trick": "One single violating edge breaks consistency across the entire graph!"
+  },
+  {
+    "id": "AI-019",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "For edge $u \\to v$ of cost $c=3$ with $h(u)=5$ and $h(v)=2$, does this edge satisfy the **consistency (triangle)** inequality? Enter `1` for Yes, `0` for No.",
+    "options": [],
+    "answer": "1",
+    "solution": "Check $h(u) \\le c + h(v)$: $5 \\le 3 + 2 = 5$ → **Yes**.",
+    "pattern_angle": "Consistency inequality check",
+    "hidden_trick": "One single violating edge breaks consistency across the entire graph!"
+  },
+  {
+    "id": "AI-020",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "For edge $u \\to v$ of cost $c=4$ with $h(u)=6$ and $h(v)=3$, does this edge satisfy the **consistency (triangle)** inequality? Enter `1` for Yes, `0` for No.",
+    "options": [],
+    "answer": "1",
+    "solution": "Check $h(u) \\le c + h(v)$: $6 \\le 4 + 3 = 7$ → **Yes**.",
+    "pattern_angle": "Consistency inequality check",
+    "hidden_trick": "One single violating edge breaks consistency across the entire graph!"
+  },
+  {
+    "id": "AI-021",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "For edge $u \\to v$ of cost $c=1$ with $h(u)=3$ and $h(v)=2$, does this edge satisfy the **consistency (triangle)** inequality? Enter `1` for Yes, `0` for No.",
+    "options": [],
+    "answer": "1",
+    "solution": "Check $h(u) \\le c + h(v)$: $3 \\le 1 + 2 = 3$ → **Yes**.",
+    "pattern_angle": "Consistency inequality check",
+    "hidden_trick": "One single violating edge breaks consistency across the entire graph!"
+  },
+  {
+    "id": "AI-022",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which property holds for **every** consistent heuristic (with $h(G)=0$)?",
+    "options": [
+      "Goal must be at depth 1.",
+      "Values of $f(n)=g(n)+h(n)$ are **non-decreasing** along every path.",
+      "A* behaves like DFS.",
+      "$f(n)$ strictly decreases."
+    ],
+    "answer": "B",
+    "solution": "Monotonicity of $f(n)$ guarantees the FIRST pop of any node has optimal $g(n)$!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Monotonicity of $f(n)$ guarantees the FIRST pop of any node has optimal $g(n)$!"
+  },
+  {
+    "id": "AI-023",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **BFS**, if edge costs are NOT uniform (e.g., 1 and 10), BFS guarantees:",
+    "options": [
+      "Minimum total path cost.",
+      "Optimal only on trees.",
+      "Nothing.",
+      "Fewest **edges (hops)**, NOT minimum total path cost."
+    ],
+    "answer": "D",
+    "solution": "Use UCS/Dijkstra for weighted optimality!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Use UCS/Dijkstra for weighted optimality!"
+  },
+  {
+    "id": "AI-024",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which algorithm requires **the least memory** among BFS, UCS, DFS, A*?",
+    "options": [
+      "DFS",
+      "A*",
+      "UCS",
+      "BFS"
+    ],
+    "answer": "A",
+    "solution": "BFS, UCS, and A* all store the entire frontier ($O(b^d)$)!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "BFS, UCS, and A* all store the entire frontier ($O(b^d)$)!"
+  },
+  {
+    "id": "AI-025",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **IDA*** (Iterative Deepening A*), the threshold increased each iteration is:",
+    "options": [
+      "Always doubled.",
+      "Maximum $h$-value.",
+      "The minimum $f$-value that exceeded the previous threshold.",
+      "Always $+1$."
+    ],
+    "answer": "C",
+    "solution": "Gives A* optimality with DFS-like linear space!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Gives A* optimality with DFS-like linear space!"
+  },
+  {
+    "id": "AI-026",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **8-puzzle**, comparing `h1 = # misplaced tiles` vs `h2 = Manhattan distance`:",
+    "options": [
+      "`h1` dominates `h2`.",
+      "Neither is consistent.",
+      "Both are admissible & consistent, and `h2` dominates `h1` ($h_2 \\ge h_1$).",
+      "`h2` is inadmissible."
+    ],
+    "answer": "C",
+    "solution": "Relaxing fewer constraints produces stronger admissible heuristics!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Relaxing fewer constraints produces stronger admissible heuristics!"
+  },
+  {
+    "id": "AI-027",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "A **relaxed problem** (dropping constraints from the original problem) yields an optimal solution cost that is:",
+    "options": [
+      "Always larger than $h^*$.",
+      "Always admissible (never exceeds true optimal cost).",
+      "Always zero.",
+      "Always inadmissible."
+    ],
+    "answer": "B",
+    "solution": "Classic trick for inventing admissible heuristics automatically!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Classic trick for inventing admissible heuristics automatically!"
+  },
+  {
+    "id": "AI-028",
+    "section": "Artificial Intelligence",
+    "subtopic": "Search (Uninformed & Informed)",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Graph Search** vs **Tree Search**, Graph Search maintains a:",
+    "options": [
+      "`CLOSED` (explored) set to avoid revisiting already-expanded states.",
+      "Depth cap.",
+      "Random restart counter.",
+      "Alpha-beta bound."
+    ],
+    "answer": "A",
+    "solution": "Eliminates infinite loops on cyclic graphs!",
+    "pattern_angle": "Search properties",
+    "hidden_trick": "Eliminates infinite loops on cyclic graphs!"
+  },
+  {
+    "id": "AI-029",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 2,
+    "prompt": "A game tree rooted at `MAX` (children evaluated **left to right**) has structure: `M1=[X1(6,4), X2(7,15)], M2=[X3(3,5), X4(11,2)], M3=[X5(8,1), X6(9,14)]`. Using Alpha-Beta pruning, how many **terminal leaf nodes are pruned**? (Answer in integer)",
+    "options": [],
+    "answer": "4",
+    "solution": "Root minimax value = **8**; total leaves pruned = **4** (verified via exact Alpha-Beta execution!).",
+    "pattern_angle": "Alpha-beta exact pruning count",
+    "hidden_trick": "Always pass updated $(\\alpha, \\beta)$ **down** to children AND check $\\alpha \\ge \\beta$ immediately after each child returns!"
+  },
+  {
+    "id": "AI-030",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 2,
+    "prompt": "A game tree rooted at `MAX` (children evaluated **left to right**) has structure: `M1=[X1(3,9), X2(5,2)], M2=[X3(1,4), X4(12,8)]`. Using Alpha-Beta pruning, how many **terminal leaf nodes are pruned**? (Answer in integer)",
+    "options": [],
+    "answer": "2",
+    "solution": "Root minimax value = **5**; total leaves pruned = **2** (verified via exact Alpha-Beta execution!).",
+    "pattern_angle": "Alpha-beta exact pruning count",
+    "hidden_trick": "Always pass updated $(\\alpha, \\beta)$ **down** to children AND check $\\alpha \\ge \\beta$ immediately after each child returns!"
+  },
+  {
+    "id": "AI-031",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 2,
+    "prompt": "A game tree rooted at `MAX` (children evaluated **left to right**) has structure: `M1=[3,12,8], M2=[2,4,6], M3=[14,5,2]`. Using Alpha-Beta pruning, how many **terminal leaf nodes are pruned**? (Answer in integer)",
+    "options": [],
+    "answer": "2",
+    "solution": "Root minimax value = **3**; total leaves pruned = **2** (verified via exact Alpha-Beta execution!).",
+    "pattern_angle": "Alpha-beta exact pruning count",
+    "hidden_trick": "Always pass updated $(\\alpha, \\beta)$ **down** to children AND check $\\alpha \\ge \\beta$ immediately after each child returns!"
+  },
+  {
+    "id": "AI-032",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 2,
+    "prompt": "A game tree rooted at `MAX` (children evaluated **left to right**) has structure: `M1=[10,5,7], M2=[2,8,9], M3=[6,4,11]`. Using Alpha-Beta pruning, how many **terminal leaf nodes are pruned**? (Answer in integer)",
+    "options": [],
+    "answer": "3",
+    "solution": "Root minimax value = **5**; total leaves pruned = **3** (verified via exact Alpha-Beta execution!).",
+    "pattern_angle": "Alpha-beta exact pruning count",
+    "hidden_trick": "Always pass updated $(\\alpha, \\beta)$ **down** to children AND check $\\alpha \\ge \\beta$ immediately after each child returns!"
+  },
+  {
+    "id": "AI-033",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 2,
+    "prompt": "A game tree rooted at `MAX` (children evaluated **left to right**) has structure: `M1=[8,6,-1], M2=[1,5,7], M3=[-4,-3,-12]`. Using Alpha-Beta pruning, how many **terminal leaf nodes are pruned**? (Answer in integer)",
+    "options": [],
+    "answer": "2",
+    "solution": "Root minimax value = **1**; total leaves pruned = **2** (verified via exact Alpha-Beta execution!).",
+    "pattern_angle": "Alpha-beta exact pruning count",
+    "hidden_trick": "Always pass updated $(\\alpha, \\beta)$ **down** to children AND check $\\alpha \\ge \\beta$ immediately after each child returns!"
+  },
+  {
+    "id": "AI-034",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 2,
+    "prompt": "Tree-1: MAX root `A` → left leaf `2`, right MIN `B` → children `x, 1`. Tree-2: MAX root `C` → left MIN `D` (`5, y`), right MIN `E` (`2, z`). For what ranges of `x` and `y` are `1` (right of `B`) and `z` (right of `E`) BOTH pruned left-to-right?",
+    "options": [
+      "$x \\in (-\\infty, 2]$ and $y \\in [2, \\infty)$",
+      "$x \\in [1, \\infty)$ and $y \\in (-\\infty, 2]$",
+      "$x \\in (-\\infty, 2]$ and $y \\in (-\\infty, 5]$",
+      "$x \\in [2, \\infty)$ and $y \\in [2, \\infty)$"
+    ],
+    "answer": "A",
+    "solution": "In Tree-1, `A` sets $\\alpha=2$; `B` prunes `1` iff $\\beta = x \\le 2$. In Tree-2, `D` sets $\\alpha = \\min(5, y)$; `E` sees `2` ($\\beta=2$), pruning `z` iff $\\alpha \\ge 2 \\iff \\min(5,y) \\ge 2 \\iff y \\ge 2$ (2025 Q.43)!",
+    "pattern_angle": "Symbolic pruning range (2025 Q.43)",
+    "hidden_trick": "Prune condition is ALWAYS **`alpha >= beta`** (inclusive equality — ties can never improve the parent!)."
+  },
+  {
+    "id": "AI-035",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In Alpha-Beta pruning, $\\alpha$ represents the ____ value found so far for `MAX`, and $\\beta$ represents the ____ value found so far for `MIN`.",
+    "options": [
+      "highest; lowest",
+      "lowest; highest",
+      "highest; highest",
+      "lowest; lowest"
+    ],
+    "answer": "A",
+    "solution": "MAX wants to maximize (keeps highest guaranteed floor $\\alpha$); MIN wants to minimize (keeps lowest guaranteed ceiling $\\beta$, 2024 Q.25)!",
+    "pattern_angle": "Alpha/Beta definition (2024 Q.25)",
+    "hidden_trick": "$\\alpha$ only increases; $\\beta$ only decreases; prune when $\\alpha \\ge \\beta$!"
+  },
+  {
+    "id": "AI-036",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "With **perfect** move ordering (best moves checked first), Alpha-Beta reduces effective branching factor $b$ to roughly:",
+    "options": [
+      "$b/2$",
+      "$b^{2/3}$",
+      "$\\log b$",
+      "$\\sqrt{b}$ (time $O(b^{d/2})$)"
+    ],
+    "answer": "D",
+    "solution": "Optimal ordering doubles the searchable depth in the same time budget!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "Optimal ordering doubles the searchable depth in the same time budget!"
+  },
+  {
+    "id": "AI-037",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Does Alpha-Beta pruning EVER change the minimax decision at the root?",
+    "options": [
+      "No — it returns the exact same optimal value and move as full minimax.",
+      "Yes, when negative utilities exist.",
+      "Yes, only at odd depths.",
+      "Yes, slightly approximate."
+    ],
+    "answer": "A",
+    "solution": "100% lossless exact pruning!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "100% lossless exact pruning!"
+  },
+  {
+    "id": "AI-038",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In a **zero-sum** 2-player game, if MAX's utility is $+7$, MIN's utility is:",
+    "options": [
+      "$0$",
+      "$-7$",
+      "$+7$",
+      "$1/7$"
+    ],
+    "answer": "B",
+    "solution": "Utilities always sum to $0$.",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "Utilities always sum to $0$."
+  },
+  {
+    "id": "AI-039",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "With the **worst** move ordering (worst moves first), how many leaves does Alpha-Beta prune compared to minimax?",
+    "options": [
+      "All leaves",
+      "Zero (time remains $O(b^d)$)",
+      "Three-quarters",
+      "Half"
+    ],
+    "answer": "B",
+    "solution": "Alpha-Beta performance depends critically on move ordering!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "Alpha-Beta performance depends critically on move ordering!"
+  },
+  {
+    "id": "AI-040",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which algorithm handles **stochastic (dice/chance)** nodes in adversarial games (e.g., Backgammon)?",
+    "options": [
+      "Expectiminimax",
+      "BFS",
+      "IDDFS",
+      "Pure Alpha-Beta"
+    ],
+    "answer": "A",
+    "solution": "Chance nodes return expected utility $\\sum P(s_i) V(s_i)$!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "Chance nodes return expected utility $\\sum P(s_i) V(s_i)$!"
+  },
+  {
+    "id": "AI-041",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "On a tree with MAX root having 3 strategies returning MIN values `[ -1, 1, -12 ]` (2026 Q.30 style), which strategy is optimal for MAX?",
+    "options": [
+      "Strategy `2` (value `1`)",
+      "Strategy `3` (value `-12`)",
+      "All equivalent",
+      "Strategy `1` (value `-1`)"
+    ],
+    "answer": "A",
+    "solution": "MAX picks $\\arg\\max_i (\\min_j U(i, j))$!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "MAX picks $\\arg\\max_i (\\min_j U(i, j))$!"
+  },
+  {
+    "id": "AI-042",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "How many leaf nodes does unpruned Minimax evaluate on a uniform tree of branching factor $b=3$ and depth $d=4$?",
+    "options": [
+      "`64`",
+      "`12`",
+      "`27`",
+      "`81`"
+    ],
+    "answer": "D",
+    "solution": "$b^d = 3^4 = 81$.",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "$b^d = 3^4 = 81$."
+  },
+  {
+    "id": "AI-043",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **space complexity** of standard depth-first Minimax with branching factor $b$ and depth $d$?",
+    "options": [
+      "$O(b^{d/2})$",
+      "$O(d^2)$",
+      "$O(bd)$",
+      "$O(b^d)$"
+    ],
+    "answer": "C",
+    "solution": "Minimax uses DFS traversal — linear memory $O(bd)$!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "Minimax uses DFS traversal — linear memory $O(bd)$!"
+  },
+  {
+    "id": "AI-044",
+    "section": "Artificial Intelligence",
+    "subtopic": "Adversarial Search",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "How does Alpha-Beta pruning with **non-strict** cutoff (`alpha >= beta`) compare to strict cutoff (`alpha > beta`)?",
+    "options": [
+      "Both prune identical leaves always.",
+      "Non-strict can lose the optimal value.",
+      "Non-strict (`>=`) prunes tied branches safely without changing the root value.",
+      "Strict prunes more leaves."
+    ],
+    "answer": "C",
+    "solution": "At ties, keeping the branch cannot raise MAX or lower MIN!",
+    "pattern_angle": "Adversarial search theory",
+    "hidden_trick": "At ties, keeping the branch cannot raise MAX or lower MIN!"
+  },
+  {
+    "id": "AI-045",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 2,
+    "prompt": "Let $x, y$ be propositions. Which statements is/are **tautologies**?",
+    "options": [
+      "$(\\neg x \\land y) \\Rightarrow (y \\Rightarrow x)$",
+      "$(x \\land \\neg y) \\Rightarrow (\\neg x \\Rightarrow y)$",
+      "$(\\neg x \\land y) \\Rightarrow (\\neg x \\Rightarrow y)$",
+      "$(x \\land \\neg y) \\Rightarrow (y \\Rightarrow x)$"
+    ],
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ],
+    "solution": "Only (A) fails when `x=F, y=T` (`T ⇒ F`). In (B,D) antecedent forces `x=T`, making consequent `T`; in (C) antecedent forces `y=T`, making consequent `T` (2024 Q.29)!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-046",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "If sentence $X$ **entails** sentence $Y$ ($X \\models Y$), which statements is/are ALWAYS correct?",
+    "options": [
+      "$X \\Rightarrow Y$ is a tautology (valid).",
+      "$X \\land \\neg Y$ is unsatisfiable (always FALSE).",
+      "If $X$ is TRUE in a model, $Y$ must be TRUE in that model.",
+      "If $Y$ is TRUE in a model, $X$ must be TRUE in that model."
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "solution": "Entailment is one-way ($X \\models Y \\not\\implies Y \\models X$, 2026 Q.24)!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-047",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "Let $P(x)$ be a predicate over a standard **non-empty** FOL domain. Which statements is/are **NOT** valid in first-order logic?",
+    "options": [
+      "$\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$",
+      "$\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$",
+      "$\\exists x\\, P(x) \\Leftrightarrow \\forall x\\, P(x)$",
+      "$\\forall x\\, P(x) \\Rightarrow \\exists x\\, \\neg P(x)$"
+    ],
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ],
+    "solution": "Non-empty domain makes (A) valid. (B, C, D) all fail on simple 2-element models (2026 Q.48)!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-048",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 2,
+    "prompt": "Which sentence(s) correctly translate **'All balls are round except balls used in rugby'** (where $R(b)$ = rugby ball, $O(b)$ = round)?",
+    "options": [
+      "$\\forall b\\, (\\neg R(b) \\Rightarrow O(b))$ AND $\\forall b\\, (R(b) \\Rightarrow \\neg O(b))$",
+      "$\\forall b\\, (\\neg R(b) \\Rightarrow O(b))$ AND $\\forall b\\, (\\neg O(b) \\Rightarrow R(b))$",
+      "$\\forall b\\, (R(b) \\Rightarrow \\neg O(b))$ AND $\\forall b\\, (O(b) \\Rightarrow \\neg R(b))$",
+      "$\\forall b\\, (R(b) \\land \\neg O(b))$"
+    ],
+    "answer": [
+      "A"
+    ],
+    "solution": "Only (A) captures BOTH directions (`¬R ⇒ O` AND `R ⇒ ¬O`, i.e., `¬R ⇔ O`). (B) and (C) are each one contrapositive pair alone (2024 Q.54)!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-049",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "Which quantifier equivalences is/are **ALWAYS valid** in FOL?",
+    "options": [
+      "$\\neg \\forall x\\, P(x) \\equiv \\exists x\\, \\neg P(x)$",
+      "$\\neg \\exists x\\, P(x) \\equiv \\forall x\\, \\neg P(x)$",
+      "$\\forall x\\, (P(x) \\land Q(x)) \\equiv (\\forall x\\, P(x)) \\land (\\forall x\\, Q(x))$",
+      "$\\exists x\\, (P(x) \\land Q(x)) \\equiv (\\exists x\\, P(x)) \\land (\\exists x\\, Q(x))$"
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "solution": "(D) False! Classic trap: `∃x` distributes over `∨`, **NOT** `∧` (`∃x Student(x) ∧ ∃x Prof(x)` ≠ `∃x (Student(x) ∧ Prof(x))`!).",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-050",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "Which quantifier orderings satisfy $\\text{LHS} \\Rightarrow \\text{RHS}$ **validly**?",
+    "options": [
+      "$\\exists x\\, \\forall y\\, P(x,y) \\Rightarrow \\forall y\\, \\exists x\\, P(x,y)$",
+      "$\\forall y\\, \\exists x\\, P(x,y) \\Rightarrow \\exists x\\, \\forall y\\, P(x,y)$",
+      "$\\forall x\\, \\forall y\\, P(x,y) \\equiv \\forall y\\, \\forall x\\, P(x,y)$",
+      "$\\exists x\\, \\exists y\\, P(x,y) \\equiv \\exists y\\, \\exists x\\, P(x,y)$"
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "solution": "'There exists one person loved by everyone' $\\implies$ 'Everyone loves someone' — converse (B) is FALSE!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-051",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "Which statements about **Resolution & CNF** is/are TRUE?",
+    "options": [
+      "Every propositional sentence can be converted to Conjunctive Normal Form (CNF).",
+      "To prove $KB \\models \\alpha$ by refutation, we check if $KB \\land \\neg\\alpha$ derives the empty clause $\\square$.",
+      "Resolution is **sound** and **refutation-complete** for propositional logic.",
+      "Modus Ponens alone is complete for arbitrary propositional logic."
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "solution": "(D) False: Modus Ponens is complete only for **Horn clauses**, not full propositional logic!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-052",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 2,
+    "prompt": "Which statements about **FOL Skolemization** is/are TRUE?",
+    "options": [
+      "Eliminates existential quantifiers (`∃`) by introducing fresh Skolem constants or functions.",
+      "Skolem function arguments are all enclosing universally quantified (`∀`) variables.",
+      "Skolemization preserves logical **equivalence** (not just satisfiability).",
+      "Skolemization preserves **satisfiability** (equisatisfiable)."
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "solution": "(C) False: Skolemization preserves **equisatisfiability** (not equivalence, since it adds fresh symbols)!",
+    "pattern_angle": "Logic validity & quantifier traps",
+    "hidden_trick": "Always try a 2-element domain `{1, 2}` to smash invalid FOL statements!"
+  },
+  {
+    "id": "AI-053",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which expression is logically equivalent to $p \\to q$?",
+    "options": [
+      "$p \\land \\neg q$",
+      "$\\neg p \\lor q$",
+      "$p \\lor \\neg q$",
+      "$\\neg p \\land q$"
+    ],
+    "answer": "B",
+    "solution": "Implication elimination (2025 Q.15)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Implication elimination (2025 Q.15)!"
+  },
+  {
+    "id": "AI-054",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which is the **contrapositive** of $p \\to q$ (always equivalent to it)?",
+    "options": [
+      "$p \\land \\neg q$",
+      "$q \\to p$",
+      "$\\neg p \\to \\neg q$",
+      "$\\neg q \\to \\neg p$"
+    ],
+    "answer": "D",
+    "solution": "Converse ($q\\to p$) and inverse ($\\neg p\\to\\neg q$) are NOT equivalent to $p\\to q$!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Converse ($q\\to p$) and inverse ($\\neg p\\to\\neg q$) are NOT equivalent to $p\\to q$!"
+  },
+  {
+    "id": "AI-055",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which statement is **NOT** a valid FOL translation?",
+    "options": [
+      "'Each king is a person' $\\equiv \\forall x\\,(\\text{King}(x) \\land \\text{Person}(x))$",
+      "'No king is immortal' $\\equiv \\neg\\exists x\\,(\\text{King}(x) \\land \\text{Immortal}(x))$",
+      "'Some king is rich' $\\equiv \\exists x\\,(\\text{King}(x) \\land \\text{Rich}(x))$",
+      "'Each king is a person' $\\equiv \\forall x\\,(\\text{King}(x) \\Rightarrow \\text{Person}(x))$"
+    ],
+    "answer": "A",
+    "solution": "Universal `∀` pairs with **`⇒`**; Existential `∃` pairs with **`∧`** (2026 Q.14)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Universal `∀` pairs with **`⇒`**; Existential `∃` pairs with **`∧`** (2026 Q.14)!"
+  },
+  {
+    "id": "AI-056",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "A Creative ($C$) person will Succeed ($S$) iff they are also Disciplined ($D$): $C \\Rightarrow (S \\iff D)$. Which option is TRUE?",
+    "options": [
+      "Only $C \\Rightarrow (S \\iff D)$ (not $C \\land S \\iff D$)",
+      "None",
+      "$C \\land S \\iff D$",
+      "$C \\iff ((D \\Rightarrow S) \\lor \\neg S)$"
+    ],
+    "answer": "A",
+    "solution": "When $C$ is FALSE, `C ⇒ (S ⇔ D)` is vacuously TRUE (2026 Q.38)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "When $C$ is FALSE, `C ⇒ (S ⇔ D)` is vacuously TRUE (2026 Q.38)!"
+  },
+  {
+    "id": "AI-057",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **number of rows** in a truth table with `5` atomic propositions?",
+    "options": [
+      "`25`",
+      "`16`",
+      "`10`",
+      "`32`"
+    ],
+    "answer": "D",
+    "solution": "$2^5 = 32$ interpretations.",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "$2^5 = 32$ interpretations."
+  },
+  {
+    "id": "AI-058",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "How many distinct **boolean functions** exist over `3` propositional variables?",
+    "options": [
+      "`256`",
+      "`16`",
+      "`64`",
+      "`8`"
+    ],
+    "answer": "A",
+    "solution": "$2^{2^3} = 2^8 = 256$!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "$2^{2^3} = 2^8 = 256$!"
+  },
+  {
+    "id": "AI-059",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "A sentence that is TRUE in **at least one** interpretation is called:",
+    "options": [
+      "Satisfiable",
+      "Unsatisfiable",
+      "Valid (tautology)",
+      "Consistent only"
+    ],
+    "answer": "A",
+    "solution": "Valid $\\implies$ Satisfiable; Falsifiable $\\equiv$ NOT valid.",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Valid $\\implies$ Satisfiable; Falsifiable $\\equiv$ NOT valid."
+  },
+  {
+    "id": "AI-060",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **biconditional** $p \\leftrightarrow q$ equivalent to in CNF?",
+    "options": [
+      "$(\\neg p \\lor q) \\land (\\neg q \\lor p)$",
+      "$\\neg p \\land \\neg q$",
+      "$p \\lor q$",
+      "$(p \\lor q) \\land (\\neg p \\lor \\neg q)$"
+    ],
+    "answer": "A",
+    "solution": "Split into $(p\\to q) \\land (q\\to p)$!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Split into $(p\\to q) \\land (q\\to p)$!"
+  },
+  {
+    "id": "AI-061",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which clause is a **Horn clause**?",
+    "options": [
+      "Any tautological clause",
+      "Any clause with 2 literals",
+      "A disjunction with **at most one** positive literal",
+      "A clause with only positive literals"
+    ],
+    "answer": "C",
+    "solution": "Horn clauses enable linear-time Forward/Backward Chaining!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Horn clauses enable linear-time Forward/Backward Chaining!"
+  },
+  {
+    "id": "AI-062",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Modus Tollens**, given $p \\to q$ and $\\neg q$, we validly infer:",
+    "options": [
+      "$\\neg p$",
+      "$p$",
+      "Nothing",
+      "$q$"
+    ],
+    "answer": "A",
+    "solution": "Don't confuse with affirming the consequent ($p\\to q, q \\not\\implies p$)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Don't confuse with affirming the consequent ($p\\to q, q \\not\\implies p$)!"
+  },
+  {
+    "id": "AI-063",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **most general unifier (MGU)** of $P(x, f(y))$ and $P(a, f(g(z)))$?",
+    "options": [
+      "No MGU exists",
+      "`{x / y, a / z}`",
+      "`{x / a, y / g(z)}`",
+      "`{x / g(z), y / a}`"
+    ],
+    "answer": "C",
+    "solution": "Match argument-by-argument recursively!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Match argument-by-argument recursively!"
+  },
+  {
+    "id": "AI-064",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "The **occurs check** in FOL unification prevents matching $x$ with:",
+    "options": [
+      "$f(x)$ (infinite cyclic substitution)",
+      "$f(y)$",
+      "$a$",
+      "$g(a, b)$"
+    ],
+    "answer": "A",
+    "solution": "Otherwise `{x / f(x)}` creates an infinite term $f(f(f(\\dots)))$!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Otherwise `{x / f(x)}` creates an infinite term $f(f(f(\\dots)))$!"
+  },
+  {
+    "id": "AI-065",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Distributing $(A \\land B) \\lor (C \\land D)$ into Conjunctive Normal Form (CNF) yields:",
+    "options": [
+      "`3` clauses",
+      "`1` clause",
+      "`4` clauses",
+      "`2` clauses"
+    ],
+    "answer": "C",
+    "solution": "$(A\\lor C)(A\\lor D)(B\\lor C)(B\\lor D)$ — distribution can cause **exponential blowup**!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "$(A\\lor C)(A\\lor D)(B\\lor C)(B\\lor D)$ — distribution can cause **exponential blowup**!"
+  },
+  {
+    "id": "AI-066",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "By **De Morgan's Law**, $\\neg(p \\lor (q \\land r))$ equals:",
+    "options": [
+      "$\\neg p \\land \\neg q \\land \\neg r$",
+      "$\\neg p \\lor (\\neg q \\land \\neg r)$",
+      "$p \\land (\\neg q \\lor \\neg r)$",
+      "$\\neg p \\land (\\neg q \\lor \\neg r)$"
+    ],
+    "answer": "D",
+    "solution": "Push `¬` inside, flip `∨ ↔ ∧`!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Push `¬` inside, flip `∨ ↔ ∧`!"
+  },
+  {
+    "id": "AI-067",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which inference rule eliminates a complementary literal pair $(p, \\neg p)$ from $(p \\lor q)$ and $(\\neg p \\lor r)$?",
+    "options": [
+      "Modus Ponens",
+      "Resolution → $(q \\lor r)$",
+      "Universal instantiation",
+      "Factoring"
+    ],
+    "answer": "B",
+    "solution": "Cancel only **ONE** complementary pair per resolution step (otherwise $p\\lor q, \\neg p\\lor \\neg q$ would falsely yield $\\square$!)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Cancel only **ONE** complementary pair per resolution step (otherwise $p\\lor q, \\neg p\\lor \\neg q$ would falsely yield $\\square$!)!"
+  },
+  {
+    "id": "AI-068",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What does resolving $(p \\lor q)$ with $(\\neg p \\lor \\neg q)$ produce in ONE resolution step?",
+    "options": [
+      "A tautology ($q \\lor \\neg q$ or $p \\lor \\neg p$), NOT the empty clause!",
+      "The empty clause $\\square$",
+      "`q`",
+      "`p`"
+    ],
+    "answer": "A",
+    "solution": "Classic resolution trap: resolve **one** literal pair at a time!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Classic resolution trap: resolve **one** literal pair at a time!"
+  },
+  {
+    "id": "AI-069",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If $A$ is valid and $B$ is unsatisfiable, then $A \\Rightarrow B$ is:",
+    "options": [
+      "Valid",
+      "Unsatisfiable (contradiction)",
+      "Contingent",
+      "Undefined"
+    ],
+    "answer": "B",
+    "solution": "$T \\Rightarrow F \\equiv F$ in every model!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "$T \\Rightarrow F \\equiv F$ in every model!"
+  },
+  {
+    "id": "AI-070",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Prolog / Datalog** style forward chaining on Horn clauses, time complexity is:",
+    "options": [
+      "Undecidable",
+      "$O(n^3)$",
+      "$O(n)$ (linear in KB size)",
+      "$O(2^n)$"
+    ],
+    "answer": "C",
+    "solution": "Unlike full propositional SAT (NP-complete)!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Unlike full propositional SAT (NP-complete)!"
+  },
+  {
+    "id": "AI-071",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In FOL, `∀x ∃y Loves(x, y)` means:",
+    "options": [
+      "Someone loves everyone.",
+      "No one loves anyone.",
+      "Everyone loves someone (possibly different people).",
+      "There is one person whom everyone loves."
+    ],
+    "answer": "C",
+    "solution": "Swapping `∀` and `∃` changes the meaning completely!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Swapping `∀` and `∃` changes the meaning completely!"
+  },
+  {
+    "id": "AI-072",
+    "section": "Artificial Intelligence",
+    "subtopic": "Propositional & FOL Logic",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If $KB$ is **unsatisfiable** (contains a contradiction), what does $KB$ entail?",
+    "options": [
+      "**Every** sentence $\\alpha$ (Principle of Explosion)",
+      "No sentence",
+      "Only tautologies",
+      "Only negations"
+    ],
+    "answer": "A",
+    "solution": "Vacuously: zero models make $KB$ true, so no counterexample model exists!",
+    "pattern_angle": "Logic rules & traps",
+    "hidden_trick": "Vacuously: zero models make $KB$ true, so no counterexample model exists!"
+  },
+  {
+    "id": "AI-073",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In diamond BN `U→V, U→W, V→Z, W→Z`, given $P(U=1)=0.5$, $P(V=1|U=1)=0.5$, $P(W=1|U=1)=1.0$, $P(Z=1|V=1,W=1)=0.5$, compute $P(U=1,V=1,W=1,Z=1)$. (Round to three decimal places)",
+    "options": [],
+    "answer": "0.125",
+    "solution": "Chain rule factorization: $P(U)P(V|U)P(W|U)P(Z|V,W) = 0.5\\cdot0.5\\cdot1.0\\cdot0.5 = 0.125$ (2024 Q.64).",
+    "pattern_angle": "BN full-joint factorization",
+    "hidden_trick": "Multiply one CPT lookup per node — zero marginalization needed for a fully observed assignment!"
+  },
+  {
+    "id": "AI-074",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In diamond BN `U→V, U→W, V→Z, W→Z`, given $P(U=1)=0.6$, $P(V=1|U=1)=0.4$, $P(W=1|U=1)=0.8$, $P(Z=1|V=1,W=1)=0.7$, compute $P(U=1,V=1,W=1,Z=1)$. (Round to three decimal places)",
+    "options": [],
+    "answer": "0.134",
+    "solution": "Chain rule factorization: $P(U)P(V|U)P(W|U)P(Z|V,W) = 0.6\\cdot0.4\\cdot0.8\\cdot0.7 = 0.134$ (2024 Q.64).",
+    "pattern_angle": "BN full-joint factorization",
+    "hidden_trick": "Multiply one CPT lookup per node — zero marginalization needed for a fully observed assignment!"
+  },
+  {
+    "id": "AI-075",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "In diamond BN `U→V, U→W, V→Z, W→Z`, given $P(U=1)=0.3$, $P(V=1|U=1)=0.8$, $P(W=1|U=1)=0.5$, $P(Z=1|V=1,W=1)=0.9$, compute $P(U=1,V=1,W=1,Z=1)$. (Round to three decimal places)",
+    "options": [],
+    "answer": "0.108",
+    "solution": "Chain rule factorization: $P(U)P(V|U)P(W|U)P(Z|V,W) = 0.3\\cdot0.8\\cdot0.5\\cdot0.9 = 0.108$ (2024 Q.64).",
+    "pattern_angle": "BN full-joint factorization",
+    "hidden_trick": "Multiply one CPT lookup per node — zero marginalization needed for a fully observed assignment!"
+  },
+  {
+    "id": "AI-076",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "A Bayesian Network has $10$ binary nodes, each with at most $k=2$ parents. Compare the upper bound on independent CPT entries vs a full joint table ($2^{10}-1$). Enter the **maximum CPT entries** $n \\cdot 2^k$. (Answer in integer)",
+    "options": [],
+    "answer": "40",
+    "solution": "BN needs at most $10\\cdot 2^{2} = 40$ entries (vs $1023$ for full joint — exponential savings!).",
+    "pattern_angle": "BN parameter reduction",
+    "hidden_trick": "Note: a single node with $k$ binary parents needs $2^k$ independent numbers (each row sums to 1)."
+  },
+  {
+    "id": "AI-077",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "NAT",
+    "marks": 1,
+    "prompt": "A Bayesian Network has $12$ binary nodes, each with at most $k=3$ parents. Compare the upper bound on independent CPT entries vs a full joint table ($2^{12}-1$). Enter the **maximum CPT entries** $n \\cdot 2^k$. (Answer in integer)",
+    "options": [],
+    "answer": "96",
+    "solution": "BN needs at most $12\\cdot 2^{3} = 96$ entries (vs $4095$ for full joint — exponential savings!).",
+    "pattern_angle": "BN parameter reduction",
+    "hidden_trick": "Note: a single node with $k$ binary parents needs $2^k$ independent numbers (each row sums to 1)."
+  },
+  {
+    "id": "AI-078",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 2,
+    "prompt": "In the DAG `A→C, B→C, C→D, C→E, F→E` (binary variables), which d-separation / Markov Blanket statements is/are TRUE?",
+    "options": [
+      "The Markov blanket of `C` is `{A, B, D, E, F}`.",
+      "`A ⊥ B` unconditionally, whereas `A ⊥ B | {D}` is NOT guaranteed.",
+      "`D ⊥ E | {C}`.",
+      "`F ⊥ B | {E}`."
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "solution": "(D) False: observing collider `E` opens `F → E ← C ← B` while `C` is unobserved! (Observing `{C, E}` *would* block it at `C`.)",
+    "pattern_angle": "Markov blanket + descendant-collider",
+    "hidden_trick": "MB(X) = Parents ∪ Children ∪ Co-parents of Children!"
+  },
+  {
+    "id": "AI-079",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "MSQ",
+    "marks": 1,
+    "prompt": "Which statements about **Bayesian Network inference algorithms** is/are TRUE?",
+    "options": [
+      "Variable Elimination is an **exact** inference algorithm.",
+      "Gibbs Sampling (MCMC) is an **approximate** inference algorithm.",
+      "Rejection Sampling is an **approximate** inference algorithm.",
+      "Likelihood Weighting avoids rejecting samples matching the evidence by fixing evidence nodes and weighting by their likelihoods."
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "solution": "All four are exact textbook classifications (2025 Q.26)!",
+    "pattern_angle": "Exact vs approximate inference (2025 Q.26)",
+    "hidden_trick": "Exact: Enumeration, Variable Elimination, Junction Tree. Approximate: Prior, Rejection, Likelihood Weighting, Gibbs/MCMC!"
+  },
+  {
+    "id": "AI-080",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In the collider (**v-structure**) `U → W ← V`, `P(U, V, W, X, Y) = P(U)P(V)P(W|U,V)P(X|W)P(Y|W)`. Which independence statement is **FALSE**?",
+    "options": [
+      "`U ⊥ V | W` (explaining away!)",
+      "`Y ⊥ V | W`",
+      "`X ⊥ U | W`",
+      "`Y ⊥ X | W`"
+    ],
+    "answer": "A",
+    "solution": "Observing collider `W` activates `U → W ← V` (**explaining away**, 2024 Q.24)!",
+    "pattern_angle": "Explaining away (2024 Q.24)",
+    "hidden_trick": "Only **colliders** flip behavior: blocked when unobserved, **open** when observed (or any descendant observed)!"
+  },
+  {
+    "id": "AI-081",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **exact** worst-case complexity of Variable Elimination (VE) on a general Bayesian network?",
+    "options": [
+      "Always $O(n^2)$",
+      "Independent of elimination order",
+      "Exponential in the **induced treewidth** (largest intermediate factor size)",
+      "Always polynomial in $n$"
+    ],
+    "answer": "C",
+    "solution": "On **polytrees** (no undirected cycles), VE runs in polynomial time!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "On **polytrees** (no undirected cycles), VE runs in polynomial time!"
+  },
+  {
+    "id": "AI-082",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Variable Elimination**, the two core algebraic operations on factors are:",
+    "options": [
+      "Sorting and hashing",
+      "Union and difference",
+      "Matrix inversion and eigendecomposition",
+      "Pointwise product and summing out (marginalization)"
+    ],
+    "answer": "D",
+    "solution": "Push sums inside products as far right as possible!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Push sums inside products as far right as possible!"
+  },
+  {
+    "id": "AI-083",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Rejection Sampling**, what causes catastrophic slowdown when evidence `e` is very rare (e.g., $P(e)=0.0001$)?",
+    "options": [
+      "Cycles appear in the DAG.",
+      "CPT sizes grow exponentially.",
+      "Weights become negative.",
+      "Nearly all generated samples disagree with `e` and get discarded."
+    ],
+    "answer": "D",
+    "solution": "Likelihood Weighting fixes this — though it still struggles if evidence is downstream of many nodes!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Likelihood Weighting fixes this — though it still struggles if evidence is downstream of many nodes!"
+  },
+  {
+    "id": "AI-084",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Gibbs Sampling** for a BN with evidence `E = e`, each non-evidence variable `X_i` is resampled from:",
+    "options": [
+      "Its prior $P(X_i)$",
+      "$P(X_i \\mid \\mathrm{MB}(X_i))$ (conditioned solely on its **Markov blanket**!)",
+      "All variables except `E`",
+      "Only its parents"
+    ],
+    "answer": "B",
+    "solution": "Local Markov Blanket conditioning makes each Gibbs step super fast!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Local Markov Blanket conditioning makes each Gibbs step super fast!"
+  },
+  {
+    "id": "AI-085",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In the causal chain `X → Y → Z`, which holds?",
+    "options": [
+      "`X ⊥ Z | Y` (conditionally independent given `Y`, NOT unconditionally)",
+      "`X ⊥ Y | Z`",
+      "Always dependent given `Y`",
+      "`X ⊥ Z` unconditionally"
+    ],
+    "answer": "A",
+    "solution": "Same d-sep rule for common-cause fork `X ← Y → Z`!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Same d-sep rule for common-cause fork `X ← Y → Z`!"
+  },
+  {
+    "id": "AI-086",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Naive Bayes**, viewed as a Bayesian network with class `Y` and features `X_1...X_d`, the edges are:",
+    "options": [
+      "Fully connected DAG",
+      "`X_1 → Y, ..., X_d → Y` (collider at `Y`)",
+      "A chain `Y → X_1 → ... → X_d`",
+      "`Y → X_1, Y → X_2, ..., Y → X_d` (all features share parent `Y`)"
+    ],
+    "answer": "D",
+    "solution": "Therefore `X_i ⊥ X_j | Y` — conditional independence!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Therefore `X_i ⊥ X_j | Y` — conditional independence!"
+  },
+  {
+    "id": "AI-087",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Why must a Bayesian Network **always** be a DAG (no directed cycles)?",
+    "options": [
+      "To speed up DFS.",
+      "To forbid colliders.",
+      "So nodes are binary.",
+      "So the joint factorizes cleanly as $\\prod_i P(X_i \\mid \\mathrm{Pa}(X_i))$ summing to $1$."
+    ],
+    "answer": "D",
+    "solution": "Directed cycles break topological ordering and normalization!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Directed cycles break topological ordering and normalization!"
+  },
+  {
+    "id": "AI-088",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Variable Elimination**, summing out a variable `Y` from a factor `f(X, Y, Z)` (each binary) produces a factor of size:",
+    "options": [
+      "`8` entries",
+      "`2` entries",
+      "`6` entries",
+      "`4` entries (`f'(X, Z)`)"
+    ],
+    "answer": "D",
+    "solution": "Variable `Y` vanishes, leaving $2^2 = 4$ rows!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Variable `Y` vanishes, leaving $2^2 = 4$ rows!"
+  },
+  {
+    "id": "AI-089",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Likelihood Weighting**, if evidence `E` has `2` nodes with $P(e_1|\\mathrm{pa})=0.2$ and $P(e_2|\\mathrm{pa})=0.5$ along a sample, the sample's weight is:",
+    "options": [
+      "`0.10`",
+      "`0.70`",
+      "`0.25`",
+      "`1.00`"
+    ],
+    "answer": "A",
+    "solution": "Multiply $P(e_k \\mid \\mathrm{pa}(e_k))$ over **all** evidence variables!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Multiply $P(e_k \\mid \\mathrm{pa}(e_k))$ over **all** evidence variables!"
+  },
+  {
+    "id": "AI-090",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Two different DAGs `X → Y` and `X ← Y` encode the exact same conditional independence set. They are called:",
+    "options": [
+      "Complement DAGs",
+      "Isomorphic",
+      "Markov (I-) equivalent",
+      "D-separated"
+    ],
+    "answer": "C",
+    "solution": "Observation alone cannot distinguish edge direction in a 2-node DAG!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Observation alone cannot distinguish edge direction in a 2-node DAG!"
+  },
+  {
+    "id": "AI-091",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Given a BN query $P(Q \\mid E=e)$ computed via Variable Elimination, what is the **final** step after summing out all hidden variables $H$?",
+    "options": [
+      "Multiply by $P(H)$.",
+      "Take the logarithm.",
+      "Sort the factor.",
+      "Normalize the remaining factor over $Q$ so probabilities sum to $1$."
+    ],
+    "answer": "D",
+    "solution": "Saves computing $P(e)$ separately!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Saves computing $P(e)$ separately!"
+  },
+  {
+    "id": "AI-092",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Rejection Sampling**, out of `1000` samples, `200` agree with evidence `e`, and of those `50` also have `Q=true`. What is the estimate $\\hat{P}(Q=\\text{true} \\mid e)$?",
+    "options": [
+      "`0.25`",
+      "`0.05`",
+      "`0.20`",
+      "`0.50`"
+    ],
+    "answer": "A",
+    "solution": "Divide by accepted samples matching `e`: $50 / 200 = 0.25$ (NOT $50/1000$)!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Divide by accepted samples matching `e`: $50 / 200 = 0.25$ (NOT $50/1000$)!"
+  },
+  {
+    "id": "AI-093",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In **Prior Sampling** of a BN, nodes must be sampled in:",
+    "options": [
+      "Alphabetical order",
+      "Reverse topological order",
+      "Topological order (parents before children)",
+      "Random order"
+    ],
+    "answer": "C",
+    "solution": "So every parent value is known before drawing from $P(X_i \\mid \\mathrm{Pa}(X_i))$!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "So every parent value is known before drawing from $P(X_i \\mid \\mathrm{Pa}(X_i))$!"
+  },
+  {
+    "id": "AI-094",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the size of the Markov blanket of a **root** node `A` that has `2` children (`C, D`), where `C` has 1 other parent (`B`) and `D` has no other parents?",
+    "options": [
+      "`1`",
+      "`4`",
+      "`2` (`{C, D}`)",
+      "`3` (`{B, C, D}`)"
+    ],
+    "answer": "D",
+    "solution": "Parents(∅) ∪ Children({C,D}) ∪ Co-parents({B}) = 3!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Parents(∅) ∪ Children({C,D}) ∪ Co-parents({B}) = 3!"
+  },
+  {
+    "id": "AI-095",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "Which **approximate** inference method converges to the exact posterior as samples $N \\to \\infty$ under ergodicity?",
+    "options": [
+      "Gibbs Sampling / MCMC (and Rejection / Likelihood Weighting)",
+      "Minimax",
+      "Greedy Best-First",
+      "Depth-limited DFS"
+    ],
+    "answer": "A",
+    "solution": "All three BN samplers are asymptotically consistent!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "All three BN samplers are asymptotically consistent!"
+  },
+  {
+    "id": "AI-096",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If variable `X` is **independent** of `Y` unconditionally, AND `Z` is independent of `(X, Y)`, how many edges exist in the minimal BN?",
+    "options": [
+      "`0` edges",
+      "`2` edges",
+      "`1` edge",
+      "`3` edges"
+    ],
+    "answer": "A",
+    "solution": "Completely independent variables form an edgeless graph!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Completely independent variables form an edgeless graph!"
+  },
+  {
+    "id": "AI-097",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "For a **Markov chain** `X_1 → X_2 → X_3 → X_4` (binary), the elimination order minimizing max factor size to eliminate `X_1, X_2, X_3` for $P(X_4)$ is:",
+    "options": [
+      "`X_3` first",
+      "`X_2` first",
+      "`X_1`, then `X_2`, then `X_3` (max factor size `2` values)",
+      "All tie identically"
+    ],
+    "answer": "C",
+    "solution": "Eliminating along the chain keeps factors tiny (width 1 = 2-entry vectors)!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Eliminating along the chain keeps factors tiny (width 1 = 2-entry vectors)!"
+  },
+  {
+    "id": "AI-098",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "In a **Bayesian Network**, which relation says every node is conditionally independent of its **non-descendants** given its **parents**?",
+    "options": [
+      "De Morgan's law",
+      "Local Markov property",
+      "Bayes inversion",
+      "Chain rule of algebra"
+    ],
+    "answer": "B",
+    "solution": "Equivalent to global d-separation!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Equivalent to global d-separation!"
+  },
+  {
+    "id": "AI-099",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "GATE Level",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "What is the **moral graph** constructed when converting a BN to test d-separation via undirected separation?",
+    "options": [
+      "Delete all colliders.",
+      "Remove all root nodes.",
+      "Reverse all edges.",
+      "Marry (connect) all co-parents sharing a child, then drop all arrow directions."
+    ],
+    "answer": "D",
+    "solution": "Alternate super-fast exam trick for d-sep: build ancestor subgraph → moralize → drop arrows → delete `Z` → check path!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "Alternate super-fast exam trick for d-sep: build ancestor subgraph → moralize → drop arrows → delete `Z` → check path!"
+  },
+  {
+    "id": "AI-100",
+    "section": "Artificial Intelligence",
+    "subtopic": "Bayesian Networks & Inference",
+    "difficulty": "Foundation",
+    "type": "MCQ",
+    "marks": 1,
+    "prompt": "If `X` is observed in a BN, does knowing `X` ever help determine a variable in `X`'s **non-descendants**?",
+    "options": [
+      "No — probability flows only along arrows.",
+      "Never.",
+      "Yes! Observing a child/descendant updates beliefs about its parents (**diagnostic / backward reasoning**).",
+      "Only if the BN is a tree."
+    ],
+    "answer": "C",
+    "solution": "BNs support causal (top-down), diagnostic (bottom-up), AND intercausal (explaining away) reasoning!",
+    "pattern_angle": "BN & inference mastery",
+    "hidden_trick": "BNs support causal (top-down), diagnostic (bottom-up), AND intercausal (explaining away) reasoning!"
+  }
+]

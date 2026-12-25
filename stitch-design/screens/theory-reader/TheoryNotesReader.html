@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theory Notes &amp; Pattern Playbook Reader — GATE DA 2027 Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Left Navigation Rail (Identical Shell) -->
+    <aside class="w-56 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-lg">DA</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface">GATE DA 2027</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">IIT Madras Studio</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../study-dashboard/StudyDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">space_dashboard</span>
+            <span>Study Dashboard</span>
+          </a>
+          <a href="../theory-reader/TheoryNotesReader.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">menu_book</span>
+            <span>Theory &amp; Playbook</span>
+          </a>
+          <a href="../practice-arena/PracticeArena.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">quiz</span>
+            <span>Practice Arena</span>
+          </a>
+          <a href="../mock-analytics/TimedMockAnalytics.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+            <span>Mocks &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant">GATE 2027 Target</span>
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums">78+ / 100</span>
+        </div>
+        <div class="w-full h-1.5 bg-light-surface-container-high rounded-full overflow-hidden">
+          <div class="h-full bg-light-primary rounded-full" style="width: 68%;"></div>
+        </div>
+        <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">43 days to Feb 2027 exam</span>
+      </div>
+    </aside>
+
+    <!-- Main Reader Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Reader Utility Bar -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1">
+          <button id="toggle-outline-btn" type="button" aria-label="Toggle concept outline" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dock_to_right</span>
+          </button>
+          <div class="relative flex-1 max-w-md">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search 142 concepts, formulas, IIT traps..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <label class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+            <input type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-0">
+            <span class="font-label text-label-md text-light-on-surface">Mastered</span>
+          </label>
+          <button id="bookmark-btn" type="button" aria-label="Bookmark concept" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </button>
+          <a href="../practice-arena/PracticeArena.html" class="inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">quiz</span>
+            <span data-design-text-token="label-lg">Practice Questions for This Concept</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Split Body: Collapsible Outline + Long-Form Reading Canvas -->
+      <div class="flex-1 flex items-start">
+
+        <!-- Left Collapsible Concept Outline -->
+        <aside id="concept-outline" class="w-64 shrink-0 border-r border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md self-stretch">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Section 1 of 8</span>
+            <select aria-label="Select syllabus section" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest font-title text-title-md text-light-on-surface py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-0">
+              <option selected>Probability and Statistics</option>
+              <option>Linear Algebra</option>
+              <option>Calculus and Optimization</option>
+              <option>Programming, Data Structures and Algorithms</option>
+              <option>Database Management and Warehousing</option>
+              <option>Machine Learning</option>
+              <option>Artificial Intelligence</option>
+              <option>General Aptitude</option>
+            </select>
+          </div>
+
+          <nav aria-label="Concepts in Probability and Statistics" class="flex flex-col gap-gutter-xs">
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.1 Conditional Probability</span>
+              <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-tint text-on-primary-tint font-label text-label-lg">
+              <span>1.2 Bayes Theorem &amp; Odds</span>
+              <span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.3 Random Variables &amp; CDF</span>
+              <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.4 Expectation &amp; MGF</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">60%</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.5 Poisson &amp; Exponential</span>
+              <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.6 Joint Distributions</span>
+              <span class="font-mono text-mono-sm text-light-secondary">Due</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.7 Central Limit Theorem</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">—</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+              <span>1.8 MLE &amp; Hypothesis Tests</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">—</span>
+            </a>
+          </nav>
+        </aside>
+
+        <!-- Central Long-Form Reading Canvas -->
+        <main class="flex-1 min-w-0 px-gutter-xl py-gutter-xl flex justify-center">
+          <article class="w-full max-w-3xl flex flex-col gap-gutter-xl">
+
+            <!-- Concept Header -->
+            <header class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-lg">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-tint text-on-primary-tint font-label text-label-sm">Probability and Statistics</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-tertiary-container text-light-on-tertiary-container font-mono text-mono-sm">21.6% Weightage · High-Yield</span>
+              </div>
+              <h1 class="font-display text-display-lg text-light-on-surface">Bayes Theorem &amp; Posterior Odds</h1>
+              <p class="font-body text-body-lg text-light-on-surface-variant">Inverting conditional probabilities under partitioned sample spaces, sequential evidence updates, and Naive Bayes likelihood ratios.</p>
+            </header>
+
+            <!-- Block 1: Core Theory & Formulas -->
+            <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface">1. Core Theory &amp; Formulas</h2>
+              <p class="font-body text-body-md text-light-on-surface max-w-prose">Let {H₁, H₂, …, Hₙ} be a mutually exclusive and exhaustive partition of sample space Ω with P(Hᵢ) &gt; 0. For any observed event E with P(E) &gt; 0, the posterior probability of Hₖ given E is:</p>
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg font-mono text-mono-md text-light-on-surface flex flex-col gap-gutter-xs">
+                <span>P(H_k | E) = [ P(E | H_k) · P(H_k) ] / Σ_{j=1..n} P(E | H_j) · P(H_j)</span>
+                <span class="text-light-on-surface-variant">Posterior Odds: O(H_1 : H_2 | E) = [ P(E | H_1) / P(E | H_2) ] · O(H_1 : H_2)</span>
+              </div>
+            </section>
+
+            <!-- Block 2: Worked Examples -->
+            <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-md text-light-on-surface">2. Worked Examples</h2>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface font-mono text-mono-sm">2M · NAT Pattern</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface max-w-prose"><strong>Problem:</strong> A server cluster has a 2% hardware fault rate. A diagnostic probe detects a true fault with probability 0.95 and triggers a false alarm on a healthy node with probability 0.04. Given a positive alert, compute P(Fault | Alert) rounded to 4 decimal places.</p>
+              <div class="bg-light-surface-container-low rounded-md p-gutter-lg font-mono text-mono-sm text-light-on-surface flex flex-col gap-gutter-xs tabular-nums">
+                <span>P(Fault) = 0.02,   P(Healthy) = 0.98</span>
+                <span>P(Alert) = (0.95)(0.02) + (0.04)(0.98) = 0.0190 + 0.0392 = 0.0582</span>
+                <span class="text-light-primary font-medium">P(Fault | Alert) = 0.0190 / 0.0582 = 0.3265</span>
+              </div>
+            </section>
+
+            <!-- Block 3: All Exam Angles (How IITs Twist This) -->
+            <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">IIT Madras Angles</span>
+                <h2 class="font-headline text-headline-md text-light-on-surface">3. All Exam Angles (How IITs Twist This)</h2>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-light-secondary shrink-0">Angle A</span>
+                  <span><strong>Sequential Evidence Updating:</strong> Two independent probes fire (+) in sequence. Never multiply posteriors; multiply likelihoods P(+₁|H)·P(+₂|H) against the single prior P(H).</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-light-secondary shrink-0">Angle B</span>
+                  <span><strong>Unnormalized Naive Bayes Classifiers:</strong> GATE DA gives P(X₁|Y), P(X₂|Y) and asks for the decision boundary threshold where P(Y=1|X) = P(Y=0|X) — cancel the common denominator P(X).</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-light-secondary shrink-0">Angle C</span>
+                  <span><strong>Continuous-Discrete Hybrid:</strong> Prior is discrete (coin bias p ∈ {0.3, 0.7}) while likelihood is Binomial or Normal PDF — replace P(E|H) with density f(x|H).</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Block 4: Hidden Techniques & Shortcuts -->
+            <section class="bg-light-tertiary-container border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-light-on-tertiary-container" aria-hidden="true">lightbulb</span>
+                <h2 class="font-headline text-headline-md text-light-on-tertiary-container">4. Hidden Techniques &amp; Shortcuts</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-tertiary-container max-w-prose"><strong>10,000-Sample Natural Frequency Grid:</strong> Instead of multiplying 3-digit decimals under exam pressure, scale the population to 10,000 nodes: 200 faulty (190 alerts) and 9,800 healthy (392 alerts). Posterior = 190 / (190 + 392) = 190 / 582 instantly.</p>
+            </section>
+
+            <!-- Block 5: Look-Alike Terms Decoder -->
+            <section class="flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface">5. Look-Alike Terms Decoder</h2>
+              <!-- COMPONENT: table-standard -->
+              <div
+                data-component-id="table-standard"
+                data-component-type="table"
+                data-component-variant="standard"
+                class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg"
+              >
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Term</span></th>
+                      <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Mathematical Form</span></th>
+                      <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Common GATE Trap</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Likelihood L(θ | x)</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">P(X = x | θ)</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Does not integrate to 1 over θ</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Posterior P(θ | x)</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">∝ P(x | θ) · P(θ)</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Weighted by prior P(θ); sums to 1</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">MAP vs MLE</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">argmax P(θ|x) vs P(x|θ)</span></td>
+                      <td class="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant"><span data-design-text-token="body-md">Equal only under uniform prior</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const outlineBtn = document.getElementById('toggle-outline-btn');
+    const outline = document.getElementById('concept-outline');
+    if (outlineBtn && outline) {
+      outlineBtn.addEventListener('click', () => {
+        outline.classList.toggle('hidden');
+      });
+    }
+  </script>
+</body>
+</html>
