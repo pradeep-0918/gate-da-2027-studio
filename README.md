@@ -1,9 +1,17 @@
 # GATE DA 2027 Studio v4 — Visual Concept Atlas, Tanglish, GA Master Lab & 10K Verified Qs
 
-An offline-ready, single-page study hub built for **GATE Data Science & Artificial Intelligence (DA) 2027** (Sunday, Feb 14, 2027 — IIT Madras), designed with Google Stitch's **Soft Paper Minimalism** aesthetic (Light & Dark modes).
+[![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F6B4E?style=flat-square)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/pradeep-0918/gate-da-2027-studio?style=flat-square&color=AC3400)](https://github.com/pradeep-0918/gate-da-2027-studio/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/pradeep-0918/gate-da-2027-studio?style=flat-square&color=1E3A5F)](https://github.com/pradeep-0918/gate-da-2027-studio/network/members)
+
+An open-source, offline-ready, single-page study hub built for **GATE Data Science & Artificial Intelligence (DA) 2027** (Sunday, Feb 14, 2027 — IIT Madras), designed with Google Stitch's **Soft Paper Minimalism** aesthetic (Light & Dark modes).
 
 ## Live Site
-- **GitHub Pages:** https://pradeep-0918.github.io/gate-da-2027-studio/
+- **Open Studio (GitHub Pages):** https://pradeep-0918.github.io/gate-da-2027-studio/
+- **Repository:** https://github.com/pradeep-0918/gate-da-2027-studio
+
+> Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
 ## Key Features (v4)
 - **Visual Concept Atlas (103 Official Syllabus Topics):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
@@ -39,3 +47,13 @@ Then open `http://127.0.0.1:8765/` in any modern browser. (Works offline too; Go
 - Zero build step — pure HTML, CSS, vanilla ES6, and inline SVG visualizers.
 - `window.*` script bundles work seamlessly on `file://`, localhost, and GitHub Pages without CORS issues.
 - Safe recursive-descent math parser powers the GATE quick calculator (zero `eval()`).
+
+## Star, Fork & Contribute
+This project is **public and open for everyone** to use, star, and fork:
+1. **Star** the repo if it helps your preparation.
+2. **Fork** [`pradeep-0918/gate-da-2027-studio`](https://github.com/pradeep-0918/gate-da-2027-studio/fork) to build your own customized version or enable GitHub Pages on your fork (`Settings → Pages → main / root`).
+3. Found a typo, math bug, or want to add a topic visualizer or Tanglish refinement? Open an [Issue](https://github.com/pradeep-0918/gate-da-2027-studio/issues) or Pull Request!
+
+## License
+Licensed under the **[MIT License](LICENSE)** © 2026 [pradeep-0918](https://github.com/pradeep-0918).
+External courses, textbooks, and portals linked inside the Resource Vault belong to their respective owners and institutions.
