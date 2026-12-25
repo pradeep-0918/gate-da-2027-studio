@@ -20,6 +20,7 @@
   const PYQ_REPORT = window.GATE_PYQ_REPORT || { meta: {}, years: [], subjectMatrix: [], crossDisciplinarySummary: [], comparisonMatrix: [] };
   const PLAYLISTS = window.GATE_PLAYLISTS || {};
   const FORMULA_TABLES = window.GATE_FORMULA_TABLES || {};
+  const SIM_EXAMPLES = window.GATE_SIM_EXAMPLES || {};
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
@@ -264,7 +265,7 @@
   // v6 PYQ Hardness Report, Visual Lab & Command Palette state
   let pyqTab = "overview";
   let vizCat = "ALL", vizSearch = "";
-  let vizOpenMap = { ga_work_pipes: true, ga_alligation: true, ml_roc: true, ml_kmeans_anim: true };
+  let vizOpenMap = { sim_bayes_crowd: true, sim_gd_race: true, sim_pipe_realism: true, sim_astar_maze: true };
   let cmdActiveIdx = 0, cmdItems = [];
 
   function loadPred1000() {
@@ -476,7 +477,7 @@
     const ab = $("#navAtlasBadge");
     if (ab) ab.textContent = `${Object.values(state.atlasMastered || {}).filter(Boolean).length}/${ATLAS_TOPICS.length}`;
     const vb = $("#navVizBadge");
-    if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 44}`;
+    if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 54}`;
     const rvb = $("#navRevBadge");
     if (rvb) rvb.textContent = `${ATLAS_TOPICS.length}`;
     const gab = $("#navGaBadge");
@@ -508,6 +509,7 @@
     if (state.live && state.live.active && !state.live.submitted && view !== "predicted") {
       stopPredTimer();
     }
+    if (window.GATE_VISUALS && window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll();
     currentView = view;
     $$("#mainNav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     $("#navRail").classList.remove("open");
@@ -669,8 +671,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v7)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>44 Smooth Interactive Labs</strong> · <strong>YouTube Playlist Guides</strong> · <strong>KaTeX Formula Sheet</strong> · <strong>103 Analogy Topics</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v8)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>54 Live Simulators (10 PRO Animated!)</strong> · <strong>Side-by-Side Example Comparators</strong> · <strong>YouTube Playlists</strong> · <strong>KaTeX Formula Sheet</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -716,7 +718,7 @@
           </div>
           <div class="hero-actions">
             <button class="btn hero-btn-light" id="openPyqHeroBtn">PYQ Hardness (24–26) →</button>
-            <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (44 Sims)</button>
+            <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (54 Sims)</button>
             <button class="btn hero-btn-outline" id="openAtlasHeroBtn">Visual Atlas + Tanglish (103)</button>
             <button class="btn hero-btn-outline" id="openGaHeroBtn">GA Lab (18 FS · 550Q)</button>
             <button class="btn hero-btn-outline" id="openPredBtn">Live Exam Center (6 Sets)</button>
@@ -1341,6 +1343,7 @@
               </div>
               ${guide ? `<div class="viz-try-box"><strong>Try This:</strong> ${escHtml(guide)}</div>` : ""}
               <div id="gasim-${kind}"></div>
+              ${SIM_EXAMPLES[kind] ? `<div class="sim-compare-grid"><div class="sim-cmp-box sim-cmp-std"><strong>Standard Example</strong>${escHtml(SIM_EXAMPLES[kind][0])}</div><div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Example</strong>${escHtml(SIM_EXAMPLES[kind][1])}</div></div>` : ""}
               ${topicId ? `<div class="viz-card-foot"><span style="font-size:11px;color:var(--text-faint);">Linked Atlas Topic</span><button class="btn btn-sm btn-ghost" data-gasimnote="${topicId}">Read Notes ↗</button></div>` : ""}
             </div>`).join("")}
         </div>
@@ -1429,7 +1432,7 @@
         <button class="atlas-tab ${gaLabTab === "formulas" ? "active" : ""}" data-gltab="formulas">1. GA Formula Sheet (${fsCats.length})</button>
         <button class="atlas-tab ${gaLabTab === "patterns" ? "active" : ""}" data-gltab="patterns">2. Patterns &amp; Variations (${pats.length})</button>
         <button class="atlas-tab ${gaLabTab === "drill" ? "active" : ""}" data-gltab="drill">3. Extra GA Drill (${eqs.length} Qs)</button>
-        <button class="atlas-tab ${gaLabTab === "sims" ? "active" : ""}" data-gltab="sims">4. Animated Visual Sims (10)</button>
+        <button class="atlas-tab ${gaLabTab === "sims" ? "active" : ""}" data-gltab="sims">4. Animated Visual Sims (${((window.GATE_VISUALS || {}).catalog || []).filter((x) => x[1] === "GA").length})</button>
       </div>
       ${tabHtml}
     `;
@@ -1924,45 +1927,48 @@
   }
 
   // ========================================================================
-  // VIEW 1G (v7): GUIDED INTERACTIVE VISUAL LAB (44 SMOOTH LIVE SIMULATORS!)
+  // VIEW 1G (v8): PRO ANIMATED VISUAL LAB (54 SIMULATORS + SIDE-BY-SIDE COMPARE!)
   // ========================================================================
   function renderVisualLab(root) {
     const catalog = (window.GATE_VISUALS && window.GATE_VISUALS.catalog) || [];
     const sq = vizSearch.trim().toLowerCase();
     const shown = catalog.filter(([kind, sec, lbl, guide]) => {
-      if (vizCat !== "ALL" && sec !== vizCat) return false;
+      if (vizCat === "PRO" && !lbl.includes("(PRO)")) return false;
+      else if (vizCat !== "ALL" && vizCat !== "PRO" && sec !== vizCat) return false;
       if (sq && !`${kind} ${sec} ${lbl} ${guide || ""}`.toLowerCase().includes(sq)) return false;
       return true;
     });
-    const newCnt = catalog.filter((x) => x[2].includes("(NEW)")).length;
+    const proCnt = catalog.filter((x) => x[2].includes("(PRO)")).length;
     const featured = [
-      ["bayes_tree", "Bayes Base-Rate"],
-      ["co_gd", "Gradient Descent"],
-      ["la_svd", "SVD Geometry"],
-      ["ml_roc", "ROC Threshold"],
-      ["ga_work_pipes", "LCM Tank & Leak"],
-      ["ga_cube_net", "Cube Net Finder"],
+      ["sim_bayes_crowd", "Bayes Clinic (100)"],
+      ["sim_gd_race", "3-Marble GD Race"],
+      ["sim_eigen_warp", "Morph Eigenvectors"],
+      ["sim_pipe_realism", "Glass Tank Trap"],
+      ["sim_astar_maze", "BFS vs Greedy vs A*"],
+      ["sim_dijk_neg", "Dijkstra vs BF"],
+      ["sim_svm_kernel", "SVM 3D Lift"],
+      ["sim_btree_search", "B+ Disk I/O Race"],
     ];
 
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Interactive Visual Lab (${catalog.length} Smooth Live Simulators)</h1>
-          <div class="page-sub">Zero-jank continuous slider dragging, animated steppers &amp; guided <strong>Try This</strong> mini-experiments across all 8 GATE DA sections · <strong>${newCnt} v6/v7 new labs</strong></div>
+          <h1>Interactive Visual Lab (${catalog.length} Simulators · ${proCnt} PRO Animated)</h1>
+          <div class="page-sub">Realistic gradients, motion physics, live races &amp; <strong>Standard vs Twist</strong> worked example comparisons right under the visual!</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="search" class="input" id="vizSearchInp" placeholder="Search visuals (e.g., heap, b+, roc)..." value="${escHtml(vizSearch)}" style="width:230px;" />
+          <input type="search" class="input" id="vizSearchInp" placeholder="Search 54 labs (e.g., race, maze, lift, tank)..." value="${escHtml(vizSearch)}" style="width:240px;" />
           <button class="btn btn-sm" id="vizExpandAllBtn">Expand Shown</button>
           <button class="btn btn-sm" id="vizCollapseAllBtn">Collapse All</button>
         </div>
       </div>
       <div class="viz-featured-strip">
-        <strong style="font-size:12px;color:var(--on-primary-tint);">Start Here (Top 6):</strong>
+        <strong style="font-size:12px;color:var(--on-primary-tint);">Launch PRO Animated Labs:</strong>
         ${featured.map(([k, lbl]) => `<button class="btn btn-sm btn-primary" data-vizfeat="${k}">${lbl}</button>`).join("")}
       </div>
       <div class="cat-pills">
-        ${["ALL", ...ATLAS_ORDER].map((c) => {
-          const cnt = c === "ALL" ? catalog.length : catalog.filter((x) => x[1] === c).length;
+        ${["ALL", "PRO", ...ATLAS_ORDER].map((c) => {
+          const cnt = c === "ALL" ? catalog.length : c === "PRO" ? proCnt : catalog.filter((x) => x[1] === c).length;
           return `<button class="cat-pill ${vizCat === c ? "active" : ""}" data-vizcat="${c}">${c} (${cnt})</button>`;
         }).join("")}
       </div>
@@ -1970,20 +1976,26 @@
         <div class="viz-gallery-grid">
           ${shown.map(([kind, sec, lbl, guide, topicId]) => {
             const isOpen = !!vizOpenMap[kind];
+            const isPro = lbl.includes("(PRO)");
             const isNew = lbl.includes("(NEW)");
-            const cleanLbl = lbl.replace(" (NEW)", "");
+            const cleanLbl = lbl.replace(" (PRO)", "").replace(" (NEW)", "");
+            const cmp = SIM_EXAMPLES[kind];
             return `
-              <div class="viz-gal-card ${isNew ? "is-new" : ""}">
+              <div class="viz-gal-card ${isPro ? "is-pro" : (isNew ? "is-new" : "")}">
                 <div class="viz-gal-head">
-                  <div style="display:flex;gap:6px;align-items:center;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span class="chip chip-primary chip-mono" style="font-size:10px;">${sec}</span>
-                    ${isNew ? `<span class="chip chip-secondary" style="font-size:10px;">NEW</span>` : ""}
+                    ${isPro ? `<span class="sim-pro-badge">★ PRO v8</span>` : (isNew ? `<span class="chip chip-secondary" style="font-size:10px;">NEW</span>` : "")}
                   </div>
                   <button class="btn btn-sm ${isOpen ? "btn-primary" : ""}" data-viztog="${kind}">${isOpen ? "Hide Sim" : "Launch Sim"}</button>
                 </div>
                 <h3>${escHtml(cleanLbl)}</h3>
                 ${guide ? `<div class="viz-try-box"><strong>Try This:</strong> ${escHtml(guide)}</div>` : ""}
                 ${isOpen ? `<div id="vlab-${kind}"></div>` : `<div style="font-size:12px;color:var(--text-faint);">Click <strong>Launch Sim</strong> to mount interactive SVG live inline.</div>`}
+                ${cmp ? `<div class="sim-compare-grid">
+                  <div class="sim-cmp-box sim-cmp-std"><strong>Standard Example</strong>${escHtml(cmp[0])}</div>
+                  <div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Example</strong>${escHtml(cmp[1])}</div>
+                </div>` : ""}
                 <div class="viz-card-foot">
                   <span style="font-size:11px;color:var(--text-faint);font-family:var(--font-mono);">${kind}</span>
                   ${topicId ? `<button class="btn btn-sm btn-ghost" data-viznote="${topicId}">Read Notes &amp; Playlists ↗</button>` : ""}
@@ -2002,8 +2014,9 @@
       }
     }
 
-    $$("[data-vizcat]", root).forEach((b) => b.addEventListener("click", () => { vizCat = b.dataset.vizcat; render(); }));
+    $$("[data-vizcat]", root).forEach((b) => b.addEventListener("click", () => { if (window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll(); vizCat = b.dataset.vizcat; render(); }));
     $$("[data-vizfeat]", root).forEach((b) => b.addEventListener("click", () => {
+      if (window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll();
       vizCat = "ALL"; vizSearch = ""; vizOpenMap = { [b.dataset.vizfeat]: true }; render();
     }));
     $$("[data-viznote]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.viznote, tab: "tutor" })));
@@ -2013,13 +2026,14 @@
       const inp = $("#vizSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
     });
     $$("[data-viztog]", root).forEach((b) => b.addEventListener("click", () => {
+      if (window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll();
       const k = b.dataset.viztog; vizOpenMap[k] = !vizOpenMap[k]; render();
     }));
     $("#vizExpandAllBtn").addEventListener("click", () => {
       shown.forEach(([k]) => { vizOpenMap[k] = true; });
       render();
     });
-    $("#vizCollapseAllBtn").addEventListener("click", () => { vizOpenMap = {}; render(); });
+    $("#vizCollapseAllBtn").addEventListener("click", () => { if (window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll(); vizOpenMap = {}; render(); });
   }
 
   // ========================================================================

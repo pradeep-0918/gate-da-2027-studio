@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v7 — 44 Smooth Interactive Labs, YouTube Playlists, KaTeX Formula Sheet & Live Exam Center
+# GATE DA 2027 Studio v8 — 54 Animated Pro Simulators, YouTube Playlists, KaTeX Formula Sheet & Live Exam Center
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,8 +14,9 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v7)
-- **Zero-Jank Interactive Visual Lab (`44 Live Simulators`):** Fixed slider-drag DOM destruction via persistent DOM patching (`makeSmartTarget`), upgraded **all 7 formerly static diagrams** (`la_subspaces`, `ds_tree_heap`, `db_er_star`, `db_bplus`, `db_norm`, `ml_bias_var`, `ml_mlp`) into live interactive labs, and added **guided `"Try This"` mini-experiments**, **Top-6 quick-launch presets**, and **`Read Notes ↗`** topic links on every card.
+## Key Features (v8)
+- **10 Flagship PRO Realistic Animated Simulators (`assets/sim_v8.js` · `54 Total Labs`):** Rich gradients, glass reflections, waves, headlights, shaded marbles, laser tracks & live side-by-side races: `100-Patient Bayes Clinic`, `3-Marble GD Optimizer Race`, `Morphing Eigenvector Space`, `Glass Tank & Alt-Hour Trap`, `Express Trains Crossing Lab`, `Disk I/O Race (Scan vs B+)`, `BFS vs Greedy vs A* Maze`, `Dijkstra Fail vs Bellman-Ford`, `SVM 2D→3D Kernel Lift`, and `Live Dice Roller → CLT Bell` — plus **22 side-by-side `Standard vs Twist / Trap` Example Comparators** (`data/sim_examples.js`) right beneath the visuals!
+- **Zero-Jank Interactive Visual Lab (`44 Core + 10 PRO = 54 Live Simulators`):** Fixed slider-drag DOM destruction via persistent DOM patching (`makeSmartTarget`), automatic `destroyAll()` animation cleanup on view switches, **7 upgraded interactive diagrams** (`la_subspaces`, `ds_tree_heap`, `db_er_star`, `db_bplus`, `db_norm`, `ml_bias_var`, `ml_mlp`), **guided `"Try This"` mini-experiments**, **`PRO (10)`** spotlight filter, and **`Read Notes & Playlists ↗`** topic links on every card.
 - **Curated Best YouTube Playlists (`data/playlists.js`):** Structured **`#1 Watch First → #2 Deep Dive → #3 Visual Recap / Interactive`** playlist decks across all 8 sections (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`) embedded directly inside **Notes & Playbook**, **Visual Concept Atlas**, and **GA Master Lab**.
 - **Master Formula Sheet v7 (`data/formula_sheets.js`):** Full **KaTeX-typeset quick-reference comparison tables** for all 8 sections + **103 upgraded topic formula cards** with split formula pills, optional **Trap Fix** & **Analogy** toggles, **one-click `Copy`**, **`★ Star` exam-eve filter**, **`Launch Sim`**, and **`Open Notes ↗`**.
 - **Official 2024–2026 PYQ Hardness Report & Comparison Lab:** Exact breakdown of all **195 official questions** (`IISc 2024: 6.8/10 Moderate`, `IITR 2025: 8.1/10 MSQ-Heavy`, `IITG 2026: 8.9/10 Hard & NAT-Heavy`), Big-4 surge (`67.1% → 68.2% → 78.8%`), UR cutoff drop (`37.1 → 29.0 → 26.4`), animated inline SVG charts, cross-disciplinary summary (`16Q / 24M`), and an **honest side-by-side comparison** of Official PYQs vs our studio banks.

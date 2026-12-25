@@ -1845,5 +1845,5 @@ window.GATE_VISUALS = (function () {
     }
   }
 
-  return { mount, kinds: Object.keys(V), catalog: CATALOG };
+  return { mount, kinds: Object.keys(V), catalog: CATALOG, _V: V, _makeSmartTarget: makeSmartTarget, _C: C };
 })();

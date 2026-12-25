@@ -141,14 +141,15 @@ for (let k = 0; k < 5; k++) {
   }
 }
 console.log('5 Disjoint 65Q/100M Live Papers verified:', seen.size, 'unique Qs (0 overlap!)');
-// Verify v7 Playlists & KaTeX Formula Tables + Guided Visualizer Catalog
+// Verify v7 Playlists & KaTeX Formula Tables + Guided Visualizer Catalog + v8 PRO Sim Examples
 const plSecs = Object.keys(sandbox.GATE_PLAYLISTS || {}).length;
 const ftSecs = Object.keys(sandbox.GATE_FORMULA_TABLES || {}).length;
+const simExCnt = Object.keys(sandbox.GATE_SIM_EXAMPLES || {}).length;
 const cat = (sandbox.GATE_VISUALS || {}).catalog || [];
 const missingGuide = cat.filter(r => !r[3] || !r[4]).length;
-console.log(`v7 Playlists: ${plSecs}/8 | Formula Tables: ${ftSecs}/8 | Guided Labs: ${cat.length - missingGuide}/${cat.length}`);
-if (plSecs !== 8 || ftSecs !== 8 || missingGuide > 0) {
-  console.error('v7 DATA CHECK FAILED:', { plSecs, ftSecs, missingGuide });
+console.log(`v7/v8 Playlists: ${plSecs}/8 | Formula Tables: ${ftSecs}/8 | Guided Labs: ${cat.length - missingGuide}/${cat.length} | Sim Examples: ${simExCnt} | destroyAll: ${typeof sandbox.GATE_VISUALS.destroyAll === 'function'}`);
+if (plSecs !== 8 || ftSecs !== 8 || missingGuide > 0 || cat.length < 54 || simExCnt < 20 || typeof sandbox.GATE_VISUALS.destroyAll !== 'function') {
+  console.error('v7/v8 DATA CHECK FAILED:', { plSecs, ftSecs, missingGuide, catLen: cat.length, simExCnt });
   process.exit(1);
 }
 

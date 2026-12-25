@@ -1627,3 +1627,51 @@ html.dark .fs-card-v7.starred { background: #211D15; }
 .fs-star-btn.active { background: #FEF3C7; color: #92400E; border-color: #D97706; font-weight: 700; }
 @media (max-width: 980px) { .fs-topic-grid { grid-template-columns: 1fr; } }
 @media print { .yt-deck, .fs-toolbar, .viz-featured-strip { display: none !important; } }
+
+/* ==========================================================================
+   v8 PRO ANIMATED SIMULATORS & SIDE-BY-SIDE EXAMPLE COMPARATOR
+   ========================================================================== */
+.viz-svg-hd {
+  max-width: 100%;
+  filter: drop-shadow(0 2px 6px rgba(2, 36, 72, 0.06));
+}
+html.dark .viz-svg-hd {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+.viz-gal-card.is-pro {
+  border-top: 4px solid #022448;
+  background: linear-gradient(180deg, var(--primary-tint) 0%, var(--surface-lowest) 72px);
+}
+html.dark .viz-gal-card.is-pro {
+  border-top-color: #ADC8F5;
+  background: linear-gradient(180deg, #172434 0%, var(--surface-lowest) 72px);
+}
+.sim-pro-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px;
+  background: #022448; color: #FFFFFF;
+}
+html.dark .sim-pro-badge { background: #ADC8F5; color: #0D2542; }
+
+.sim-compare-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-top: 4px;
+}
+.sim-cmp-box {
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  font-size: 11.8px; line-height: 1.45;
+  border: 1px solid var(--border-subtle);
+}
+.sim-cmp-std {
+  background: var(--success-container);
+  color: var(--on-success-container);
+  border-left: 3px solid var(--success);
+}
+.sim-cmp-twist {
+  background: var(--secondary-tint);
+  color: var(--on-secondary-tint);
+  border-left: 3px solid var(--secondary);
+}
+.sim-cmp-box strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; opacity: 0.9; }
+@media (max-width: 720px) { .sim-compare-grid { grid-template-columns: 1fr; } }
