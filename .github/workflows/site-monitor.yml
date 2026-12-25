@@ -45,19 +45,30 @@ jobs:
   live-uptime-check:
     name: Live GitHub Pages HTTP 200 Check
     runs-on: ubuntu-latest
+    needs: integrity-audit
     steps:
       - name: Verify live site & critical assets return HTTP 200
         run: |
           BASE="https://pradeep-0918.github.io/gate-da-2027-studio"
-          for path in "/" "/assets/app.js" "/assets/styles.css" "/assets/visuals.js" "/assets/monitor.js" "/data/ga_master.js" "/data/predicted_1000.js" "/data/atlas_deep_v5/ps.js" "/robots.txt" "/sitemap.xml"; do
-            code=$(curl -sS -o /tmp/resp -w "%{http_code}" "${BASE}${path}")
-            size=$(wc -c < /tmp/resp)
-            echo "${code} | ${size} B | ${BASE}${path}"
-            if [ "$code" != "200" ] || [ "$size" -lt 50 ]; then
-              echo "ERROR: ${BASE}${path} failed health check!"
-              exit 1
+          PATHS="/ /assets/app.js /assets/styles.css /assets/visuals.js /assets/monitor.js /data/ga_master.js /data/predicted_1000.js /data/atlas_deep_v5/ps.js /robots.txt /sitemap.xml"
+          for attempt in 1 2 3 4 5 6; do
+            ok=1
+            for path in $PATHS; do
+              code=$(curl -sS -o /tmp/resp -w "%{http_code}" "${BASE}${path}?cb=$(date +%s)")
+              size=$(wc -c < /tmp/resp)
+              if [ "$code" != "200" ] || [ "$size" -lt 50 ]; then
+                echo "Attempt ${attempt}: ${code} | ${size} B | ${BASE}${path}"
+                ok=0
+              fi
+            done
+            if [ "$ok" = "1" ]; then
+              break
             fi
+            sleep 15
           done
-          grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w" /tmp/resp || true
-          curl -sS "${BASE}/" | grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w"
-          echo "LIVE SITE & VERIFICATION TAG 100% HEALTHY!"
+          if [ "$ok" != "1" ]; then
+            echo "ERROR: Live site health check failed after 6 attempts!"
+            exit 1
+          fi
+          curl -sS "${BASE}/?cb=$(date +%s)" | grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w"
+          echo "ALL 10 ENDPOINTS HTTP 200 & VERIFICATION TAG 100% HEALTHY!"
