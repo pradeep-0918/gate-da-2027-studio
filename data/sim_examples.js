@@ -91,4 +91,68 @@ window.GATE_SIM_EXAMPLES = {
     "Standard (Good move order): Alpha-Beta drops leaf evals from O(b^m) down to O(b^{m/2})!",
     "Twist (Result check): Root Minimax value NEVER changes — only wasted branches get skipped!",
   ],
+  sim_cond_prob: [
+    "Standard (P(A|B)): Shrink universe strictly to B=40 rows → 24/40 = 60%.",
+    "Twist (Swap trap P(A|B) vs P(B|A)): Same numerator P(A∩B), completely DIFFERENT denominator when P(A) ≠ P(B)!",
+  ],
+  sim_poisson_rain: [
+    "Standard (1h @ λ=2): Mean = Var = 2, P(0) = e⁻² ≈ 0.135.",
+    "Twist (3h window): MUST scale rate λ_eff = 3×2 = 6 first → P(0) = e⁻⁶ ≈ 0.0025!",
+  ],
+  sim_normal_z: [
+    "Standard (±2σ band): P(−2 ≤ Z ≤ 2) = 95.45% (classic 68-95-99.7% anchor).",
+    "Twist (Variance vs SD): Var(X−Y) = σ₁² + σ₂² (ALWAYS add variances even when subtracting!).",
+  ],
+  sim_proj_shadow: [
+    "Standard (Pythagoras): ||Pb||² + ||(I−P)b||² = ||b||² always holds for orthogonal projection.",
+    "Twist (Oblique projection): P²=P with Pᵀ≠P breaks the right angle — Pythagoras fails!",
+  ],
+  sim_svd_compress: [
+    "Standard (Rank-1 approx): Drops σ₂..σ_r → exact spectral error σ₂, Frobenius error √(σ₂²+...+σ_r²).",
+    "Twist (Zero singular value): Adding rank k past actual matrix rank r gains ZERO extra energy!",
+  ],
+  sim_taylor_morph: [
+    "Standard (e^x): 1 + x + x²/2! + x³/3! — matches tightly near x₀=0 with tiny degree.",
+    "Twist (Coeff trap): Term x⁴ coeff is f⁽⁴⁾(0)/4! — don't forget to divide by 24!",
+  ],
+  sim_python_stack: [
+    "Standard (Return value): fib(4) returns the scalar number 3.",
+    "Twist (Call count trap): Total recursive stack activations = 9 (NOT 3 and NOT 4!)!",
+  ],
+  sim_hash_probe: [
+    "Standard (Insert into DEL): Reuses deleted tombstone slots safely to keep table compact.",
+    "Twist (Delete to EMPTY): Breaks probe chains for later keys, falsely returning NOT FOUND!",
+  ],
+  sim_sort_race: [
+    "Standard (Almost sorted): Insertion Sort finishes in O(n) — unbeatable for nearly sorted arrays!",
+    "Twist (Selection Sort): Still burns ALL n(n−1)/2 comparisons even on already-sorted input!",
+  ],
+  sim_sql_null: [
+    "Standard (Clean subquery): NOT IN and NOT EXISTS return the exact same rows.",
+    "Twist (Single NULL in subquery): NOT IN collapses to 0 rows; NOT EXISTS stays 100% correct!",
+  ],
+  sim_olap_rollup: [
+    "Standard (CUBE(A,B,C)): Generates all 2³ = 8 cuboids → Π(|Dᵢ|+1) total rows.",
+    "Twist (Partial A, ROLLUP(B,C)): Drops the grand-total row → strictly 1 fewer than full ROLLUP!",
+  ],
+  sim_lasso_race: [
+    "Standard (Small λ): Both L1 and L2 gently shrink weights toward zero.",
+    "Twist (λ ≥ |w_OLS|=3): Lasso snaps EXACTLY to 0 (feature selection!); Ridge stays nonzero!",
+  ],
+  sim_tree_split: [
+    "Standard (Pure child): Entropy = 0 bits, Gini = 0 (leaf needs zero more splits!).",
+    "Twist (Scaling features): Multiplying x by 1,000 leaves IG and optimal split completely unchanged!",
+  ],
+  sim_pca_shadow: [
+    "Standard (Max variance): Top eigenvector of centered Σ simultaneously maximizes shadow spread AND minimizes ⊥ SSE!",
+    "Twist (Forgetting centering): Uncentered PCA points toward the dataset mean instead of true variance!",
+  ],
+  sim_alphabeta_live: [
+    "Standard (β ≤ α): Immediately prunes remaining sibling leaves safely.",
+    "Twist (Minimax equality): Pruning NEVER alters the root's final value — just skips dead branches!",
+  ],
+  sim_clock_race: [
+    "Standard (4:20 angle): |120 − 110| = 10° (already ≤ 180°).",
+    "Twist (Mirror 12:xx): Use 23:60 − 12:20 = 11:40 (never get negative hours from 11:60!).",
+  ],
 };

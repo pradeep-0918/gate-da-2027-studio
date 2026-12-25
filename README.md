@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v8 — 54 Animated Pro Simulators, YouTube Playlists, KaTeX Formula Sheet & Live Exam Center
+# GATE DA 2027 Studio v9 — 70 Animated Topic Simulators, Complete Notes, YouTube Playlists & KaTeX Formula Sheet
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,8 +14,9 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v8)
-- **10 Flagship PRO Realistic Animated Simulators (`assets/sim_v8.js` · `54 Total Labs`):** Rich gradients, glass reflections, waves, headlights, shaded marbles, laser tracks & live side-by-side races: `100-Patient Bayes Clinic`, `3-Marble GD Optimizer Race`, `Morphing Eigenvector Space`, `Glass Tank & Alt-Hour Trap`, `Express Trains Crossing Lab`, `Disk I/O Race (Scan vs B+)`, `BFS vs Greedy vs A* Maze`, `Dijkstra Fail vs Bellman-Ford`, `SVM 2D→3D Kernel Lift`, and `Live Dice Roller → CLT Bell` — plus **22 side-by-side `Standard vs Twist / Trap` Example Comparators** (`data/sim_examples.js`) right beneath the visuals!
+## Key Features (v9)
+- **70 Interactive Visualizers (`26 PRO Realistic Animated + 44 Smooth Core`):** Added **16 more topic-specific PRO animated simulators** (`assets/sim_v9.js`) alongside the 10 flagship labs (`assets/sim_v8.js`), bringing **38 side-by-side `Standard vs Twist / Trap` Example Comparators** (`data/sim_examples.js`) and an **error-safe `try/catch` mount boundary** so visuals never crash or lose study progress!
+- **All 103 Concept Atlas Topics + 22 Playbook Notes Upgraded:** Complete `data/topic_sims.js` mapping gives every single syllabus topic its best-matched PRO simulator, **multi-lab switcher pills**, a **friendly 3-step study bar (`1. Play Lab → 2. Compare Examples → 3. Take Quiz`)**, **inline `▶ Play Live Sim` inside Playbook Notes**, and automatic `Standard vs Twist` cards beneath every visual!
 - **Zero-Jank Interactive Visual Lab (`44 Core + 10 PRO = 54 Live Simulators`):** Fixed slider-drag DOM destruction via persistent DOM patching (`makeSmartTarget`), automatic `destroyAll()` animation cleanup on view switches, **7 upgraded interactive diagrams** (`la_subspaces`, `ds_tree_heap`, `db_er_star`, `db_bplus`, `db_norm`, `ml_bias_var`, `ml_mlp`), **guided `"Try This"` mini-experiments**, **`PRO (10)`** spotlight filter, and **`Read Notes & Playlists ↗`** topic links on every card.
 - **Curated Best YouTube Playlists (`data/playlists.js`):** Structured **`#1 Watch First → #2 Deep Dive → #3 Visual Recap / Interactive`** playlist decks across all 8 sections (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`) embedded directly inside **Notes & Playbook**, **Visual Concept Atlas**, and **GA Master Lab**.
 - **Master Formula Sheet v7 (`data/formula_sheets.js`):** Full **KaTeX-typeset quick-reference comparison tables** for all 8 sections + **103 upgraded topic formula cards** with split formula pills, optional **Trap Fix** & **Analogy** toggles, **one-click `Copy`**, **`★ Star` exam-eve filter**, **`Launch Sim`**, and **`Open Notes ↗`**.

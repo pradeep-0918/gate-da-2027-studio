@@ -21,6 +21,7 @@
   const PLAYLISTS = window.GATE_PLAYLISTS || {};
   const FORMULA_TABLES = window.GATE_FORMULA_TABLES || {};
   const SIM_EXAMPLES = window.GATE_SIM_EXAMPLES || {};
+  const TOPIC_SIMS = window.GATE_TOPIC_SIMS || {};
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
@@ -266,6 +267,8 @@
   let pyqTab = "overview";
   let vizCat = "ALL", vizSearch = "";
   let vizOpenMap = { sim_bayes_crowd: true, sim_gd_race: true, sim_pipe_realism: true, sim_astar_maze: true };
+  let activeTopicSim = {};
+  let noteOpenSim = {};
   let cmdActiveIdx = 0, cmdItems = [];
 
   function loadPred1000() {
@@ -477,7 +480,7 @@
     const ab = $("#navAtlasBadge");
     if (ab) ab.textContent = `${Object.values(state.atlasMastered || {}).filter(Boolean).length}/${ATLAS_TOPICS.length}`;
     const vb = $("#navVizBadge");
-    if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 54}`;
+    if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 70}`;
     const rvb = $("#navRevBadge");
     if (rvb) rvb.textContent = `${ATLAS_TOPICS.length}`;
     const gab = $("#navGaBadge");
@@ -671,8 +674,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v8)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>54 Live Simulators (10 PRO Animated!)</strong> · <strong>Side-by-Side Example Comparators</strong> · <strong>YouTube Playlists</strong> · <strong>KaTeX Formula Sheet</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v9)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>70 Live Simulators (26 PRO Animated!)</strong> · <strong>103 Topics Upgraded w/ Multi-Lab Switchers</strong> · <strong>38 Example Comparators</strong> · YouTube Playlists · KaTeX Formula Sheet · <strong>10K + 1K</strong> Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -718,7 +721,7 @@
           </div>
           <div class="hero-actions">
             <button class="btn hero-btn-light" id="openPyqHeroBtn">PYQ Hardness (24–26) →</button>
-            <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (54 Sims)</button>
+            <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (70 Sims)</button>
             <button class="btn hero-btn-outline" id="openAtlasHeroBtn">Visual Atlas + Tanglish (103)</button>
             <button class="btn hero-btn-outline" id="openGaHeroBtn">GA Lab (18 FS · 550Q)</button>
             <button class="btn hero-btn-outline" id="openPredBtn">Live Exam Center (6 Sets)</button>
@@ -863,10 +866,28 @@
     const varList = deep.variations || [];
     const totalExCnt = (active.examples || []).length + varExList.length + rtList.length;
     const connLinks = (v6.connectsTo || []).map((id) => ATLAS_BY_ID.get(id)).filter(Boolean);
+    const catalogArr = (window.GATE_VISUALS && window.GATE_VISUALS.catalog) || [];
+    const catByKind = new Map(catalogArr.map((r) => [r[0], r]));
+    const mappedSims = (TOPIC_SIMS[active.id] || []).filter((k) => catByKind.has(k));
+    const baseKind = active.visual && active.visual.kind;
+    if (baseKind && catByKind.has(baseKind) && !mappedSims.includes(baseKind)) mappedSims.push(baseKind);
+    const curSimKind = (activeTopicSim[active.id] && mappedSims.includes(activeTopicSim[active.id]))
+      ? activeTopicSim[active.id]
+      : (mappedSims[0] || baseKind || "");
+    const curSimMeta = catByKind.get(curSimKind);
+    const curCmp = SIM_EXAMPLES[curSimKind] || [
+      active.examples && active.examples[0] ? active.examples[0].replace(/\*\*/g, "").slice(0, 150) : active.purpose,
+      v6.commonMistakeFix || "Compare standard formula assumptions with edge cases before submitting!",
+    ];
 
     let tabBody = "";
     if (atlasTab === "tutor") {
       tabBody = `
+        <div class="study-steps-bar">
+          <div class="study-step-pill" data-stepgo="viz"><span class="study-step-num">1</span><span>Play the Animated Lab</span></div>
+          <div class="study-step-pill" data-stepgo="examples"><span class="study-step-num">2</span><span>Compare ${totalExCnt} Examples</span></div>
+          <div class="study-step-pill" data-stepgo="quiz"><span class="study-step-num">3</span><span>Test ${cqs.length} Concept Qs</span></div>
+        </div>
         ${v6.analogy ? `
           <section class="analogy-box">
             <div class="block-hdr"><span>Everyday Visual Analogy (v6 Mental Model)</span><span class="chip chip-primary" style="font-size:10px;">Remember Forever</span></div>
@@ -902,12 +923,22 @@
             <div class="block-hdr">Visual Intuition (Plain English First)</div>
             <p>${renderInline(active.intuition)}</p>
           </section>` : ""}
-        <div class="viz-box">
+        <div class="viz-box" id="atlasVizCard">
           <div class="viz-hdr">
-            <span>Interactive Concept Visualizer (Drag Sliders Smoothly!)</span>
-            <span class="chip chip-primary chip-mono">${escHtml(active.code)}</span>
+            <span>${curSimMeta && curSimMeta[2].includes("(PRO)") ? "★ PRO Realistic Animated Lab" : "Interactive Concept Visualizer"}</span>
+            <span class="chip chip-primary chip-mono">${escHtml(active.code)} · ${mappedSims.length} lab${mappedSims.length===1?"":"s"}</span>
           </div>
+          ${mappedSims.length > 1 ? `<div class="sim-switcher">${mappedSims.map((k) => {
+            const meta = catByKind.get(k);
+            const nm = meta ? meta[2].replace(" (PRO)", " ★").replace(" (NEW)", "") : k;
+            return `<button class="sim-sw-btn ${k===curSimKind?"active":""}" type="button" data-tsim="${k}">${escHtml(nm)}</button>`;
+          }).join("")}</div>` : ""}
+          ${curSimMeta && curSimMeta[3] ? `<div class="viz-try-box" style="margin-bottom:9px;"><strong>Try This:</strong> ${escHtml(curSimMeta[3])}</div>` : ""}
           <div id="atlasVizMount"></div>
+          <div class="sim-compare-grid" style="margin-top:10px;">
+            <div class="sim-cmp-box sim-cmp-std"><strong>Standard Case</strong>${escHtml(curCmp[0])}</div>
+            <div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Case</strong>${escHtml(curCmp[1])}</div>
+          </div>
         </div>
         ${renderPlaylistDeck(active.code)}
         ${(deep.deepPoints || []).length ? `
@@ -1108,10 +1139,26 @@
       </div>
     `;
 
-    // Mount live interactive visualizer!
+    // Mount live PRO/interactive visualizer!
     if (atlasTab === "tutor" && window.GATE_VISUALS) {
-      window.GATE_VISUALS.mount($("#atlasVizMount"), active.visual);
+      const spec = (curSimKind && curSimKind !== baseKind)
+        ? { kind: curSimKind, params: {}, caption: (active.visual && active.visual.caption) || "" }
+        : (active.visual || { kind: curSimKind });
+      window.GATE_VISUALS.mount($("#atlasVizMount"), spec);
     }
+
+    $$("[data-tsim]", root).forEach((b) => b.addEventListener("click", () => {
+      if (window.GATE_VISUALS && window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll();
+      activeTopicSim[active.id] = b.dataset.tsim;
+      render();
+    }));
+    $$("[data-stepgo]", root).forEach((el) => el.addEventListener("click", () => {
+      const dest = el.dataset.stepgo;
+      if (dest === "viz") {
+        const vc = $("#atlasVizCard", root);
+        if (vc && vc.scrollIntoView) vc.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else { atlasTab = dest; render(); }
+    }));
 
     $$("[data-tid]", root).forEach((b) => b.addEventListener("click", () => {
       state.lastAtlasId = b.dataset.tid; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0);
@@ -1940,14 +1987,16 @@
     });
     const proCnt = catalog.filter((x) => x[2].includes("(PRO)")).length;
     const featured = [
-      ["sim_bayes_crowd", "Bayes Clinic (100)"],
-      ["sim_gd_race", "3-Marble GD Race"],
-      ["sim_eigen_warp", "Morph Eigenvectors"],
-      ["sim_pipe_realism", "Glass Tank Trap"],
-      ["sim_astar_maze", "BFS vs Greedy vs A*"],
-      ["sim_dijk_neg", "Dijkstra vs BF"],
+      ["sim_bayes_crowd", "Bayes Clinic"],
+      ["sim_gd_race", "GD Marble Race"],
+      ["sim_eigen_warp", "Eigen Morph"],
+      ["sim_pipe_realism", "Glass Tank"],
+      ["sim_astar_maze", "A* Maze Race"],
+      ["sim_dijk_neg", "Dijkstra Fail"],
       ["sim_svm_kernel", "SVM 3D Lift"],
-      ["sim_btree_search", "B+ Disk I/O Race"],
+      ["sim_btree_search", "B+ Disk Race"],
+      ["sim_sql_null", "SQL NULL Trap"],
+      ["sim_pca_shadow", "PCA Lamp"],
     ];
 
     root.innerHTML = `
@@ -2148,6 +2197,10 @@
     const matchingLinks = (RESOURCES.links || []).filter((r) => r.cat === active.code || (active.code === "GA" && r.id === "r-ibix"));
     const isBm = !!state.noteBookmarks[active.id];
     const isMastered = !!state.noteMastered[active.id];
+    const noteSimFallback = { PS: "sim_bayes_crowd", LA: "sim_eigen_warp", CO: "sim_gd_race", PDSA: "sim_dijk_neg", DBMS: "sim_btree_search", ML: "sim_svm_kernel", AI: "sim_astar_maze", GA: "sim_pipe_realism" };
+    const noteSimKind = (TOPIC_SIMS[active.id] && TOPIC_SIMS[active.id][0]) || noteSimFallback[active.code] || "";
+    const noteV6 = ATLAS_V6[active.id] || {};
+    const nSimOpen = !!noteOpenSim[active.id];
 
     root.innerHTML = `
       <div class="page-head">
@@ -2188,11 +2241,15 @@
                   <span>${isMastered ? "Mastered" : "Mark Mastered"}</span>
                 </label>
                 <button class="btn btn-sm ${isBm ? "active-toggle" : ""}" id="noteBmBtn">${isBm ? "★ Bookmarked" : "☆ Bookmark"}</button>
-                <button class="btn btn-sm btn-secondary" id="noteOpenVizBtn">Visual Labs (${active.code}) →</button>
+                <button class="btn btn-sm ${nSimOpen ? "btn-primary" : "btn-secondary"}" id="noteToggleSimBtn">${nSimOpen ? "Hide Live Sim" : "▶ Play Live Sim"}</button>
+                <button class="btn btn-sm" id="noteOpenVizBtn">All ${active.code} Labs</button>
                 <button class="btn btn-sm" id="noteOpenFsBtn">Formula Sheet</button>
               </div>
               <button class="btn btn-sm btn-primary" id="practiceConceptBtn">Drill ${active.code} (1,250 Qs) →</button>
             </div>
+
+            ${noteV6.analogy ? `<div class="note-tldr-strip"><strong>Quick Friendly Picture:</strong> ${renderInline(noteV6.analogy)}${noteV6.commonMistakeFix ? `<div style="margin-top:4px;"><strong>Exam-Hall Save:</strong> ${renderInline(noteV6.commonMistakeFix)}</div>` : ""}</div>` : ""}
+            ${nSimOpen && noteSimKind ? `<div class="note-sim-drawer"><div class="viz-hdr"><span>★ Inline PRO Interactive Simulator</span><span class="chip chip-primary chip-mono">${escHtml(noteSimKind)}</span></div><div id="noteSimMount"></div>${SIM_EXAMPLES[noteSimKind] ? `<div class="sim-compare-grid" style="margin-top:8px;"><div class="sim-cmp-box sim-cmp-std"><strong>Standard Example</strong>${escHtml(SIM_EXAMPLES[noteSimKind][0])}</div><div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Example</strong>${escHtml(SIM_EXAMPLES[noteSimKind][1])}</div></div>` : ""}</div>` : ""}
 
             ${renderPlaylistDeck(active.code)}
 
@@ -2258,6 +2315,13 @@
     });
     $("#masteredChk").addEventListener("change", (e) => { state.noteMastered[active.id] = e.target.checked; saveState(); render(); });
     $("#noteBmBtn").addEventListener("click", () => { state.noteBookmarks[active.id] = !state.noteBookmarks[active.id]; saveState(); render(); });
+    if (nSimOpen && noteSimKind && window.GATE_VISUALS) {
+      window.GATE_VISUALS.mount($("#noteSimMount", root), { kind: noteSimKind });
+    }
+    const nts = $("#noteToggleSimBtn"); if (nts) nts.addEventListener("click", () => {
+      if (window.GATE_VISUALS && window.GATE_VISUALS.destroyAll) window.GATE_VISUALS.destroyAll();
+      noteOpenSim[active.id] = !noteOpenSim[active.id]; render();
+    });
     $("#printNoteBtn").addEventListener("click", () => window.print());
     const nov = $("#noteOpenVizBtn"); if (nov) nov.addEventListener("click", () => { vizCat = active.code; vizSearch = ""; navigate("visual_lab"); });
     const nof = $("#noteOpenFsBtn"); if (nof) nof.addEventListener("click", () => { fsCat = active.code; fsSearch = ""; navigate("formulas"); });

@@ -145,11 +145,12 @@ console.log('5 Disjoint 65Q/100M Live Papers verified:', seen.size, 'unique Qs (
 const plSecs = Object.keys(sandbox.GATE_PLAYLISTS || {}).length;
 const ftSecs = Object.keys(sandbox.GATE_FORMULA_TABLES || {}).length;
 const simExCnt = Object.keys(sandbox.GATE_SIM_EXAMPLES || {}).length;
+const topicSimCnt = Object.keys(sandbox.GATE_TOPIC_SIMS || {}).length;
 const cat = (sandbox.GATE_VISUALS || {}).catalog || [];
 const missingGuide = cat.filter(r => !r[3] || !r[4]).length;
-console.log(`v7/v8 Playlists: ${plSecs}/8 | Formula Tables: ${ftSecs}/8 | Guided Labs: ${cat.length - missingGuide}/${cat.length} | Sim Examples: ${simExCnt} | destroyAll: ${typeof sandbox.GATE_VISUALS.destroyAll === 'function'}`);
-if (plSecs !== 8 || ftSecs !== 8 || missingGuide > 0 || cat.length < 54 || simExCnt < 20 || typeof sandbox.GATE_VISUALS.destroyAll !== 'function') {
-  console.error('v7/v8 DATA CHECK FAILED:', { plSecs, ftSecs, missingGuide, catLen: cat.length, simExCnt });
+console.log(`v7-v9 Playlists: ${plSecs}/8 | Formula Tables: ${ftSecs}/8 | Guided Labs: ${cat.length - missingGuide}/${cat.length} | Sim Examples: ${simExCnt} | Topic Maps: ${topicSimCnt}/103 | destroyAll: ${typeof sandbox.GATE_VISUALS.destroyAll === 'function'}`);
+if (plSecs !== 8 || ftSecs !== 8 || missingGuide > 0 || cat.length < 70 || simExCnt < 36 || topicSimCnt !== 103 || typeof sandbox.GATE_VISUALS.destroyAll !== 'function') {
+  console.error('v7-v9 DATA CHECK FAILED:', { plSecs, ftSecs, missingGuide, catLen: cat.length, simExCnt, topicSimCnt });
   process.exit(1);
 }
 

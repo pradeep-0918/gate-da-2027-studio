@@ -1758,7 +1758,7 @@ window.GATE_VISUALS = (function () {
     let canvasBox = null, ctrlBox = null, lastSig = "", freshCtrls = true;
     const canParse = typeof DOMParser === "function" && typeof root.querySelector === "function";
     const ctrlSig = (node) => node ? Array.from(node.querySelectorAll("input,button,select")).map((e) =>
-      `${e.tagName}:${e.getAttribute("data-k")||""}:${e.getAttribute("data-m")||""}:${e.getAttribute("data-a")||""}:${e.getAttribute("data-p")||""}:${e.getAttribute("data-n")||""}:${e.getAttribute("data-s")||""}:${e.getAttribute("data-d")||""}:${e.getAttribute("data-f")||""}:${e.getAttribute("data-e")||""}:${e.getAttribute("data-b")||""}:${e.getAttribute("data-act")||""}:${e.getAttribute("data-y")||""}:${e.getAttribute("data-o")||""}:${e.getAttribute("data-r")||""}:${e.getAttribute("data-t")||""}`
+      `${e.tagName}:${e.getAttribute("data-k")||""}:${e.getAttribute("data-m")||""}:${e.getAttribute("data-a")||""}:${e.getAttribute("data-p")||""}:${e.getAttribute("data-n")||""}:${e.getAttribute("data-s")||""}:${e.getAttribute("data-d")||""}:${e.getAttribute("data-f")||""}:${e.getAttribute("data-e")||""}:${e.getAttribute("data-b")||""}:${e.getAttribute("data-act")||""}:${e.getAttribute("data-y")||""}:${e.getAttribute("data-o")||""}:${e.getAttribute("data-r")||""}:${e.getAttribute("data-t")||""}:${e.getAttribute("data-w")||""}`
     ).join("|") : "";
 
     const patchInPlace = (nextHtml) => {

@@ -86,6 +86,7 @@
     const plSecs = Object.keys(w.GATE_PLAYLISTS || {}).length;
     const ftSecs = Object.keys(w.GATE_FORMULA_TABLES || {}).length;
     const simExCnt = Object.keys(w.GATE_SIM_EXAMPLES || {}).length;
+    const topicSimCnt = Object.keys(w.GATE_TOPIC_SIMS || {}).length;
     const cqCount = Object.values(w.GATE_CONCEPT_QS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
     const ga = w.GATE_GA_MASTER || {};
     const bankLoaded = Object.values(w.GATE_BANK_PARTS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
@@ -119,8 +120,9 @@
       ["Flagship Predicted 2027", (w.GATE_PREDICTED_2027 || []).length + " Qs", "expected 65", (w.GATE_PREDICTED_2027 || []).length === 65],
       ["Predictable 1,000 Pool", pred1k ? `${pred1k} Qs (loaded)` : "Lazy (loads in Live Center)", "1,000 on demand", true],
       ["10K Practice Bank", bankLoaded ? `${bankLoaded.toLocaleString()} / 10,000 loaded` : "Lazy (loads per section)", "10,000 on demand", true],
-      ["Interactive Visualizers", ((w.GATE_VISUALS || {}).kinds || []).length + " kinds", "expected ≥54", ((w.GATE_VISUALS || {}).kinds || []).length >= 54],
-      ["Side-by-Side Sim Examples", simExCnt + " pairs", "expected ≥20", simExCnt >= 20],
+      ["Interactive Visualizers", ((w.GATE_VISUALS || {}).kinds || []).length + " kinds", "expected ≥70", ((w.GATE_VISUALS || {}).kinds || []).length >= 70],
+      ["Side-by-Side Sim Examples", simExCnt + " pairs", "expected ≥36", simExCnt >= 36],
+      ["Topic → PRO Sim Mapping", topicSimCnt + " / 103 topics", "expected 103", topicSimCnt === 103],
       ["Curated Resources", (((w.GATE_RESOURCES || {}).links) || []).length + " links", "expected ≥48", (((w.GATE_RESOURCES || {}).links) || []).length >= 48],
       ["KaTeX Math Renderer", typeof w.renderMathInElement === "function" ? "Loaded (CDN)" : "Offline fallback active", "graceful fallback", true],
       ["Local Auto-Save Storage", lsOk ? `OK (${lsKb} KB used)` : "Blocked / Full", "localStorage", lsOk],
@@ -140,7 +142,7 @@
       <div class="modal-card" role="dialog" aria-label="Site Health & Diagnostics">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v8)</h3>
+            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v9)</h3>
             <div style="font-size:12px;color:var(--text-muted);">${passCnt}/${checks.length} checks healthy · Started ${escapeLite(startedAt.slice(0,19).replace("T"," "))} UTC</div>
           </div>
           <button class="btn btn-sm" id="hmClose">Close</button>
