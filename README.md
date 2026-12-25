@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v9 — 70 Animated Topic Simulators, Complete Notes, YouTube Playlists & KaTeX Formula Sheet
+# GATE DA 2027 Studio v10 — 10,300 Extra Concept Solved Q&As (103×100), 70 Animated Labs & Full Mobile Responsive UX
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,7 +14,9 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v9)
+## Key Features (v10)
+- **+10,300 Extra Predictable Solved Q&As (`103 Concepts × 100`, Lazy-Loaded):** Inside **Concept Atlas → `4. Test Concept`**, every single syllabus topic (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`) now ships **100 additional unique solver-verified predictable drills** (`data/concept_100/*.js`, `0` duplicates, `665 MCQ · 647 MSQ · 8,988 NAT`, 2.24 MB uncompressed / ~121–417 KB per lazy-loaded section). Includes **`Solved Study Mode` vs `Interactive Quiz Mode`**, `ALL | MCQ | MSQ | NAT | 1M | 2M` filters, search, `20/page` pagination, `Show All Solutions` toggle, and auto-saved progress!
+- **Full Mobile Responsiveness (`320px–768px`):** Slide-out nav drawer with dimmed **`#navBackdrop`** scrim, swipeable single-row tab bars (`.atlas-tabs`, `.cat-pills`, `.tcs-tabs`, `.c100-filter-pills`), `≥40–44px` touch targets, `16px` mobile input font size (no iOS auto-zoom), **bottom-sheet GATE Calculator** with `safe-area-inset-bottom`, stacked full-width visualizer sliders, and `overflow-x: hidden` everywhere.
 - **70 Interactive Visualizers (`26 PRO Realistic Animated + 44 Smooth Core`):** Added **16 more topic-specific PRO animated simulators** (`assets/sim_v9.js`) alongside the 10 flagship labs (`assets/sim_v8.js`), bringing **38 side-by-side `Standard vs Twist / Trap` Example Comparators** (`data/sim_examples.js`) and an **error-safe `try/catch` mount boundary** so visuals never crash or lose study progress!
 - **All 103 Concept Atlas Topics + 22 Playbook Notes Upgraded:** Complete `data/topic_sims.js` mapping gives every single syllabus topic its best-matched PRO simulator, **multi-lab switcher pills**, a **friendly 3-step study bar (`1. Play Lab → 2. Compare Examples → 3. Take Quiz`)**, **inline `▶ Play Live Sim` inside Playbook Notes**, and automatic `Standard vs Twist` cards beneath every visual!
 - **Zero-Jank Interactive Visual Lab (`44 Core + 10 PRO = 54 Live Simulators`):** Fixed slider-drag DOM destruction via persistent DOM patching (`makeSmartTarget`), automatic `destroyAll()` animation cleanup on view switches, **7 upgraded interactive diagrams** (`la_subspaces`, `ds_tree_heap`, `db_er_star`, `db_bplus`, `db_norm`, `ml_bias_var`, `ml_mlp`), **guided `"Try This"` mini-experiments**, **`PRO (10)`** spotlight filter, and **`Read Notes & Playlists ↗`** topic links on every card.

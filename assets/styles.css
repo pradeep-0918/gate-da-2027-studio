@@ -1726,3 +1726,168 @@ html.dark .sim-pro-badge { background: #ADC8F5; color: #0D2542; }
 }
 @media (max-width: 720px) { .study-steps-bar { grid-template-columns: 1fr; } }
 @media print { .study-steps-bar, .sim-switcher, .note-sim-drawer { display: none !important; } }
+
+/* ==========================================================================
+   v10 CONCEPT 100-Q SOLVED / QUIZ PANEL & COMPLETE MOBILE RESPONSIVE UX
+   ========================================================================== */
+.nav-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(2, 20, 40, 0.48);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 38;
+}
+/* Ensure slide-out rail always sits cleanly above backdrop */
+@media (max-width: 900px) {
+  .nav-rail { z-index: 45; width: min(82vw, 268px); left: -100%; box-shadow: 4px 0 28px rgba(0, 0, 0, 0.25); }
+  .nav-rail.open { left: 0; }
+}
+
+.c100-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--border);
+}
+.c100-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.c100-mode-toggle {
+  display: inline-flex; padding: 3px; border-radius: var(--radius-md);
+  background: var(--surface-mid); border: 1px solid var(--border);
+  gap: 3px; flex-shrink: 0;
+}
+.c100-mode-btn {
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 600; padding: 7px 12px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background var(--ease-state), color var(--ease-state);
+}
+.c100-mode-btn.active {
+  background: var(--primary); color: var(--on-primary);
+  box-shadow: 0 2px 6px rgba(2, 36, 72, 0.18);
+}
+.c100-toolbar {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  padding: 10px 12px; margin-bottom: 10px;
+  background: var(--surface-low); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.c100-filter-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.c100-pager {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.c100-card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-lowest);
+  padding: 14px 16px; margin-bottom: 10px;
+}
+.c100-card-top {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.c100-sol-box {
+  margin-top: 8px; padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px; line-height: 1.55;
+}
+
+/* Complete Mobile Overhaul (320px - 768px) */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .main-content {
+    padding: 14px 12px calc(72px + env(safe-area-inset-bottom));
+    max-width: 100vw; overflow-x: hidden;
+  }
+  .mobile-bar { padding: 8px 12px; }
+  .page-head { gap: 10px; }
+  .page-head h1 { font-size: 21px; line-height: 1.22; }
+  .page-sub { font-size: 12.2px; }
+  .kpi-val { font-size: 19px; }
+  .hero-card { padding: 18px 16px; }
+  .hero-card h2 { font-size: 19px; }
+  .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+
+  /* Prevent iOS auto-zoom on form focus */
+  input[type="text"], input[type="search"], input[type="number"], select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* Touch-friendly >= 40px–44px targets */
+  .btn, .nav-btn, .opt-item, .atlas-tab, .c100-mode-btn, .cat-pill, .sim-sw-btn {
+    min-height: 40px;
+  }
+  .btn-sm { min-height: 38px; padding: 7px 11px; }
+  .calc-key { min-height: 44px; font-size: 14px; }
+  .pal-cell { min-height: 38px; }
+
+  /* Single-row horizontally swipeable tab strips */
+  .atlas-tabs, .cat-pills, .tcs-tabs, .c100-filter-pills {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px; scrollbar-width: thin;
+  }
+  .atlas-tabs > *, .cat-pills > *, .tcs-tabs > *, .c100-filter-pills > * {
+    flex: 0 0 auto; white-space: nowrap;
+  }
+
+  /* Clean stacked cards & modals */
+  .reader-card, .q-card, .c100-card, .cq-item, .tcs-instr-box, .viz-box {
+    padding: 13px 12px;
+  }
+  .reader-inner { max-width: 100% !important; }
+  .modal-card { padding: 16px 14px; max-height: 90vh; border-radius: var(--radius-lg); }
+  .cmd-backdrop { padding: 8vh 10px 10px; }
+  .cmd-results { max-height: 58vh; }
+
+  /* Mobile Bottom-Sheet Calculator */
+  .calc-widget {
+    left: 10px; right: 10px; width: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    max-height: 78vh; overflow-y: auto;
+    border-radius: var(--radius-xl);
+  }
+  .back-to-top {
+    left: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    min-height: 38px;
+  }
+  .err-banner {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px); max-width: none;
+  }
+
+  /* Stacked interactive visual controls & full-width sliders */
+  .viz-controls {
+    flex-direction: column; align-items: stretch; gap: 10px;
+  }
+  .viz-controls label {
+    width: 100%; justify-content: space-between;
+  }
+  .viz-controls input[type="range"] {
+    width: 100%; max-width: 100%; flex: 1; min-height: 28px;
+  }
+  .viz-canvas { padding: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .viz-svg { max-width: 100%; height: auto; }
+  .sim-compare-grid, .fs-topic-grid, .yt-grid, .rev-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-bar, .filter-bar-v2 { grid-template-columns: 1fr; }
+  .c100-mode-toggle { width: 100%; }
+  .c100-mode-btn { flex: 1; text-align: center; }
+  .c100-toolbar #c100SearchInp { max-width: none !important; width: 100%; }
+  .nat-input { width: 100% !important; max-width: 280px; }
+}
+
+@media (max-width: 400px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .mobile-bar strong { font-size: 13.5px; }
+  .page-head h1 { font-size: 19px; }
+}
+@media print {
+  .nav-backdrop, .c100-mode-toggle, .c100-toolbar, .c100-pager { display: none !important; }
+}

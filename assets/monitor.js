@@ -90,6 +90,7 @@
     const cqCount = Object.values(w.GATE_CONCEPT_QS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
     const ga = w.GATE_GA_MASTER || {};
     const bankLoaded = Object.values(w.GATE_BANK_PARTS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
+    const c100Loaded = Object.values(w.GATE_C100_PARTS || {}).reduce((a, b) => a + Object.values(b || {}).reduce((s, l) => s + (Array.isArray(l) ? l.length : 0), 0), 0);
     const pred1k = Array.isArray(w.GATE_PREDICTED_1000) ? w.GATE_PREDICTED_1000.length : 0;
 
     let lsOk = true, lsKb = 0;
@@ -116,6 +117,7 @@
       ["YouTube Playlist Guide", plSecs + " / 8 sections", "expected 8", plSecs === 8],
       ["KaTeX Formula Tables", ftSecs + " / 8 sections", "expected 8", ftSecs === 8],
       ["Concept Quiz Bank", cqCount + " Qs", "expected 1,030", cqCount === 1030],
+      ["Concept 100-Q Pool (103×100)", c100Loaded ? `${c100Loaded.toLocaleString()} / 10,300 loaded` : "Lazy (loads in Atlas Quiz)", "10,300 on demand", !c100Loaded || c100Loaded === 10300],
       ["GA Master Lab v6", `${(ga.formulaSheet||[]).length} FS · ${(ga.patterns||[]).length} pat · ${(ga.extraQuestions||[]).length} Qs`, "18 / 52 / 550", (ga.formulaSheet||[]).length === 18 && (ga.patterns||[]).length === 52 && (ga.extraQuestions||[]).length === 550],
       ["Flagship Predicted 2027", (w.GATE_PREDICTED_2027 || []).length + " Qs", "expected 65", (w.GATE_PREDICTED_2027 || []).length === 65],
       ["Predictable 1,000 Pool", pred1k ? `${pred1k} Qs (loaded)` : "Lazy (loads in Live Center)", "1,000 on demand", true],
@@ -142,7 +144,7 @@
       <div class="modal-card" role="dialog" aria-label="Site Health & Diagnostics">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v9)</h3>
+            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v10)</h3>
             <div style="font-size:12px;color:var(--text-muted);">${passCnt}/${checks.length} checks healthy · Started ${escapeLite(startedAt.slice(0,19).replace("T"," "))} UTC</div>
           </div>
           <button class="btn btn-sm" id="hmClose">Close</button>

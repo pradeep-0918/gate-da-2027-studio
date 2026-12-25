@@ -56,10 +56,13 @@ for (const r of localRefs) {
     vm.runInContext(fs.readFileSync(path.join(root, clean), 'utf8'), sandbox, { filename: clean });
   }
 }
-// Also load predicted_1000.js and all bank sections to test integrity
+// Also load predicted_1000.js, all bank sections, and all 8 v10 concept_100 packs to test integrity
 vm.runInContext(fs.readFileSync(path.join(root, 'data/predicted_1000.js'), 'utf8'), sandbox, { filename: 'data/predicted_1000.js' });
 for (const b of fs.readdirSync(path.join(root, 'data/bank')).filter(f => f.endsWith('.js')).sort()) {
   vm.runInContext(fs.readFileSync(path.join(root, 'data/bank', b), 'utf8'), sandbox, { filename: 'data/bank/' + b });
+}
+for (const c of fs.readdirSync(path.join(root, 'data/concept_100')).filter(f => f.endsWith('.js')).sort()) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/concept_100', c), 'utf8'), sandbox, { filename: 'data/concept_100/' + c });
 }
 
 const checks = sandbox.GATE_MONITOR.runChecks();
@@ -160,6 +163,16 @@ if (!/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/.test(cssSrc))
   console.error('CSS REGRESSION: missing [hidden] { display: none !important; } rule in assets/styles.css');
   process.exit(1);
 }
-console.log('CSS [hidden] guard OK');
+if (!html.includes('id="navBackdrop"') || !/@media\s*\(max-width:\s*768px\)/.test(cssSrc) || !cssSrc.includes('.c100-section')) {
+  console.error('v10 MOBILE/C100 GUARD FAILED: missing navBackdrop, 768px media query, or .c100-section');
+  process.exit(1);
+}
+const c100Topics = Object.values(sandbox.GATE_C100_PARTS || {}).reduce((a, b) => a + Object.keys(b).length, 0);
+const c100Total = Object.values(sandbox.GATE_C100_PARTS || {}).reduce((a, b) => a + Object.values(b).reduce((s, l) => s + l.length, 0), 0);
+if (c100Topics !== 103 || c100Total !== 10300) {
+  console.error('v10 C100 PACK COUNT MISMATCH:', { c100Topics, c100Total });
+  process.exit(1);
+}
+console.log(`CSS [hidden] & v10 Mobile/C100 guard OK (${c100Topics} topics, ${c100Total.toLocaleString()} Qs)`);
 
 console.log('ALL SMOKE TESTS PASSED 100%!');

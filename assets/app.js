@@ -120,7 +120,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=6`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=10`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -193,7 +193,9 @@
     candName: "GATE DA 2027 Aspirant",
     live: null,
     // v7 Formula sheet stars
-    formulaStars: {}
+    formulaStars: {},
+    // v10 Concept 100-Q Solved/Quiz progress
+    c100Attempts: {}
   });
 
   function loadState() {
@@ -242,6 +244,62 @@
   let revSearch = "";
   let revOnlyPending = false;
   let cqDraft = {}; // qid -> selection/value
+  // v10 Concept 100-Q extra predictable solved Q&As state
+  const c100ByCode = {};
+  const c100Loaded = new Set();
+  const c100Promises = {};
+  let c100Mode = "study"; // study | quiz
+  let c100Type = "ALL";   // ALL | MCQ | MSQ | NAT
+  let c100Marks = "ALL";  // ALL | 1 | 2
+  let c100Search = "";
+  let c100Page = 0;
+  const C100_PAGE_SIZE = 20;
+  let c100Draft = {};
+  let c100ShowAll = true;
+  let c100LoadingCode = "";
+  let c100LoadErr = "";
+
+  function loadC100Section(code) {
+    if (!code || !CODE_TO_META[code]) return Promise.resolve(false);
+    if (c100Loaded.has(code)) return Promise.resolve(true);
+    if (c100Promises[code]) return c100Promises[code];
+    c100LoadingCode = code;
+    c100LoadErr = "";
+    c100Promises[code] = new Promise((resolve) => {
+      const ingest = () => {
+        const part = window.GATE_C100_PARTS && window.GATE_C100_PARTS[code];
+        if (part && typeof part === "object" && Object.keys(part).length) {
+          c100ByCode[code] = part;
+          c100Loaded.add(code);
+          c100LoadingCode = "";
+          c100LoadErr = "";
+          resolve(true);
+        } else {
+          c100LoadingCode = "";
+          c100LoadErr = `Could not parse data/concept_100/${code.toLowerCase()}.js`;
+          delete c100Promises[code];
+          resolve(false);
+        }
+      };
+      if (window.GATE_C100_PARTS && window.GATE_C100_PARTS[code]) {
+        ingest();
+        return;
+      }
+      const sc = document.createElement("script");
+      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=10`;
+      sc.async = true;
+      sc.onload = ingest;
+      sc.onerror = () => {
+        c100LoadingCode = "";
+        c100LoadErr = `Failed to load data/concept_100/${code.toLowerCase()}.js — check connection and retry.`;
+        delete c100Promises[code];
+        resolve(false);
+      };
+      document.head.appendChild(sc);
+    });
+    return c100Promises[code];
+  }
+
   let gaLabTab = "formulas"; // formulas | patterns | drill
   let gaPatCat = "ALL";
   let gaPatSearch = "";
@@ -283,7 +341,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=6";
+      sc.src = "data/predicted_1000.js?v=10";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -516,6 +574,8 @@
     currentView = view;
     $$("#mainNav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     $("#navRail").classList.remove("open");
+    const nbd = $("#navBackdrop");
+    if (nbd) nbd.hidden = true;
 
     if (view === "notes" && opts.noteId) {
       state.lastNoteId = opts.noteId;
@@ -674,8 +734,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v9)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>70 Live Simulators (26 PRO Animated!)</strong> · <strong>103 Topics Upgraded w/ Multi-Lab Switchers</strong> · <strong>38 Example Comparators</strong> · YouTube Playlists · KaTeX Formula Sheet · <strong>10K + 1K</strong> Qs</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v10)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>+10,300 Concept Solved Q&amp;As (103×100)</strong> · <strong>70 Live Simulators (26 PRO!)</strong> · <strong>Full Mobile Responsive</strong> · YouTube Playlists · KaTeX Sheet · <strong>10K + 1K</strong> Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -703,7 +763,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Concept Atlas</div>
           <div class="kpi-val">${Object.values(state.atlasMastered || {}).filter(Boolean).length}/${ATLAS_TOPICS.length}</div>
-          <div class="kpi-note">Visual tutors + 1,030 topic Qs</div>
+          <div class="kpi-note">1,030 core + 10,300 solved drills</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Sprint Tasks</div>
@@ -1065,6 +1125,137 @@
               </div>` : ""}
             </div>`;
         }).join("")}
+        ${(() => {
+          if (!c100Loaded.has(active.code)) {
+            if (!c100Promises[active.code] && !c100LoadErr) {
+              loadC100Section(active.code).then(() => {
+                if (currentView === "atlas" && atlasTab === "quiz") render();
+              });
+            }
+            return `
+              <section class="c100-section card" style="margin-top:22px;">
+                <div class="c100-head">
+                  <div>
+                    <h3 style="font-size:17px;">100 Extra Predictable Solved Q&amp;As — ${escHtml(active.title)}</h3>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Lazy-loading <code class="inline-code">data/concept_100/${active.code.toLowerCase()}.js</code> (${(ATLAS_PARTS[active.code] || []).length} topics × 100 solved drills)...</div>
+                  </div>
+                  <button class="btn btn-sm btn-primary" id="c100RetryLoadBtn">${c100LoadErr ? "Retry Load" : "Loading..."}</button>
+                </div>
+                ${c100LoadErr ? `<div class="sim-err-friendly" style="margin-top:10px;font-size:12.5px;">${escHtml(c100LoadErr)}</div>` : ""}
+              </section>`;
+          }
+          const rawList = (c100ByCode[active.code] && c100ByCode[active.code][active.id]) || [];
+          const qStr = c100Search.trim().toLowerCase();
+          const filtered = rawList.filter((q) => {
+            if (c100Type !== "ALL" && q.t !== c100Type) return false;
+            if (c100Marks !== "ALL" && String(q.m) !== c100Marks) return false;
+            if (qStr && !`${q.id} ${q.q} ${q.sol} ${q.ang} ${q.tr}`.toLowerCase().includes(qStr)) return false;
+            return true;
+          });
+          const pages = Math.max(1, Math.ceil(filtered.length / C100_PAGE_SIZE));
+          if (c100Page >= pages) c100Page = pages - 1;
+          const slice = filtered.slice(c100Page * C100_PAGE_SIZE, (c100Page + 1) * C100_PAGE_SIZE);
+          const doneList = rawList.filter((q) => state.c100Attempts && state.c100Attempts[q.id]);
+          const rightCnt = doneList.filter((q) => state.c100Attempts[q.id].correct).length;
+          return `
+            <section class="c100-section" id="c100Section">
+              <div class="c100-head">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h3 style="font-size:17.5px;">100 Extra Predictable Solved Q&amp;As</h3>
+                    <span class="chip chip-primary chip-mono">${rawList.length} Solver-Verified Drills</span>
+                    <span class="chip chip-success chip-mono">${rightCnt}/${doneList.length} quiz correct</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Programmatically solved parametric drills tailored to <strong>${escHtml(active.title)}</strong> — separate from the 800 curated editorial &amp; 1,030 core concept quiz Qs.</div>
+                </div>
+                <div class="c100-mode-toggle" role="group" aria-label="Study or Quiz Mode">
+                  <button type="button" class="c100-mode-btn ${c100Mode==="study"?"active":""}" data-c100mode="study">Solved Study Mode</button>
+                  <button type="button" class="c100-mode-btn ${c100Mode==="quiz"?"active":""}" data-c100mode="quiz">Interactive Quiz</button>
+                </div>
+              </div>
+
+              <div class="c100-toolbar">
+                <div class="c100-filter-pills">
+                  ${["ALL","MCQ","MSQ","NAT"].map((tp) => `<button type="button" class="cat-pill ${c100Type===tp?"active":""}" data-c100type="${tp}">${tp}</button>`).join("")}
+                  ${[["ALL","All Marks"],["1","1M"],["2","2M"]].map(([mk, lb]) => `<button type="button" class="cat-pill ${c100Marks===mk?"active":""}" data-c100marks="${mk}">${lb}</button>`).join("")}
+                </div>
+                <input type="search" class="input" id="c100SearchInp" placeholder="Filter 100 Qs (formula, trick, ID)..." value="${escHtml(c100Search)}" style="max-width:260px;" />
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+                  <button type="button" class="btn btn-sm" id="c100ToggleSolBtn">${c100ShowAll ? "Hide Solutions" : "Show All Solutions"}</button>
+                  ${doneList.length ? `<button type="button" class="btn btn-sm" id="c100ResetBtn">Reset Progress</button>` : ""}
+                </div>
+              </div>
+
+              <div class="c100-pager">
+                <span style="font-size:12px;color:var(--text-muted);">Showing <strong>${filtered.length ? c100Page * C100_PAGE_SIZE + 1 : 0}–${Math.min((c100Page + 1) * C100_PAGE_SIZE, filtered.length)}</strong> of <strong>${filtered.length}</strong> matches</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="btn btn-sm" id="c100PrevPage" ${c100Page <= 0 ? "disabled" : ""}>← Prev</button>
+                  <span class="chip chip-neutral chip-mono">${c100Page + 1} / ${pages}</span>
+                  <button type="button" class="btn btn-sm" id="c100NextPage" ${c100Page >= pages - 1 ? "disabled" : ""}>Next →</button>
+                </div>
+              </div>
+
+              ${slice.length ? slice.map((q, si) => {
+                const num = rawList.indexOf(q) + 1;
+                const att = state.c100Attempts && state.c100Attempts[q.id];
+                const isStudy = c100Mode === "study";
+                const revealSol = isStudy ? c100ShowAll : (!!att || c100ShowAll);
+                const val = att ? att.userAns : (c100Draft[q.id] !== undefined ? c100Draft[q.id] : (q.t === "MSQ" ? [] : ""));
+                let bodyHtml = "";
+                if (q.t === "MCQ" || q.t === "MSQ") {
+                  bodyHtml = `<div class="opt-list" style="margin:8px 0;">
+                    ${q.o.map((opt, oi) => {
+                      const L = ["A","B","C","D"][oi];
+                      const isSel = q.t === "MCQ" ? val === L : Array.isArray(val) && val.includes(L);
+                      const isKey = q.t === "MCQ" ? q.a === L : q.a.includes(L);
+                      let cls = "";
+                      if (isStudy) { if (c100ShowAll && isKey) cls = "correct"; }
+                      else if (att) { if (isKey) cls = "correct"; else if (isSel && !isKey) cls = "wrong"; }
+                      else if (isSel) cls = "selected";
+                      return `<button type="button" class="opt-item ${cls}" style="padding:8px 11px;" ${isStudy ? "disabled" : `data-c100opt="${q.id}|${L}|${q.t}" ${att ? "disabled" : ""}`}>
+                        <span class="opt-key" style="width:22px;height:22px;font-size:11px;">${L}</span>
+                        <span class="opt-body" style="font-size:13px;">${renderInline(opt)}</span>
+                      </button>`;
+                    }).join("")}
+                  </div>`;
+                } else if (!isStudy) {
+                  bodyHtml = `<div class="nat-box" style="margin:8px 0;padding:9px 11px;">
+                    <input type="text" class="nat-input tabular" style="margin-top:0;font-size:16px;width:210px;max-width:100%;" data-c100nat="${q.id}" value="${escHtml(val)}" placeholder="Enter answer..." ${att ? "disabled" : ""} />
+                  </div>`;
+                }
+                return `
+                  <article class="c100-card">
+                    <div class="c100-card-top">
+                      <div class="q-chips">
+                        <span class="chip chip-primary chip-mono">#${num}</span>
+                        <span class="chip ${q.t==="MSQ"?"chip-warning":q.t==="NAT"?"chip-primary":"chip-neutral"}">${q.t}</span>
+                        <span class="chip chip-tertiary chip-mono">${q.m}M</span>
+                        <span class="chip chip-neutral">${escHtml(q.ang)}</span>
+                      </div>
+                      ${isStudy
+                        ? (c100ShowAll ? `<span class="chip chip-success chip-mono">Ans: ${escHtml(fmtAnswerKey(q))}</span>` : `<span class="chip chip-neutral chip-mono">Solved</span>`)
+                        : (att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<button type="button" class="btn btn-sm btn-primary" data-c100chk="${q.id}">Check</button>`)}
+                    </div>
+                    <div class="q-prompt" style="margin-bottom:6px;font-size:13.8px;">${renderRich(q.q)}</div>
+                    ${bodyHtml}
+                    ${revealSol ? `
+                      <div class="c100-sol-box">
+                        <div><strong>Answer Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> &nbsp;|&nbsp; ${renderRich(q.sol)}</div>
+                        ${q.tr ? `<div class="sol-trick" style="margin-top:5px;"><strong>Shortcut:</strong> ${renderInline(q.tr)}</div>` : ""}
+                      </div>` : ""}
+                  </article>`;
+              }).join("") : `<div class="card empty-state">No drills match your current filter/search.</div>`}
+
+              <div class="c100-pager" style="margin-top:12px;">
+                <span style="font-size:12px;color:var(--text-faint);">ID prefix: <code class="inline-code">C100-${escHtml(active.id)}-*</code></span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="btn btn-sm" id="c100PrevPageBot" ${c100Page <= 0 ? "disabled" : ""}>← Prev</button>
+                  <span class="chip chip-neutral chip-mono">${c100Page + 1} / ${pages}</span>
+                  <button type="button" class="btn btn-sm" id="c100NextPageBot" ${c100Page >= pages - 1 ? "disabled" : ""}>Next →</button>
+                </div>
+              </div>
+            </section>`;
+        })()}
       `;
     }
 
@@ -1118,7 +1309,7 @@
                 ["tutor", "1. Tutor & Interactive Visual"],
                 ["examples", `2. Examples (${totalExCnt})`],
                 ["angles", "3. Types & Variations"],
-                ["quiz", `4. Test Concept (${cqs.length} Qs)`]
+                ["quiz", `4. Test Concept (${cqs.length}+100 Qs)`]
               ].map(([k, lbl]) => `<button class="atlas-tab ${atlasTab === k ? "active" : ""}" data-atab="${k}">${lbl}</button>`).join("")}
             </div>
 
@@ -1161,10 +1352,10 @@
     }));
 
     $$("[data-tid]", root).forEach((b) => b.addEventListener("click", () => {
-      state.lastAtlasId = b.dataset.tid; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0);
+      state.lastAtlasId = b.dataset.tid; atlasTab = "tutor"; c100Page = 0; c100Search = ""; saveState(); render(); window.scrollTo(0, 0);
     }));
     $$("[data-connto]", root).forEach((b) => b.addEventListener("click", () => {
-      state.lastAtlasId = b.dataset.connto; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0);
+      state.lastAtlasId = b.dataset.connto; atlasTab = "tutor"; c100Page = 0; c100Search = ""; saveState(); render(); window.scrollTo(0, 0);
     }));
     $("#atlasSearchInp").addEventListener("input", (e) => {
       atlasSearch = e.target.value;
@@ -1186,8 +1377,8 @@
     });
     $("#printAtlasBtn").addEventListener("click", () => window.print());
     $("#jumpRevModeBtn").addEventListener("click", () => navigate("revision"));
-    if (prevT) $("#prevAtlasBtn").addEventListener("click", () => { state.lastAtlasId = prevT.id; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0); });
-    if (nextT) $("#nextAtlasBtn").addEventListener("click", () => { state.lastAtlasId = nextT.id; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0); });
+    if (prevT) $("#prevAtlasBtn").addEventListener("click", () => { state.lastAtlasId = prevT.id; atlasTab = "tutor"; c100Page = 0; c100Search = ""; saveState(); render(); window.scrollTo(0, 0); });
+    if (nextT) $("#nextAtlasBtn").addEventListener("click", () => { state.lastAtlasId = nextT.id; atlasTab = "tutor"; c100Page = 0; c100Search = ""; saveState(); render(); window.scrollTo(0, 0); });
 
     // Concept Quiz handlers
     const jc = $("#jump10kFromCq");
@@ -1220,6 +1411,78 @@
       if (!res.attempted) { alert("Select an option or enter a numeric value first."); return; }
       if (!state.cqAttempts) state.cqAttempts = {};
       state.cqAttempts[qid] = { userAns: val, correct: res.correct, ts: Date.now() };
+      saveState(); render();
+    }));
+
+    // v10 Concept 100-Q Solved/Quiz handlers
+    const c100Retry = $("#c100RetryLoadBtn");
+    if (c100Retry) c100Retry.addEventListener("click", () => {
+      c100LoadErr = "";
+      loadC100Section(active.code).then(() => render());
+    });
+    $$("[data-c100mode]", root).forEach((b) => b.addEventListener("click", () => {
+      c100Mode = b.dataset.c100mode;
+      c100ShowAll = (c100Mode === "study");
+      render();
+    }));
+    $$("[data-c100type]", root).forEach((b) => b.addEventListener("click", () => {
+      c100Type = b.dataset.c100type; c100Page = 0; render();
+    }));
+    $$("[data-c100marks]", root).forEach((b) => b.addEventListener("click", () => {
+      c100Marks = b.dataset.c100marks; c100Page = 0; render();
+    }));
+    const c100Inp = $("#c100SearchInp");
+    if (c100Inp) c100Inp.addEventListener("input", (e) => {
+      c100Search = e.target.value; c100Page = 0;
+      const pos = e.target.selectionStart;
+      render();
+      const ni = $("#c100SearchInp");
+      if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+    });
+    const c100SolBtn = $("#c100ToggleSolBtn");
+    if (c100SolBtn) c100SolBtn.addEventListener("click", () => { c100ShowAll = !c100ShowAll; render(); });
+    const c100Reset = $("#c100ResetBtn");
+    if (c100Reset) c100Reset.addEventListener("click", () => {
+      const lst = (c100ByCode[active.code] && c100ByCode[active.code][active.id]) || [];
+      for (const q of lst) { if (state.c100Attempts) delete state.c100Attempts[q.id]; delete c100Draft[q.id]; }
+      saveState(); render();
+    });
+    const scrollC100Top = () => {
+      const sec = $("#c100Section");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    ["#c100PrevPage", "#c100PrevPageBot"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener("click", () => { if (c100Page > 0) { c100Page--; render(); scrollC100Top(); } });
+    });
+    ["#c100NextPage", "#c100NextPageBot"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener("click", () => { c100Page++; render(); scrollC100Top(); });
+    });
+    $$("[data-c100opt]", root).forEach((b) => b.addEventListener("click", () => {
+      const [qid, L, tp] = b.dataset.c100opt.split("|");
+      if (tp === "MCQ") c100Draft[qid] = L;
+      else {
+        const cur = Array.isArray(c100Draft[qid]) ? [...c100Draft[qid]] : [];
+        const i = cur.indexOf(L);
+        if (i >= 0) cur.splice(i, 1); else cur.push(L);
+        c100Draft[qid] = cur.sort();
+      }
+      render();
+    }));
+    $$("[data-c100nat]", root).forEach((inp) => inp.addEventListener("input", (e) => {
+      c100Draft[inp.dataset.c100nat] = e.target.value;
+    }));
+    $$("[data-c100chk]", root).forEach((b) => b.addEventListener("click", () => {
+      const qid = b.dataset.c100chk;
+      const lst = (c100ByCode[active.code] && c100ByCode[active.code][active.id]) || [];
+      const qObj = lst.find((x) => x.id === qid);
+      if (!qObj) return;
+      const val = qObj.t === "NAT" ? (c100Draft[qid] || "") : c100Draft[qid];
+      const res = gradeQuestion(qObj, val);
+      if (!res.attempted) { alert("Select an option or enter a numeric value first."); return; }
+      if (!state.c100Attempts) state.c100Attempts = {};
+      state.c100Attempts[qid] = { userAns: val, correct: res.correct, ts: Date.now() };
       saveState(); render();
     }));
   }
@@ -3997,7 +4260,18 @@
     updateRailStats();
 
     $$("#mainNav .nav-btn").forEach((b) => b.addEventListener("click", () => navigate(b.dataset.view)));
-    $("#mobileMenuBtn").addEventListener("click", () => $("#navRail").classList.toggle("open"));
+    const closeDrawer = () => {
+      $("#navRail").classList.remove("open");
+      const bd = $("#navBackdrop");
+      if (bd) bd.hidden = true;
+    };
+    $("#mobileMenuBtn").addEventListener("click", () => {
+      const open = $("#navRail").classList.toggle("open");
+      const bd = $("#navBackdrop");
+      if (bd) bd.hidden = !open;
+    });
+    const navBd = $("#navBackdrop");
+    if (navBd) navBd.addEventListener("click", closeDrawer);
     $("#themeToggle").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       applyTheme(); saveState();
@@ -4061,7 +4335,7 @@
         if (m && m.hidden) openCmdPalette(); else closeCmdPalette();
         return;
       }
-      if (e.key === "Escape") { closeCmdPalette(); return; }
+      if (e.key === "Escape") { closeCmdPalette(); closeDrawer(); return; }
       if (currentView !== "practice") return;
       const tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
