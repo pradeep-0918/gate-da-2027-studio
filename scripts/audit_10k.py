@@ -11,7 +11,7 @@ Asserts:
 """
 import json, pathlib, re, sys
 
-BANK_DIR = pathlib.Path(r"c:\New folder\gate-da-2027-hub\data\bank")
+BANK_DIR = pathlib.Path(__file__).resolve().parent.parent / "data" / "bank"
 CODES = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"]
 STRAY_RE = re.compile(r"\b(TODO|FIXME|oops|WAIT|Traceback|NaN)\b|\bWait\s*[—:-]|\bdummy(?!\s+classifier)\b|\[object")
 

@@ -1,6 +1,7 @@
-# GATE DA 2027 Studio v4 — Visual Concept Atlas, Tanglish, GA Master Lab & 10K Verified Qs
+# GATE DA 2027 Studio v5 — Live Exam Center, 1,000 Predictable Qs, Visual Atlas & 10K Bank
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
+[![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F6B4E?style=flat-square)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/pradeep-0918/gate-da-2027-studio?style=flat-square&color=AC3400)](https://github.com/pradeep-0918/gate-da-2027-studio/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/pradeep-0918/gate-da-2027-studio?style=flat-square&color=1E3A5F)](https://github.com/pradeep-0918/gate-da-2027-studio/network/members)
@@ -13,24 +14,26 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v4)
-- **Visual Concept Atlas (103 Official Syllabus Topics):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
+## Key Features (v5)
+- **Visual Concept Atlas (103 Official Syllabus Topics · 1,200+ Examples):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
   - **EN | Tanglish | Both** global explanation mode toggle
-  - Deep key points, proofs, career/interview relevance, and one-line exam formula cards
-  - 4 graded worked examples + 2–3 real-time industry/everyday applications per topic
+  - Deep key points, proofs, advanced exam-hall mastery notes, career/interview relevance, anti-error checklists & one-line exam formula cards
+  - 4 graded worked examples + **5 variation-matched solved examples (`+515` new in v5!)** + 2–3 real-time industry/everyday applications per topic
   - Structured **Question Types & Variations** matrix + exam angles, shortcuts, and traps
-  - **36 interactive inline SVG visualizers** (Bayes Area, L1 Lasso vs L2 Ridge, Bayes-Ball d-separation, Animated Gradient Descent, Animated Sorting Stepper, Animated Train Relative Speed, Interactive Venn, Pie `% ↔ °`, Calendar Leap Inspector, and more)
+  - **36 interactive inline SVG visualizers** (Bayes Area, L1 Lasso vs L2 Ridge, Bayes-Ball d-separation, Animated Gradient Descent & Sorting, Animated Train Relative Speed, Interactive Venn, Pie `% ↔ °`, Calendar Leap Inspector, and more)
   - Dedicated **10-question Concept Quiz** per topic (**1,030 unique verified Qs**)
-- **General Aptitude Master Lab (`15M Fixed`):**
-  - Printable **11-section GA Formula Sheet**
-  - **32 recurring GA Patterns & Variations** (Quant, Analytical, Spatial, Verbal) with Tanglish hooks and inline interactive visualizers
-  - **135 extra bespoke GA MCQ/MSQ/NAT questions** with instant grading & shortcuts
-- **Master Formula Sheet (Printable):** All 8 syllabus sections + 103 formula cards + 11 GA formula packs with search & Print-to-PDF layout
-- **1-Minute Revision Cards:** Printable flashcard grid across all 103 syllabus topics with mastery checkboxes and optional Tanglish hooks
-- **10,000-Question Practice Arena:** Lazy-loaded per section (`1,250 × 8` in `data/bank/*.js`) — **800 curated editorial questions** + **9,200 solver-verified parametric drill problems** (authentic GATE MCQ/MSQ/NAT scoring, hints, bookmarks, flags, scientific calculator)
-- **Predicted GATE DA 2027 Full Mock (`65Q / 100M / 180 min`):** Exact IIT Madras section layout (`GA: 15M`, `1M Core: 25M`, `2M Core: 60M`), TCS-iON 5-state palette, trend rationales, and a post-exam **Feb 14 Actual Match Tracker**
-- **Notes & Playbook (`22` five-block guides):** Also exported as standalone Markdown under `notes/01–08*.md`
-- **AIR-1 Roadmap & Resource Vault:** 48 curated external links (MIT, IISc, IITM, IITK, 3B1B, Seeing Theory, VisuAlgo, GATE Overflow, NCERT), 19 NCERT chapter checklist, 51-day sprint plan, and 2024–2026 topper/cutoff benchmarks
+- **Real GATE DA Live Exam Center (`TCS-iON Simulator`):**
+  - Pre-exam **official instructions & declaration screen** (editable candidate name, marking rules, 5-state palette legend)
+  - **6 completely disjoint full-length `65Q / 100M / 180 min` Live Papers** (`Flagship Predicted 2027` + **`Set A, B, C, D, E`**) + fresh random 65Q generator + `30Q` sprint & `15Q` GA speed test
+  - Per-question live timer, debounced NAT auto-save, Pause/Resume, Fullscreen, **Question Paper View modal**, inline virtual calculator, **inline SVG Section Score Chart**, printable scorecard, attempt history & Feb 14 Actual Match Tracker
+- **Separate 1,000 Trend-Based Predictable Questions Pool** (`data/predicted_1000.js`, lazy-loaded, **zero overlap** with the 10K bank!): weighted to 2024–2026 patterns (`PS 190, PDSA 150, ML 150, DBMS 140, LA 100, AI 70, CO 50, GA 150`)
+- **General Aptitude Master Lab v5 (`15M Fixed`):**
+  - Printable **16-section GA Formula Sheet**
+  - **52 recurring GA Patterns & Variations** (Quant, Analytical, Spatial, Verbal) with Tanglish hooks and inline interactive visualizers
+  - **450 verified bespoke GA MCQ/MSQ/NAT questions** with instant grading & shortcuts
+- **Master Formula Sheet (Printable)** & **103 1-Minute Revision Cards** with optional Tanglish hooks
+- **10,000-Question Practice Arena:** Lazy-loaded per section (`1,250 × 8` in `data/bank/*.js`) — **800 curated editorial questions** + **9,200 solver-verified parametric drill problems**
+- **Reliability & Continuous Monitoring (v5):** Built-in privacy-respecting client-side error boundary & **Health Diagnostics** modal (`assets/monitor.js`), `?v=5` cache-busting, responsive mobile tables, and a daily **GitHub Actions CI & Live HTTP 200 Uptime Monitor** (`.github/workflows/site-monitor.yml`)
 
 ## Transparency & Disclaimers
 - The **10,000-question bank** transparently separates **800 curated editorial questions** from **9,200 solver-verified parametric drill problems** (filterable via the `Origin` dropdown).

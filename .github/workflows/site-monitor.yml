@@ -1,0 +1,63 @@
+name: Site Integrity & Live Uptime Monitor
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # Daily automated live health check at 03:00 UTC (08:30 IST)
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity-audit:
+    name: JS Syntax, Data Audits & DOM Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check JS syntax across all assets and data bundles
+        run: |
+          find assets data -name '*.js' -print0 | xargs -0 -n1 node --check
+          echo "All JS files passed syntax check."
+
+      - name: Run Python integrity audits (10K, Atlas, v4, v5)
+        run: |
+          python3 scripts/audit_10k.py
+          python3 scripts/audit_atlas.py
+          python3 scripts/audit_v4.py
+          python3 scripts/audit_v5.py
+
+      - name: Run headless Node DOM smoke test
+        run: |
+          node scripts/smoke_test.js .
+
+  live-uptime-check:
+    name: Live GitHub Pages HTTP 200 Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live site & critical assets return HTTP 200
+        run: |
+          BASE="https://pradeep-0918.github.io/gate-da-2027-studio"
+          for path in "/" "/assets/app.js" "/assets/styles.css" "/assets/visuals.js" "/assets/monitor.js" "/data/ga_master.js" "/data/predicted_1000.js" "/data/atlas_deep_v5/ps.js" "/robots.txt" "/sitemap.xml"; do
+            code=$(curl -sS -o /tmp/resp -w "%{http_code}" "${BASE}${path}")
+            size=$(wc -c < /tmp/resp)
+            echo "${code} | ${size} B | ${BASE}${path}"
+            if [ "$code" != "200" ] || [ "$size" -lt 50 ]; then
+              echo "ERROR: ${BASE}${path} failed health check!"
+              exit 1
+            fi
+          done
+          grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w" /tmp/resp || true
+          curl -sS "${BASE}/" | grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w"
+          echo "LIVE SITE & VERIFICATION TAG 100% HEALTHY!"

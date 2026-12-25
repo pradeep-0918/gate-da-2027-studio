@@ -7,7 +7,7 @@ Strict Audit for GATE DA 2027 Studio v3:
 """
 import json, pathlib, re, sys
 
-HUB = pathlib.Path(r"c:\New folder\gate-da-2027-hub")
+HUB = pathlib.Path(__file__).resolve().parent.parent
 ATLAS_DIR = HUB / "data" / "atlas"
 CQ_PATH = HUB / "data" / "concept_questions.js"
 VIZ_JS = (HUB / "assets" / "visuals.js").read_text(encoding="utf-8")

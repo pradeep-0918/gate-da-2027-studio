@@ -15,6 +15,7 @@
   const CONCEPT_QS = window.GATE_CONCEPT_QS || {};
   const ATLAS_PARTS = window.GATE_ATLAS_PARTS || {};
   const ATLAS_DEEP = window.GATE_ATLAS_DEEP || {};
+  const ATLAS_EXTRA = window.GATE_ATLAS_EXTRA || {};
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
@@ -113,7 +114,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=5`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -179,7 +180,12 @@
     cqAttempts: {},
     // v4 Deep Notes, Tanglish & GA Master Lab state
     langMode: "both",
-    gaxAttempts: {}
+    gaxAttempts: {},
+    // v5 Live Exam Center & 1,000 Predictable Qs state
+    pr1kAttempts: {},
+    liveHistory: [],
+    candName: "GATE DA 2027 Aspirant",
+    live: null
   });
 
   function loadState() {
@@ -239,6 +245,33 @@
   let gaFsSearch = "";
   let fsCat = "ALL";
   let fsSearch = "";
+  // v5 Predictable 1,000 lazy-load & Live Exam Center UI state
+  let PRED_1000 = window.GATE_PREDICTED_1000 || [];
+  let pred1kPromise = null;
+  let liveHubTab = "papers"; // papers | browse1k
+  let pr1kSec = "ALL", pr1kType = "ALL", pr1kMarks = "ALL", pr1kSearch = "", pr1kPage = 0, pr1kDraft = {};
+  let predNatSaveTimer = null;
+
+  function loadPred1000() {
+    if (PRED_1000.length >= 1000) return Promise.resolve(true);
+    if (pred1kPromise) return pred1kPromise;
+    pred1kPromise = new Promise((resolve) => {
+      const done = () => {
+        if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) {
+          PRED_1000 = window.GATE_PREDICTED_1000;
+          resolve(true);
+        } else resolve(false);
+      };
+      if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
+      const sc = document.createElement("script");
+      sc.src = "data/predicted_1000.js?v=5";
+      sc.async = true;
+      sc.onload = done;
+      sc.onerror = () => { pred1kPromise = null; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return pred1kPromise;
+  }
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -455,8 +488,7 @@
     if (activeMock && !activeMock.submitted && view !== "mock") {
       if (!confirm("Leave the active custom mock test? Its timer will keep running.")) return;
     }
-    if (state.pred.started && !state.pred.submitted && view !== "predicted") {
-      // Allow switching peacefully — timer pauses cleanly when leaving predicted view!
+    if (state.live && state.live.active && !state.live.submitted && view !== "predicted") {
       stopPredTimer();
     }
     currentView = view;
@@ -500,7 +532,7 @@
         if (fi >= 0) { currentIdx = fi; palPage = Math.floor(fi / PAL_SIZE); }
       }
     }
-    if (view === "predicted" && state.pred.started && !state.pred.submitted) {
+    if (view === "predicted" && state.live && state.live.active && !state.live.submitted && !state.live.paused) {
       startPredTimer();
     }
     render();
@@ -612,8 +644,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v4)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>10,000</strong> verified Qs · <strong>103</strong> Deep + Tanglish Topics · <strong>GA Master Lab</strong> (32 patterns + 135 Qs) · Printable Formula Sheet</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v5)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>10,000</strong> bank + <strong>1,000</strong> Predictable Qs · <strong>Real Live Exam Center</strong> (6 full papers) · <strong>103</strong> Deep Topics (1,200+ examples) · GA Master Lab (16 FS · 52P · 450 Qs)</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -794,10 +826,12 @@
     const cqDone = cqs.filter((q) => state.cqAttempts && state.cqAttempts[q.id]);
     const cqRight = cqDone.filter((q) => state.cqAttempts[q.id].correct);
     const deep = ATLAS_DEEP[active.id] || {};
+    const extra = ATLAS_EXTRA[active.id] || {};
     const lm = state.langMode || "both";
     const rtList = deep.realTime || [];
+    const varExList = extra.varExamples || [];
     const varList = deep.variations || [];
-    const totalExCnt = (active.examples || []).length + rtList.length;
+    const totalExCnt = (active.examples || []).length + varExList.length + rtList.length;
 
     let tabBody = "";
     if (atlasTab === "tutor") {
@@ -839,6 +873,11 @@
             <div class="block-hdr">Deep Key Points, Proofs &amp; Subtle Distinctions</div>
             <ul class="deep-list">${deep.deepPoints.map((dp) => `<li>${renderInline(dp)}</li>`).join("")}</ul>
           </section>` : ""}
+        ${(extra.extraPoints || []).length ? `
+          <section class="playbook-block b-angles">
+            <div class="block-hdr">Advanced Exam-Hall Mastery Notes (v5)</div>
+            <ul class="deep-list">${extra.extraPoints.map((ep) => `<li>${renderInline(ep)}</li>`).join("")}</ul>
+          </section>` : ""}
         <section class="playbook-block b-theory">
           <div class="block-hdr">Complete Revision Theory &amp; Formulas</div>
           ${renderRich(active.theory)}
@@ -848,6 +887,11 @@
             <div class="formula-card-lbl">One-Line Exam Formula Card</div>
             <div>${escHtml(deep.formulaCard)}</div>
           </div>` : ""}
+        ${(extra.checklist || []).length ? `
+          <div class="chk-list-box">
+            <h4>Before You Submit Your Answer — Anti-Error Checklist</h4>
+            <ul>${extra.checklist.map((ck) => `<li>${renderInline(ck)}</li>`).join("")}</ul>
+          </div>` : ""}
         <section class="playbook-block b-tricks">
           <div class="block-hdr">1-Minute Quick Revision Card</div>
           <ul>${(active.quickRev || []).map((r) => `<li>${renderInline(r)}</li>`).join("")}</ul>
@@ -855,12 +899,19 @@
       `;
     } else if (atlasTab === "examples") {
       tabBody = `
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Work through <strong>${(active.examples || []).length} graded exam steps</strong> (Foundation → Standard → GATE Twist → Edge Case) plus <strong>${rtList.length} real-time industry examples</strong>:</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Work through <strong>${(active.examples || []).length} graded exam steps</strong> + <strong>${varExList.length} variation-matched worked examples</strong> + <strong>${rtList.length} real-time industry applications</strong> (${totalExCnt} total!):</div>
         ${active.examples.map((ex, i) => `
           <div class="ex-card ${i === 2 ? "ex-twist" : (i === 3 ? "ex-edge" : "")}">
             ${renderRich(ex)}
           </div>
         `).join("")}
+        ${varExList.length ? `
+          <h3 style="font-size:16.5px;margin:20px 0 10px;">Variation-by-Variation Solved Examples (v5 — ${varExList.length})</h3>
+          ${varExList.map(([tag, body]) => `
+            <div class="vex-card">
+              <div class="vex-badge">${escHtml(tag)}</div>
+              <div>${renderRich(body)}</div>
+            </div>`).join("")}` : ""}
         ${rtList.length ? `
           <h3 style="font-size:16.5px;margin:20px 0 8px;">Real-Time Industry &amp; Everyday Applications</h3>
           <div class="rt-grid">
@@ -1993,7 +2044,7 @@
   }
 
   // ========================================================================
-  // VIEW 4: PREDICTED GATE DA 2027 PAPER (65Q / 100M, TCS-iON-Style Exam UI)
+  // VIEW 4: REAL GATE DA LIVE EXAM CENTER (6 Full Papers + 1,000 Pred Pool)
   // ========================================================================
   function stopPredTimer() {
     if (predTimerId) { clearInterval(predTimerId); predTimerId = null; }
@@ -2001,23 +2052,108 @@
   function startPredTimer() {
     stopPredTimer();
     predTimerId = setInterval(() => {
-      if (!state.pred.started || state.pred.submitted) { stopPredTimer(); return; }
-      state.pred.remainingSec = Math.max(0, state.pred.remainingSec - 1);
+      const lv = state.live;
+      if (!lv || !lv.active || lv.submitted || lv.paused) { stopPredTimer(); return; }
+      lv.remainingSec = Math.max(0, lv.remainingSec - 1);
+      const curQ = lv.qs[lv.idx];
+      if (curQ) {
+        if (!lv.qTimes) lv.qTimes = {};
+        lv.qTimes[curQ.id] = (lv.qTimes[curQ.id] || 0) + 1;
+      }
       const el = $("#predTimerDisplay");
-      if (el) el.textContent = fmtTime(state.pred.remainingSec);
-      if (state.pred.remainingSec % 15 === 0) saveState();
-      if (state.pred.remainingSec <= 0) submitPredicted();
+      if (el) el.textContent = fmtTime(lv.remainingSec);
+      const qt = $("#curQTimeDisp");
+      if (qt && curQ) qt.textContent = fmtTime(lv.qTimes[curQ.id] || 0);
+      if (lv.remainingSec % 15 === 0) saveState();
+      if (lv.remainingSec <= 0) submitLiveExam();
     }, 1000);
   }
 
-  function submitPredicted() {
+  function seededShuffle(arr, seed) {
+    const a = [...arr];
+    let s = seed >>> 0;
+    const rnd = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function assembleBlueprintPaper(paperId) {
+    if (paperId === "flagship") {
+      return { paperId: "flagship", label: "Flagship Predicted 2027 Paper", minutes: 180, isFlagship: true, qs: PREDICTED_QS.map((q, i) => Object.assign({}, q, { qno: i + 1 })) };
+    }
+    const pool = PRED_1000;
+    const g1 = seededShuffle(pool.filter((q) => q.s === "GA" && q.m === 1 && q.t === "MCQ"), 20271);
+    const g2 = seededShuffle(pool.filter((q) => q.s === "GA" && q.m === 2 && q.t === "MCQ"), 20272);
+    const c1m = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 1 && q.t === "MCQ"), 20273);
+    const c1s = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 1 && q.t === "MSQ"), 20274);
+    const c1n = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 1 && q.t === "NAT"), 20275);
+    const c2m = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 2 && q.t === "MCQ"), 20276);
+    const c2s = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 2 && q.t === "MSQ"), 20277);
+    const c2n = seededShuffle(pool.filter((q) => q.s !== "GA" && q.m === 2 && q.t === "NAT"), 20278);
+
+    const setMap = { setA: 0, setB: 1, setC: 2, setD: 3, setE: 4 };
+    if (paperId in setMap) {
+      const k = setMap[paperId];
+      const pick = [
+        ...g1.slice(k * 5, k * 5 + 5),
+        ...g2.slice(k * 5, k * 5 + 5),
+        ...c1m.slice(k * 12, k * 12 + 12),
+        ...c1s.slice(k * 6, k * 6 + 6),
+        ...c1n.slice(k * 7, k * 7 + 7),
+        ...c2m.slice(k * 11, k * 11 + 11),
+        ...c2s.slice(k * 8, k * 8 + 8),
+        ...c2n.slice(k * 11, k * 11 + 11),
+      ];
+      return { paperId, label: `Live Full Paper ${paperId.replace("set", "Set ")}`, minutes: 180, isFlagship: false, qs: pick.map((q, i) => Object.assign({}, q, { qno: i + 1 })) };
+    }
+    if (paperId === "rand65") {
+      const sd = Date.now() & 0xffffff;
+      const pick = [
+        ...seededShuffle(g1, sd + 1).slice(0, 5),
+        ...seededShuffle(g2, sd + 2).slice(0, 5),
+        ...seededShuffle(c1m, sd + 3).slice(0, 12),
+        ...seededShuffle(c1s, sd + 4).slice(0, 6),
+        ...seededShuffle(c1n, sd + 5).slice(0, 7),
+        ...seededShuffle(c2m, sd + 6).slice(0, 11),
+        ...seededShuffle(c2s, sd + 7).slice(0, 8),
+        ...seededShuffle(c2n, sd + 8).slice(0, 11),
+      ];
+      return { paperId: "rand65", label: "Fresh Random 65Q Live Paper", minutes: 180, isFlagship: false, qs: pick.map((q, i) => Object.assign({}, q, { qno: i + 1 })) };
+    }
+    if (paperId === "quick30") {
+      const sd = Date.now() & 0xffffff;
+      const pick = [
+        ...seededShuffle(g1, sd).slice(0, 3),
+        ...seededShuffle(g2, sd + 1).slice(0, 2),
+        ...seededShuffle(c1m, sd + 2).slice(0, 6),
+        ...seededShuffle(c1s, sd + 3).slice(0, 4),
+        ...seededShuffle(c1n, sd + 4).slice(0, 5),
+        ...seededShuffle(c2m, sd + 5).slice(0, 3),
+        ...seededShuffle(c2s, sd + 6).slice(0, 3),
+        ...seededShuffle(c2n, sd + 7).slice(0, 4),
+      ];
+      return { paperId: "quick30", label: "Quick 30-Q Live Sprint", minutes: 60, isFlagship: false, qs: pick.map((q, i) => Object.assign({}, q, { qno: i + 1 })) };
+    }
+    const sd = Date.now() & 0xffffff;
+    const gaPick = [...seededShuffle(g1, sd).slice(0, 8), ...seededShuffle(g2, sd + 1).slice(0, 7)];
+    return { paperId: "ga15", label: "GA Live Speed Test (15Q)", minutes: 25, isFlagship: false, qs: gaPick.map((q, i) => Object.assign({}, q, { qno: i + 1 })) };
+  }
+
+  function submitLiveExam() {
     stopPredTimer();
-    let score = 0, correct = 0, wrong = 0, skipped = 0;
+    const lv = state.live;
+    if (!lv) return;
+    let score = 0, maxMarks = 0, correct = 0, wrong = 0, skipped = 0;
     const bySec = {};
     const byType = { MCQ: [0, 0, 0], MSQ: [0, 0, 0], NAT: [0, 0, 0] };
-    for (const q of PREDICTED_QS) {
-      const r = state.pred.responses[q.id];
-      const g = gradeQuestion(q, r);
+    let totalTime = 0;
+    for (const q of lv.qs) {
+      maxMarks += q.m;
+      totalTime += (lv.qTimes && lv.qTimes[q.id]) || 0;
+      const g = gradeQuestion(q, lv.responses[q.id]);
       score += g.score;
       if (!bySec[q.s]) bySec[q.s] = { marks: 0, got: 0, ok: 0, wr: 0, sk: 0 };
       bySec[q.s].marks += q.m;
@@ -2026,22 +2162,31 @@
       else if (g.correct) { correct++; bySec[q.s].ok++; byType[q.t][0]++; }
       else { wrong++; bySec[q.s].wr++; byType[q.t][1]++; }
     }
-    state.pred.submitted = true;
-    state.pred.result = {
-      ts: Date.now(),
-      score: Number(score.toFixed(2)),
-      correct, wrong, skipped,
+    lv.submitted = true;
+    lv.paused = false;
+    lv.result = {
+      ts: Date.now(), label: lv.label, maxMarks, totalTime,
+      score: Number(score.toFixed(2)), correct, wrong, skipped,
       acc: (correct + wrong) ? (correct / (correct + wrong)) * 100 : 0,
       bySec, byType
     };
+    if (!Array.isArray(state.liveHistory)) state.liveHistory = [];
+    state.liveHistory.unshift({ ts: lv.result.ts, label: lv.label, score: lv.result.score, maxMarks, acc: lv.result.acc, correct, wrong, skipped, totalTime });
+    state.liveHistory = state.liveHistory.slice(0, 20);
+    if (lv.isFlagship) {
+      state.pred.submitted = true;
+      state.pred.result = lv.result;
+      state.pred.responses = lv.responses;
+    }
     saveState();
     render();
   }
 
-  function tcsStateClass(q) {
-    const vis = !!state.pred.visited[q.id];
-    const ans = hasResp(state.pred.responses[q.id]);
-    const rev = !!state.pred.review[q.id];
+  function tcsStateClass(q, src) {
+    const o = src || state.live || state.pred;
+    const vis = !!(o.visited && o.visited[q.id]);
+    const ans = hasResp(o.responses && o.responses[q.id]);
+    const rev = !!(o.review && o.review[q.id]);
     if (!vis) return "tcs-nv";
     if (ans && rev) return "tcs-ansrev";
     if (rev) return "tcs-rev";
@@ -2049,90 +2194,116 @@
     return "tcs-na";
   }
 
-  function renderPredicted(root) {
-    const p = state.pred;
+  function openQuestionPaperModal(lv) {
+    const old = document.getElementById("gateQpModal");
+    if (old) old.remove();
+    const modal = document.createElement("div");
+    modal.id = "gateQpModal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `<div class="modal-card" role="dialog" aria-label="Full Question Paper View">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:18px;">${escHtml(lv.label)} — Question Paper View (${lv.qs.length} Qs)</h3>
+        <button class="btn btn-sm" id="qpCloseBtn">Close</button>
+      </div>
+      ${lv.qs.map((q) => `<div class="qp-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;">
+          <strong>Q.${q.qno} <span class="chip chip-neutral" style="margin-left:4px;">${q.t} · ${q.m}M</span></strong>
+          <button class="btn btn-sm btn-ghost" data-qpgo="${q.qno - 1}" style="padding:1px 6px;">Jump →</button>
+        </div>
+        <div>${renderInline(q.q)}</div>
+      </div>`).join("")}
+    </div>`;
+    document.body.appendChild(modal);
+    typesetMath(modal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
+    modal.querySelector("#qpCloseBtn").onclick = () => modal.remove();
+    modal.querySelectorAll("[data-qpgo]").forEach((b) => b.onclick = () => {
+      const idx = Number(b.dataset.qpgo);
+      lv.idx = idx;
+      lv.sectionTab = lv.qs[idx].s === "GA" ? "GA" : "CORE";
+      lv.visited[lv.qs[idx].id] = true;
+      modal.remove(); saveState(); render();
+    });
+  }
 
-    // 1. Pre-Exam Briefing
-    if (!p.started && !p.submitted) {
+  function renderPredicted(root) {
+    const lv = state.live;
+
+    // 1. Live Exam Instructions & Declaration Screen (TCS-iON Style!)
+    if (lv && lv.instr && !lv.active && !lv.submitted) {
+      const hasGa = lv.qs.some((q) => q.s === "GA");
+      const hasCore = lv.qs.some((q) => q.s !== "GA");
+      const maxM = lv.qs.reduce((a, q) => a + q.m, 0);
       root.innerHTML = `
         <div class="page-head">
           <div>
-            <h1>Predicted GATE DA 2027 Question Paper</h1>
-            <div class="page-sub">65 hand-crafted, solver-verified questions · 100 marks · 180 minutes · Exact IIT Madras layout</div>
+            <h1>${escHtml(lv.label)} — Official Exam Instructions</h1>
+            <div class="page-sub">${lv.qs.length} Questions · ${maxM} Marks · ${lv.minutes} Minutes · TCS-iON Simulator</div>
           </div>
+          <button class="btn btn-sm" id="cancelInstrBtn">← Back to Live Exam Center</button>
         </div>
-        <div class="hero-card" style="margin-bottom:18px;">
-          <div>
-            <div class="hero-eyebrow">Full-Length Simulation · Zero Hints During Exam</div>
-            <h2 style="margin-top:6px;">Simulate Sunday, February 14, 2027</h2>
-            <p class="hero-desc" style="margin-top:8px;">Includes <strong>GA (Q.1–10: 15M)</strong>, <strong>1M Core (Q.11–35: 25M)</strong>, and <strong>2M Core (Q.36–65: 60M)</strong> with TCS-iON 5-state palette, live negative marking, post-submission confidence rationales (<code style="background:rgba(255,255,255,.15);padding:1px 5px;border-radius:4px;">High / Medium / Wildcard</code>), and a <strong>Feb 14 Actual Match Checker</strong> to score how closely our predictions matched the real exam.</p>
+        <div class="tcs-instr-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);margin-bottom:14px;">
+            <div>
+              <div style="font-size:11px;text-transform:uppercase;color:var(--text-faint);font-weight:700;">Candidate Name (stored locally)</div>
+              <input type="text" class="input" id="candNameInp" value="${escHtml(state.candName || "GATE DA 2027 Aspirant")}" style="width:260px;margin-top:4px;" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="chip chip-primary chip-mono">${lv.qs.length} Qs</span>
+              <span class="chip chip-secondary chip-mono">${maxM} Marks</span>
+              <span class="chip chip-tertiary chip-mono">${lv.minutes} Min</span>
+            </div>
           </div>
-          <div class="hero-actions">
-            <button class="btn hero-btn-light" id="startPredBtn">Start 180-Min Live Exam →</button>
-            <button class="btn hero-btn-outline" id="previewPredBtn">Skip Straight to Solutions &amp; Rationales</button>
+          <h3 style="font-size:16px;margin-bottom:8px;">Please Read the Following Instructions Carefully</h3>
+          <ul style="font-size:13.2px;line-height:1.65;margin:0 0 14px;padding-left:20px;">
+            <li><strong>Timer:</strong> Countdown runs live in the top-right corner. You can pause cleanly if interrupted, or auto-submit occurs at <code class="inline-code">00:00</code>.</li>
+            <li><strong>Marking Scheme:</strong> <strong>1M MCQ:</strong> +1 / −1/3 &nbsp;|&nbsp; <strong>2M MCQ:</strong> +2 / −2/3 &nbsp;|&nbsp; <strong>MSQ &amp; NAT:</strong> <strong>zero negative marking</strong>, no partial credit on MSQ.</li>
+            <li><strong>Sections:</strong> ${hasGa ? "General Aptitude (`GA`)" : ""}${hasGa && hasCore ? " &amp; " : ""}${hasCore ? "Core Technical (`CORE`)" : ""} — switch freely between tabs anytime.</li>
+            <li><strong>Tools:</strong> Built-in GATE Virtual Calculator (<code class="inline-code">Calc</code>), <strong>Question Paper View</strong>, per-question time tracker, and auto-saved responses (including NAT typing!).</li>
+            <li><strong>5-State Palette:</strong> Grey = Not Visited · Orange = Not Answered · Green = Answered · Purple = Marked for Review · Purple+Green Dot = Answered &amp; Marked (evaluated on submit!).</li>
+          </ul>
+          <label class="tcs-ack-row">
+            <input type="checkbox" id="tcsAckChk" ${lv.instrAck ? "checked" : ""} style="margin-top:3px;accent-color:var(--primary);" />
+            <span>I have read and understood the instructions. I agree that this mock simulates GATE DA 2027 scoring and timing for practice (not an official IIT Madras exam).</span>
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <button class="btn btn-primary" id="beginLiveExamBtn" ${lv.instrAck ? "" : "disabled"}>I am ready to begin →</button>
+            <button class="btn btn-sm" id="skipToSolBtn">Skip &amp; Reveal Solutions</button>
           </div>
-        </div>
-        <div class="mock-grid">
-          <div class="card">
-            <h3 style="font-size:17px;margin-bottom:10px;">Exact Paper Blueprint (65 Qs · 100M)</h3>
-            <table class="data-table">
-              <thead><tr><th>Block</th><th>Questions</th><th>Type &amp; Marking</th><th>Marks</th></tr></thead>
-              <tbody>
-                <tr><td>General Aptitude</td><td class="tabular">Q.1–Q.5</td><td>1M MCQ (−1/3)</td><td class="tabular">5M</td></tr>
-                <tr><td>General Aptitude</td><td class="tabular">Q.6–Q.10</td><td>2M MCQ (−2/3)</td><td class="tabular">10M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.11–Q.22</td><td>1M MCQ (−1/3)</td><td class="tabular">12M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.23–Q.28</td><td>1M MSQ (0 neg)</td><td class="tabular">6M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.29–Q.35</td><td>1M NAT (0 neg)</td><td class="tabular">7M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.36–Q.46</td><td>2M MCQ (−2/3)</td><td class="tabular">22M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.47–Q.54</td><td>2M MSQ (0 neg)</td><td class="tabular">16M</td></tr>
-                <tr><td>Core Technical</td><td class="tabular">Q.55–Q.65</td><td>2M NAT (0 neg)</td><td class="tabular">22M</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="card">
-            <h3 style="font-size:17px;margin-bottom:10px;">Predicted Core Marks Allocation (85M)</h3>
-            ${[["PS","Prob & Stats",19],["PDSA","Prog, DS & Algo",15],["ML","Machine Learning",15],["DBMS","DBMS & DW",14],["LA","Linear Algebra",10],["AI","Artificial Intel",7],["CO","Calculus & Opt",5]].map(([c,n,mk]) => `
-              <div class="bar-row">
-                <span><strong>${c}</strong> · ${n}</span>
-                <div class="progress-track"><div class="progress-fill" style="width:${(mk/20*100).toFixed(0)}%"></div></div>
-                <span class="bar-val">${mk}M (${(mk/85*100).toFixed(1)}%)</span>
-              </div>
-            `).join("")}
-            <div class="disclaimer-note">${escHtml(RESOURCES.examMeta.disclaimer || "")}</div>
-          </div>
-        </div>
-      `;
-      $("#startPredBtn").addEventListener("click", () => {
-        state.pred.started = true;
-        state.pred.submitted = false;
-        state.pred.idx = 0;
-        state.pred.sectionTab = "GA";
-        state.pred.responses = {};
-        state.pred.review = {};
-        state.pred.visited = { [PREDICTED_QS[0].id]: true };
-        state.pred.remainingSec = 180 * 60;
-        state.pred.result = null;
+        </div>`;
+      $("#cancelInstrBtn").addEventListener("click", () => { state.live = null; saveState(); render(); });
+      $("#candNameInp").addEventListener("input", (e) => { state.candName = e.target.value; });
+      $("#tcsAckChk").addEventListener("change", (e) => { lv.instrAck = e.target.checked; $("#beginLiveExamBtn").disabled = !e.target.checked; });
+      $("#beginLiveExamBtn").addEventListener("click", () => {
+        if (!lv.instrAck) return;
+        lv.instr = false; lv.active = true; lv.paused = false;
+        lv.remainingSec = lv.minutes * 60;
+        lv.visited = { [lv.qs[0].id]: true };
+        lv.sectionTab = lv.qs[0].s === "GA" ? "GA" : "CORE";
         saveState(); startPredTimer(); render();
       });
-      $("#previewPredBtn").addEventListener("click", () => {
-        if (confirm("Reveal all 65 predicted questions, rationales, and answer keys immediately without taking the timed exam?")) {
-          state.pred.started = true;
-          submitPredicted();
+      $("#skipToSolBtn").addEventListener("click", () => {
+        if (confirm("Reveal all solutions and answer keys for this paper immediately?")) {
+          lv.instr = false; lv.active = true; submitLiveExam();
         }
       });
       return;
     }
 
-    // 2. Active TCS-iON-Style Exam Mode
-    if (p.started && !p.submitted) {
-      const q = PREDICTED_QS[p.idx];
-      p.visited[q.id] = true;
-      const tabQs = p.sectionTab === "GA" ? PREDICTED_QS.slice(0, 10) : PREDICTED_QS.slice(10);
-      const resp = p.responses[q.id];
+    // 2. Active Real GATE DA Live Exam Mode
+    if (lv && lv.active && !lv.submitted) {
+      const q = lv.qs[lv.idx];
+      lv.visited[q.id] = true;
+      const gaQs = lv.qs.filter((it) => it.s === "GA");
+      const coreQs = lv.qs.filter((it) => it.s !== "GA");
+      const tabQs = (lv.sectionTab === "GA" && gaQs.length) ? gaQs : (coreQs.length ? coreQs : lv.qs);
+      const resp = lv.responses[q.id];
       const negTxt = q.t === "MCQ" ? (q.m === 1 ? "−0.33" : "−0.67") : "0 neg";
 
       let ansUI = "";
-      if (q.t === "MCQ" || q.t === "MSQ") {
+      if (lv.paused) {
+        ansUI = `<div class="card-low empty-state" style="padding:36px 16px;"><h3>Exam Paused</h3><p style="margin:6px 0 12px;">Your clock and per-question timer are frozen safely.</p><button class="btn btn-primary" id="resumeLiveCenterBtn">▶ Resume Exam</button></div>`;
+      } else if (q.t === "MCQ" || q.t === "MSQ") {
         ansUI = `<div class="opt-list">
           ${q.o.map((opt, i) => {
             const L = ["A","B","C","D"][i];
@@ -2145,68 +2316,73 @@
         </div>`;
       } else {
         ansUI = `<div class="nat-box">
-          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">NAT Response (zero negative marking)</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">NAT Response (zero negative marking · auto-saved!)</div>
           <input type="text" class="nat-input tabular" id="predNatInput" value="${escHtml(resp || "")}" placeholder="Enter numeric answer..." />
         </div>`;
       }
 
-      const nvCnt = PREDICTED_QS.filter((it) => !p.visited[it.id]).length;
-      const naCnt = PREDICTED_QS.filter((it) => p.visited[it.id] && !hasResp(p.responses[it.id]) && !p.review[it.id]).length;
-      const anCnt = PREDICTED_QS.filter((it) => hasResp(p.responses[it.id]) && !p.review[it.id]).length;
-      const rvCnt = PREDICTED_QS.filter((it) => !hasResp(p.responses[it.id]) && p.review[it.id]).length;
-      const arCnt = PREDICTED_QS.filter((it) => hasResp(p.responses[it.id]) && p.review[it.id]).length;
+      const nvCnt = lv.qs.filter((it) => !lv.visited[it.id]).length;
+      const naCnt = lv.qs.filter((it) => lv.visited[it.id] && !hasResp(lv.responses[it.id]) && !lv.review[it.id]).length;
+      const anCnt = lv.qs.filter((it) => hasResp(lv.responses[it.id]) && !lv.review[it.id]).length;
+      const rvCnt = lv.qs.filter((it) => !hasResp(lv.responses[it.id]) && lv.review[it.id]).length;
+      const arCnt = lv.qs.filter((it) => hasResp(lv.responses[it.id]) && lv.review[it.id]).length;
 
       root.innerHTML = `
-        <div class="page-head">
+        <div class="page-head" style="margin-bottom:12px;">
           <div>
-            <h1>Predicted GATE DA 2027 — Live Exam</h1>
-            <div class="page-sub">Official Scoring: +1/−0.33, +2/−0.67 MCQ · 0 neg MSQ/NAT · Calculator top-right / left rail</div>
+            <h1 style="font-size:22px;">${escHtml(lv.label)}</h1>
+            <div class="page-sub">Candidate: <strong>${escHtml(state.candName || "Aspirant")}</strong> · Time on Q.${q.qno}: <strong class="tabular" id="curQTimeDisp">${fmtTime((lv.qTimes && lv.qTimes[q.id]) || 0)}</strong></div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span class="chip chip-secondary chip-mono" style="font-size:16px;padding:6px 12px;" id="predTimerDisplay">${fmtTime(p.remainingSec)}</span>
-            <button class="btn btn-primary" id="submitPredBtn">Submit Exam</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="chip chip-secondary chip-mono" style="font-size:15px;padding:6px 11px;" id="predTimerDisplay">${fmtTime(lv.remainingSec)}</span>
+            <button class="btn btn-sm" id="livePauseBtn">${lv.paused ? "▶ Resume" : "❚❚ Pause"}</button>
+            <button class="btn btn-sm" id="liveCalcBtn">Calc</button>
+            <button class="btn btn-sm" id="liveQpBtn">Question Paper</button>
+            <button class="btn btn-sm" id="liveFsBtn">Fullscreen</button>
+            <button class="btn btn-sm btn-primary" id="submitPredBtn">Submit Exam</button>
           </div>
         </div>
 
         <div class="tcs-tabs">
-          <button class="tcs-tab ${p.sectionTab === "GA" ? "active" : ""}" data-ptab="GA">General Aptitude (Q.1–Q.10 · 15M)</button>
-          <button class="tcs-tab ${p.sectionTab === "CORE" ? "active" : ""}" data-ptab="CORE">Core Technical (Q.11–Q.65 · 85M)</button>
+          ${gaQs.length ? `<button class="tcs-tab ${lv.sectionTab === "GA" ? "active" : ""}" data-ptab="GA">General Aptitude (${gaQs.length} Qs)</button>` : ""}
+          ${coreQs.length ? `<button class="tcs-tab ${lv.sectionTab === "CORE" ? "active" : ""}" data-ptab="CORE">Core Technical (${coreQs.length} Qs)</button>` : ""}
         </div>
 
         <div class="arena-layout">
           <div class="q-card">
             <div class="q-head">
               <div class="q-chips">
-                <span class="chip chip-primary chip-mono">Question No. ${q.qno} / 65</span>
+                <span class="chip chip-primary chip-mono">Question No. ${q.qno} / ${lv.qs.length}</span>
                 <span class="chip ${q.t === "MSQ" ? "chip-warning" : q.t === "NAT" ? "chip-primary" : "chip-neutral"}">${q.t}</span>
                 <span class="chip chip-tertiary chip-mono">${q.m}M · ${negTxt}</span>
               </div>
               <span class="chip chip-neutral">${q.s === "GA" ? "General Aptitude" : "Core Technical"}</span>
             </div>
-            <div class="q-prompt">${renderRich(q.q)}</div>
-            ${q.t === "MSQ" ? `<div style="font-size:12px;color:var(--warning);margin:-10px 0 10px;font-weight:600;">MSQ: Select ALL correct options.</div>` : ""}
-            ${ansUI}
-            <div class="q-actions">
-              <div class="q-actions-group">
-                <button class="btn btn-sm" id="predMarkNextBtn">Mark for Review &amp; Next</button>
-                <button class="btn btn-sm" id="predClearBtn">Clear Response</button>
-              </div>
-              <div class="q-actions-group">
-                <button class="btn btn-sm" id="predPrevBtn" ${p.idx === 0 ? "disabled" : ""}>← Prev</button>
-                <button class="btn btn-sm btn-primary" id="predSaveNextBtn">Save &amp; Next →</button>
-              </div>
-            </div>
+            ${lv.paused ? ansUI : `
+              <div class="q-prompt">${renderRich(q.q)}</div>
+              ${q.t === "MSQ" ? `<div style="font-size:12px;color:var(--warning);margin:-10px 0 10px;font-weight:600;">MSQ: Select ALL correct options.</div>` : ""}
+              ${ansUI}
+              <div class="q-actions">
+                <div class="q-actions-group">
+                  <button class="btn btn-sm" id="predMarkNextBtn">Mark for Review &amp; Next</button>
+                  <button class="btn btn-sm" id="predClearBtn">Clear Response</button>
+                </div>
+                <div class="q-actions-group">
+                  <button class="btn btn-sm" id="predPrevBtn" ${lv.idx === 0 ? "disabled" : ""}>← Prev</button>
+                  <button class="btn btn-sm btn-primary" id="predSaveNextBtn">Save &amp; Next →</button>
+                </div>
+              </div>`}
           </div>
 
           <aside class="palette-panel">
-            <div style="font-size:12px;font-weight:600;margin-bottom:8px;">${p.sectionTab === "GA" ? "GA Palette (Q.1–10)" : "Core Palette (Q.11–65)"}</div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:8px;">${lv.sectionTab === "GA" && gaQs.length ? "GA Palette" : "Core Palette"}</div>
             <div class="palette-grid" style="max-height:380px;">
               ${tabQs.map((it) => {
                 const gi = it.qno - 1;
-                return `<button class="pal-cell ${gi === p.idx ? "current" : ""} ${tcsStateClass(it)}" data-pgo="${gi}">${it.qno}</button>`;
+                return `<button class="pal-cell ${gi === lv.idx ? "current" : ""} ${tcsStateClass(it, lv)}" data-pgo="${gi}">${it.qno}</button>`;
               }).join("")}
             </div>
-            <div class="pal-legend" style="grid-template-columns:1fr;gap:4px;">
+            <div class="pal-legend" style="grid-template-columns:1fr;gap:4px;" id="livePalLegend">
               <span><span class="leg-dot" style="background:var(--success-container);border:1px solid var(--success);"></span>Answered (${anCnt})</span>
               <span><span class="leg-dot" style="background:var(--secondary-tint);border:1px solid var(--secondary);"></span>Not Answered (${naCnt})</span>
               <span><span class="leg-dot" style="background:var(--surface-low);border:1px solid var(--border);"></span>Not Visited (${nvCnt})</span>
@@ -2217,172 +2393,338 @@
         </div>
       `;
 
+      const togglePause = () => { lv.paused = !lv.paused; if (lv.paused) stopPredTimer(); else startPredTimer(); saveState(); render(); };
+      $("#livePauseBtn").addEventListener("click", togglePause);
+      const rcBtn = $("#resumeLiveCenterBtn"); if (rcBtn) rcBtn.addEventListener("click", togglePause);
+      $("#liveCalcBtn").addEventListener("click", () => { const cw = $("#calcWidget"); cw.hidden = !cw.hidden; if (!cw.hidden) $("#calcInput").focus(); });
+      $("#liveQpBtn").addEventListener("click", () => openQuestionPaperModal(lv));
+      $("#liveFsBtn").addEventListener("click", () => {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      });
       $$("[data-ptab]", root).forEach((b) => b.addEventListener("click", () => {
-        p.sectionTab = b.dataset.ptab;
-        p.idx = p.sectionTab === "GA" ? 0 : 10;
-        p.visited[PREDICTED_QS[p.idx].id] = true;
+        lv.sectionTab = b.dataset.ptab;
+        const firstIdx = lv.qs.findIndex((it) => lv.sectionTab === "GA" ? it.s === "GA" : it.s !== "GA");
+        if (firstIdx >= 0) { lv.idx = firstIdx; lv.visited[lv.qs[firstIdx].id] = true; }
         saveState(); render();
       }));
       $$("[data-popt]", root).forEach((b) => b.addEventListener("click", () => {
         const L = b.dataset.popt;
-        if (q.t === "MCQ") p.responses[q.id] = L;
+        if (q.t === "MCQ") lv.responses[q.id] = L;
         else {
-          const cur = Array.isArray(p.responses[q.id]) ? [...p.responses[q.id]] : [];
+          const cur = Array.isArray(lv.responses[q.id]) ? [...lv.responses[q.id]] : [];
           const i = cur.indexOf(L);
           if (i >= 0) cur.splice(i, 1); else cur.push(L);
-          p.responses[q.id] = cur.sort();
+          lv.responses[q.id] = cur.sort();
         }
         saveState(); render();
       }));
       const pnat = $("#predNatInput");
-      if (pnat) pnat.addEventListener("input", (e) => { p.responses[q.id] = e.target.value; });
+      if (pnat) pnat.addEventListener("input", (e) => {
+        lv.responses[q.id] = e.target.value;
+        // Live palette update + debounced auto-save fixes v4 refresh-loss bug!
+        const palCell = $(`[data-pgo="${lv.idx}"]`, root);
+        if (palCell) palCell.className = `pal-cell current ${tcsStateClass(q, lv)}`;
+        clearTimeout(predNatSaveTimer);
+        predNatSaveTimer = setTimeout(() => saveState(), 250);
+      });
       const goP = (nextI) => {
-        const cl = Math.max(0, Math.min(64, nextI));
-        p.idx = cl;
-        p.sectionTab = cl < 10 ? "GA" : "CORE";
-        p.visited[PREDICTED_QS[cl].id] = true;
+        const cl = Math.max(0, Math.min(lv.qs.length - 1, nextI));
+        lv.idx = cl;
+        lv.sectionTab = lv.qs[cl].s === "GA" ? "GA" : "CORE";
+        lv.visited[lv.qs[cl].id] = true;
         saveState(); render();
       };
-      $("#predClearBtn").addEventListener("click", () => { delete p.responses[q.id]; delete p.review[q.id]; saveState(); render(); });
-      $("#predPrevBtn").addEventListener("click", () => goP(p.idx - 1));
-      $("#predSaveNextBtn").addEventListener("click", () => { delete p.review[q.id]; goP(p.idx < 64 ? p.idx + 1 : p.idx); });
-      $("#predMarkNextBtn").addEventListener("click", () => { p.review[q.id] = true; goP(p.idx < 64 ? p.idx + 1 : p.idx); });
+      const cb = $("#predClearBtn"); if (cb) cb.addEventListener("click", () => { delete lv.responses[q.id]; delete lv.review[q.id]; saveState(); render(); });
+      const pb = $("#predPrevBtn"); if (pb) pb.addEventListener("click", () => goP(lv.idx - 1));
+      const sb = $("#predSaveNextBtn"); if (sb) sb.addEventListener("click", () => { delete lv.review[q.id]; goP(lv.idx < lv.qs.length - 1 ? lv.idx + 1 : lv.idx); });
+      const mb = $("#predMarkNextBtn"); if (mb) mb.addEventListener("click", () => { lv.review[q.id] = true; goP(lv.idx < lv.qs.length - 1 ? lv.idx + 1 : lv.idx); });
       $$("[data-pgo]", root).forEach((b) => b.addEventListener("click", () => goP(Number(b.dataset.pgo))));
       $("#submitPredBtn").addEventListener("click", () => {
-        if (confirm("Submit your Predicted GATE DA 2027 Paper and reveal scorecard + trend rationales?")) submitPredicted();
+        const ansNow = lv.qs.filter((it) => hasResp(lv.responses[it.id])).length;
+        if (confirm(`Submit "${lv.label}" now?\nAnswered: ${ansNow} / ${lv.qs.length}\nUnattempted: ${lv.qs.length - ansNow}`)) submitLiveExam();
       });
       return;
     }
 
-    // 3. Post-Submission Scorecard, Prediction Rationales & Feb 14 Actual Match Tracker
-    const res = p.result;
-    const est = estimateRankBand(res.score);
-    const matchVals = Object.values(p.actualMatch || {});
-    const mExact = matchVals.filter((v) => v === "exact").length;
-    const mPart = matchVals.filter((v) => v === "partial").length;
-    const mMiss = matchVals.filter((v) => v === "miss").length;
-    const mTotal = mExact + mPart + mMiss;
-    const mRate = mTotal ? ((mExact + 0.5 * mPart) / mTotal) * 100 : null;
+    // 3. Post-Submission Rich Scorecard + Inline SVG Section Chart + Match Tracker
+    if (lv && lv.submitted && lv.result) {
+      const res = lv.result;
+      const pctScore = res.maxMarks ? (res.score / res.maxMarks) * 100 : 0;
+      const est = estimateRankBand(pctScore);
+      const matchVals = Object.values((state.pred && state.pred.actualMatch) || {});
+      const mExact = matchVals.filter((v) => v === "exact").length;
+      const mPart = matchVals.filter((v) => v === "partial").length;
+      const mMiss = matchVals.filter((v) => v === "miss").length;
+      const mRate = (mExact + mPart + mMiss) ? ((mExact + 0.5 * mPart) / (mExact + mPart + mMiss)) * 100 : null;
 
-    const filteredReview = PREDICTED_QS.filter((q) => {
-      if (predReviewFilter === "WRONG") {
-        const g = gradeQuestion(q, p.responses[q.id]);
-        return g.attempted && !g.correct;
+      const secEntries = Object.entries(res.bySec);
+      const svgBars = secEntries.map(([s, d], i) => {
+        const pct = d.marks ? Math.max(0, (d.got / d.marks) * 100) : 0;
+        const x = 40 + i * 62;
+        const bh = Math.round((pct / 100) * 110);
+        return `<rect x="${x}" y="${132 - bh}" width="40" height="${bh}" rx="4" fill="${pct>=70?"var(--success)":pct>=40?"var(--primary)":"var(--secondary)"}" opacity="0.88"/>
+          <text x="${x+20}" y="${126 - bh}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">${pct.toFixed(0)}%</text>
+          <text x="${x+20}" y="149" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)">${s}</text>`;
+      }).join("");
+      const chartW = Math.max(420, 60 + secEntries.length * 62);
+      const slowestIds = new Set(Object.entries(lv.qTimes || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]));
+
+      const filteredReview = lv.qs.filter((q) => {
+        if (predReviewFilter === "WRONG") {
+          const g = gradeQuestion(q, lv.responses[q.id]);
+          return g.attempted && !g.correct;
+        }
+        if (predReviewFilter === "SLOW") return slowestIds.has(q.id);
+        if (predReviewFilter === "HIGH") return q.pred_conf === "High";
+        if (predReviewFilter === "MATCH") return !!(state.pred.actualMatch && state.pred.actualMatch[q.id]);
+        return true;
+      });
+
+      root.innerHTML = `
+        <div class="page-head">
+          <div>
+            <h1>${escHtml(res.label)} — Scorecard &amp; Review</h1>
+            <div class="page-sub">Candidate: <strong>${escHtml(state.candName || "Aspirant")}</strong> · Total Time: <strong class="tabular">${fmtTime(res.totalTime || 0)}</strong> · Avg/Q: <strong class="tabular">${fmtTime((res.totalTime || 0) / Math.max(1, lv.qs.length))}</strong></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="printScorecardBtn">Print Scorecard</button>
+            <button class="btn btn-sm btn-primary" id="backLiveHubBtn">← Live Exam Center</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Raw Score</div><div class="kpi-val">${res.score} / ${res.maxMarks}</div><div class="kpi-note">${pctScore.toFixed(1)}% raw · real neg</div></div>
+          <div class="kpi-card"><div class="kpi-label">Illustrative Band</div><div class="kpi-val" style="font-size:15px;">${escHtml(est.label)}</div><div class="kpi-note">${escHtml(est.band)} (trend est.)</div></div>
+          <div class="kpi-card"><div class="kpi-label">Correct / Wrong / Skip</div><div class="kpi-val" style="font-size:18px;">${res.correct} / ${res.wrong} / ${res.skipped}</div><div class="kpi-note">Acc: ${res.acc.toFixed(1)}%</div></div>
+          <div class="kpi-card"><div class="kpi-label">MCQ / MSQ / NAT</div><div class="kpi-val" style="font-size:14px;">${res.byType.MCQ[0]}✓ ${res.byType.MSQ[0]}✓ ${res.byType.NAT[0]}✓</div><div class="kpi-note">Wrong: ${res.byType.MCQ[1]} / ${res.byType.MSQ[1]} / ${res.byType.NAT[1]}</div></div>
+          <div class="kpi-card"><div class="kpi-label">${lv.isFlagship ? "Feb 14 Match" : "AIR-1 Gap"}</div><div class="kpi-val">${lv.isFlagship ? (mRate === null ? "—" : mRate.toFixed(0) + "%") : ((92.11 - pctScore) > 0 ? "−" + (92.11 - pctScore).toFixed(1) : "+" + (pctScore - 92.11).toFixed(1))}</div><div class="kpi-note">${lv.isFlagship ? `${mExact}E · ${mPart}P · ${mMiss}M` : "vs 2024–26 avg"}</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="font-size:16.5px;margin-bottom:10px;">Section-Wise Score % Chart</h3>
+          <div class="svg-chart-wrap">
+            <svg viewBox="0 0 ${chartW} 165" style="width:100%;max-width:680px;height:auto;display:block;margin:0 auto;" role="img" aria-label="Section score bar chart">
+              <line x1="25" y1="132" x2="${chartW-20}" y2="132" stroke="var(--border)" stroke-width="1.5"/>
+              ${svgBars}
+            </svg>
+          </div>
+          <div class="disclaimer-note">${escHtml((RESOURCES.examMeta && RESOURCES.examMeta.disclaimer) || "")}</div>
+        </div>
+
+        <div class="cat-pills">
+          ${[["ALL",`All ${lv.qs.length} Qs`],["WRONG","My Mistakes"],["SLOW","Slowest 8 Qs"],["HIGH","High Confidence"],...(lv.isFlagship ? [["MATCH","Tagged Feb 14"]] : [])].map(([k,lbl]) =>
+            `<button class="cat-pill ${predReviewFilter===k?"active":""}" data-pfilt="${k}">${lbl}</button>`
+          ).join("")}
+        </div>
+
+        ${filteredReview.map((q) => {
+          const g = gradeQuestion(q, lv.responses[q.id]);
+          const qt = (lv.qTimes && lv.qTimes[q.id]) || 0;
+          const cCls = q.pred_conf === "High" ? "pred-badge-high" : q.pred_conf === "Medium" ? "pred-badge-med" : "pred-badge-wild";
+          const mv = (state.pred.actualMatch || {})[q.id] || "";
+          return `
+            <div class="pred-review-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <div class="q-chips">
+                  <span class="chip chip-primary chip-mono">Q.${q.qno}</span>
+                  <span class="chip chip-neutral">${q.s} · ${escHtml(q.st)}</span>
+                  <span class="chip chip-tertiary chip-mono">${q.t} · ${q.m}M</span>
+                  <span class="chip chip-neutral chip-mono">⏱ ${fmtTime(qt)}</span>
+                  <span class="chip ${cCls}">${q.pred_conf || "High"}</span>
+                  <span class="chip ${!g.attempted ? "chip-neutral" : (g.correct ? "chip-success" : "chip-error")}">${!g.attempted ? "Skipped" : (g.correct ? `+${q.m}` : g.score.toFixed(2))}</span>
+                </div>
+                ${lv.isFlagship ? `<div class="match-btn-grp">
+                  <span style="font-size:11px;color:var(--text-faint);">Feb 14:</span>
+                  <button class="match-btn m-exact ${mv==="exact"?"active":""}" data-mq="${q.id}" data-mv="exact">Exact</button>
+                  <button class="match-btn m-partial ${mv==="partial"?"active":""}" data-mq="${q.id}" data-mv="partial">Partial</button>
+                  <button class="match-btn m-miss ${mv==="miss"?"active":""}" data-mq="${q.id}" data-mv="miss">Miss</button>
+                </div>` : ""}
+              </div>
+              <div class="q-prompt" style="margin-bottom:10px;font-size:14px;">${renderRich(q.q)}</div>
+              <div style="font-size:12.5px;margin-bottom:6px;"><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code></div>
+              <div style="font-size:13px;margin-bottom:6px;"><strong>Solution:</strong> ${renderRich(q.sol)}</div>
+              <div class="sol-trick" style="margin-top:6px;"><strong>Why predicted:</strong> ${renderInline(q.pred_why || "Aligned to 2024–2026 trend.")} &nbsp;|&nbsp; <strong>Trick:</strong> ${renderInline(q.tr || "")}</div>
+            </div>`;
+        }).join("")}
+      `;
+      $("#printScorecardBtn").addEventListener("click", () => window.print());
+      $("#backLiveHubBtn").addEventListener("click", () => { state.live = null; saveState(); render(); });
+      $$("[data-pfilt]", root).forEach((b) => b.addEventListener("click", () => { predReviewFilter = b.dataset.pfilt; render(); }));
+      $$("[data-mq]", root).forEach((b) => b.addEventListener("click", () => {
+        const qid = b.dataset.mq, val = b.dataset.mv;
+        if (!state.pred.actualMatch) state.pred.actualMatch = {};
+        if (state.pred.actualMatch[qid] === val) delete state.pred.actualMatch[qid];
+        else state.pred.actualMatch[qid] = val;
+        saveState(); render();
+      }));
+      return;
+    }
+
+    // 4. Live Exam Center Hub (Paper Sets A-E + Flagship + 1,000 Predictable Browser!)
+    const startPaper = async (paperId) => {
+      if (paperId !== "flagship" && PRED_1000.length < 1000) {
+        root.innerHTML = `<div class="card empty-state" style="margin-top:40px;"><h3>Loading 1,000 Predictable Questions Pool...</h3><p style="margin-top:6px;">Lazy-loading <code class="inline-code">data/predicted_1000.js</code> (~60 KB gzipped)...</p></div>`;
+        const ok = await loadPred1000();
+        if (!ok) { alert("Could not load data/predicted_1000.js — please refresh."); render(); return; }
       }
-      if (predReviewFilter === "HIGH") return q.pred_conf === "High";
-      if (predReviewFilter === "MATCH") return !!(p.actualMatch && p.actualMatch[q.id]);
-      return true;
-    });
+      const p = assembleBlueprintPaper(paperId);
+      state.live = {
+        active: false, submitted: false, paused: false, instr: true, instrAck: false,
+        paperId: p.paperId, label: p.label, minutes: p.minutes, isFlagship: p.isFlagship,
+        qs: p.qs, idx: 0, sectionTab: p.qs[0].s === "GA" ? "GA" : "CORE",
+        responses: {}, review: {}, visited: {}, qTimes: {}, remainingSec: p.minutes * 60, result: null
+      };
+      predReviewFilter = "ALL";
+      saveState(); render();
+    };
+
+    let hubBody = "";
+    if (liveHubTab === "papers") {
+      const sets = [
+        { id: "flagship", cls: "flagship", tag: "FLAGSHIP · 65Q / 100M", title: "Predicted GATE DA 2027 Paper", desc: "65 hand-crafted flagship questions + Feb 14, 2027 Actual Match Tracker.", mins: "180 min" },
+        { id: "setA", cls: "", tag: "SET A · DISJOINT 65Q", title: "Live Real-Exam Paper — Set A", desc: "Exact IITM blueprint (`GA 15M + Core 1M 25M + Core 2M 60M`) from the 1,000 pool.", mins: "180 min" },
+        { id: "setB", cls: "", tag: "SET B · DISJOINT 65Q", title: "Live Real-Exam Paper — Set B", desc: "Zero overlap with Flagship or Set A! Fresh PS, PDSA, ML, DBMS, LA, AI, CO, GA.", mins: "180 min" },
+        { id: "setC", cls: "", tag: "SET C · DISJOINT 65Q", title: "Live Real-Exam Paper — Set C", desc: "Zero overlap with Sets A/B — authentic negative marking & per-Q time tracking.", mins: "180 min" },
+        { id: "setD", cls: "", tag: "SET D · DISJOINT 65Q", title: "Live Real-Exam Paper — Set D", desc: "Zero overlap with Sets A/B/C — built for peak exam-week stamina.", mins: "180 min" },
+        { id: "setE", cls: "", tag: "SET E · DISJOINT 65Q", title: "Live Real-Exam Paper — Set E", desc: "5th unique full-length paper from the 1,000 Predictable Questions bank!", mins: "180 min" },
+        { id: "rand65", cls: "", tag: "DYNAMIC · 65Q / 100M", title: "Generate Fresh Random 65Q", desc: "Assembles a brand-new balanced 65Q/100M realistic paper every single click.", mins: "180 min" },
+        { id: "quick30", cls: "", tag: "SPRINT · 30Q MIX", title: "Quick Live Mixed Test", desc: "Timed 60-minute GATE simulation across GA + Core MCQ/MSQ/NAT.", mins: "60 min" },
+        { id: "ga15", cls: "", tag: "SPEED · 15Q GA", title: "GA Live Speed Test", desc: "15 rapid General Aptitude MCQs to lock down 15/15 marks!", mins: "25 min" },
+      ];
+      hubBody = `
+        <div class="live-set-grid">
+          ${sets.map((s) => `
+            <div class="live-set-card ${s.cls}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="chip ${s.cls ? "chip-secondary" : "chip-primary"} chip-mono" style="font-size:10px;">${s.tag}</span>
+                <span class="chip chip-neutral chip-mono" style="font-size:10px;">${s.mins}</span>
+              </div>
+              <h3>${s.title}</h3>
+              <p style="font-size:12.6px;color:var(--text-muted);margin:0;">${renderInline(s.desc)}</p>
+              <button class="btn btn-sm btn-primary" style="margin-top:auto;" data-startpaper="${s.id}">Open Instructions &amp; Start →</button>
+            </div>`).join("")}
+        </div>
+        ${(state.liveHistory || []).length ? `
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:16.5px;margin-bottom:8px;">Your Recent Live Exam Attempts (${state.liveHistory.length})</h3>
+            <div class="table-wrap"><table class="data-table">
+              <thead><tr><th>Paper</th><th>Score</th><th>Acc</th><th>C / W / S</th><th>Time</th></tr></thead>
+              <tbody>${state.liveHistory.slice(0, 10).map((h) => `<tr><td>${escHtml(h.label)}</td><td class="tabular"><strong>${h.score}/${h.maxMarks}</strong></td><td class="tabular">${h.acc.toFixed(0)}%</td><td class="tabular">${h.correct}/${h.wrong}/${h.skipped}</td><td class="tabular">${fmtTime(h.totalTime || 0)}</td></tr>`).join("")}</tbody>
+            </table></div>
+          </div>` : ""}
+        <div class="disclaimer-note">${escHtml((RESOURCES.examMeta && RESOURCES.examMeta.disclaimer) || "")}</div>
+      `;
+    } else {
+      if (PRED_1000.length < 1000) {
+        hubBody = `<div class="card empty-state"><h3>Loading 1,000 Predictable Questions...</h3></div>`;
+        loadPred1000().then(() => render());
+      } else {
+        const sq = pr1kSearch.trim().toLowerCase();
+        const filtered = PRED_1000.filter((q) => {
+          if (pr1kSec !== "ALL" && q.s !== pr1kSec) return false;
+          if (pr1kType !== "ALL" && q.t !== pr1kType) return false;
+          if (pr1kMarks !== "ALL" && String(q.m) !== pr1kMarks) return false;
+          if (sq && !`${q.id} ${q.st} ${q.q} ${q.ang} ${q.tr} ${q.pred_why}`.toLowerCase().includes(sq)) return false;
+          return true;
+        });
+        const pageSize = 25;
+        const maxPg = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (pr1kPage >= maxPg) pr1kPage = maxPg - 1;
+        const slice = filtered.slice(pr1kPage * pageSize, pr1kPage * pageSize + pageSize);
+        const solvedCnt = Object.keys(state.pr1kAttempts || {}).length;
+        const okCnt = Object.values(state.pr1kAttempts || {}).filter((x) => x.correct).length;
+
+        hubBody = `
+          <div class="bank-banner">
+            <span><strong>1,000 Separate Trend-Based Predictable Qs</strong> (zero overlap with 10K bank!) · Solved: <strong>${solvedCnt}/1,000</strong> (${okCnt} correct) · Showing <strong>${filtered.length}</strong></span>
+            ${solvedCnt ? `<button class="btn btn-sm" id="resetPr1kBtn">Reset</button>` : ""}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+            <select class="select" id="pr1kSecSel" style="width:120px;">${["ALL", ...ATLAS_ORDER].map((s) => `<option value="${s}" ${pr1kSec===s?"selected":""}>${s}</option>`).join("")}</select>
+            <select class="select" id="pr1kTypeSel" style="width:110px;">${["ALL","MCQ","MSQ","NAT"].map((t) => `<option value="${t}" ${pr1kType===t?"selected":""}>${t}</option>`).join("")}</select>
+            <select class="select" id="pr1kMarksSel" style="width:105px;"><option value="ALL" ${pr1kMarks==="ALL"?"selected":""}>1M &amp; 2M</option><option value="1" ${pr1kMarks==="1"?"selected":""}>1M</option><option value="2" ${pr1kMarks==="2"?"selected":""}>2M</option></select>
+            <input type="search" class="input" id="pr1kSearchInp" placeholder="Search 1,000 predictable Qs..." value="${escHtml(pr1kSearch)}" style="flex:1;min-width:190px;" />
+          </div>
+          ${slice.map((q) => {
+            const att = state.pr1kAttempts && state.pr1kAttempts[q.id];
+            const val = att ? att.userAns : (pr1kDraft[q.id] !== undefined ? pr1kDraft[q.id] : (q.t === "MSQ" ? [] : ""));
+            const ansUi = (q.t === "MCQ" || q.t === "MSQ")
+              ? `<div class="opt-list" style="margin:8px 0;">${q.o.map((opt, oi) => {
+                  const L = ["A","B","C","D"][oi];
+                  const isSel = q.t === "MCQ" ? val === L : Array.isArray(val) && val.includes(L);
+                  const isKey = q.t === "MCQ" ? q.a === L : q.a.includes(L);
+                  let cls = ""; if (att) { if (isKey) cls = "correct"; else if (isSel && !isKey) cls = "wrong"; } else if (isSel) cls = "selected";
+                  return `<button class="opt-item ${cls}" style="padding:7px 11px;" data-p1opt="${q.id}|${L}|${q.t}" ${att?"disabled":""}><span class="opt-key" style="width:22px;height:22px;font-size:11px;">${L}</span><span class="opt-body" style="font-size:13px;">${renderInline(opt)}</span></button>`;
+                }).join("")}</div>`
+              : `<div class="nat-box" style="margin:8px 0;padding:8px 10px;"><input type="text" class="nat-input tabular" style="margin-top:0;font-size:14px;width:200px;" data-p1nat="${q.id}" value="${escHtml(val)}" placeholder="Enter numeric value..." ${att?"disabled":""}/></div>`;
+            return `<div class="cq-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                <div class="q-chips"><span class="chip chip-primary chip-mono">${q.id}</span><span class="chip chip-neutral">${q.s} · ${escHtml(q.st)}</span><span class="chip ${q.t==="MSQ"?"chip-warning":"chip-neutral"}">${q.t} · ${q.m}M</span><span class="chip ${q.pred_conf==="High"?"pred-badge-high":"pred-badge-med"}">${q.pred_conf}</span></div>
+                ${att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<button class="btn btn-sm btn-primary" data-p1chk="${q.id}">Check</button>`}
+              </div>
+              <div class="q-prompt" style="font-size:13.8px;margin-bottom:6px;">${renderRich(q.q)}</div>
+              ${ansUi}
+              ${att ? `<div class="sol-drawer" style="margin-top:6px;padding:9px 12px;"><div><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> | ${renderRich(q.sol)}</div><div class="sol-trick" style="margin-top:5px;"><strong>Why predicted:</strong> ${renderInline(q.pred_why)} | <strong>Trick:</strong> ${renderInline(q.tr)}</div></div>` : ""}
+            </div>`;
+          }).join("")}
+          <div style="display:flex;justify-content:center;gap:10px;align-items:center;margin-top:14px;">
+            <button class="btn btn-sm" id="p1PrevPg" ${pr1kPage===0?"disabled":""}>← Prev</button>
+            <span class="tabular" style="font-size:12.5px;">Page ${pr1kPage+1} / ${maxPg}</span>
+            <button class="btn btn-sm" id="p1NextPg" ${pr1kPage>=maxPg-1?"disabled":""}>Next →</button>
+          </div>
+        `;
+      }
+    }
 
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Predicted 2027 Paper — Scorecard &amp; Match Tracker</h1>
-          <div class="page-sub">Compare your raw score against 2024–2026 AIR-1 benchmarks &amp; track real Feb 14, 2027 overlap!</div>
-        </div>
-        <button class="btn btn-sm btn-secondary" id="retakePredBtn">Retake Exam Fresh</button>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Raw Score</div>
-          <div class="kpi-val">${res.score} / 100</div>
-          <div class="kpi-note">Real GATE negative marking</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Illustrative Band</div>
-          <div class="kpi-val" style="font-size:15px;">${escHtml(est.label)}</div>
-          <div class="kpi-note">${escHtml(est.band)} (trend est.)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Correct / Wrong / Skip</div>
-          <div class="kpi-val" style="font-size:18px;">${res.correct} / ${res.wrong} / ${res.skipped}</div>
-          <div class="kpi-note">Attempted acc: ${res.acc.toFixed(1)}%</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">AIR-1 Avg Gap</div>
-          <div class="kpi-val">${(92.11 - res.score) > 0 ? "−" + (92.11 - res.score).toFixed(1) : "+" + (res.score - 92.11).toFixed(1)}</div>
-          <div class="kpi-note">vs 2024–26 avg (92.11)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Feb 14 Match Rate</div>
-          <div class="kpi-val">${mRate === null ? "—" : mRate.toFixed(0) + "%"}</div>
-          <div class="kpi-note">${mExact} Exact · ${mPart} Part · ${mMiss} Miss</div>
+          <h1>GATE DA 2027 Live Exam Center</h1>
+          <div class="page-sub">Real TCS-iON simulator · <strong>6 disjoint 65Q / 100M Live Papers</strong> + Quick Tests + Separate <strong>1,000 Trend-Based Predictable Questions</strong></div>
         </div>
       </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <h3 style="font-size:16.5px;margin-bottom:10px;">Section-Wise Score Breakdown</h3>
-        <div class="section-grid">
-          ${Object.entries(res.bySec).map(([s, d]) => `
-            <div class="card-low" style="padding:10px 12px;">
-              <div style="display:flex;justify-content:space-between;font-weight:600;font-size:13px;">
-                <span>${s}</span>
-                <span class="tabular" style="color:var(--primary);">${d.got.toFixed(2)} / ${d.marks}M</span>
-              </div>
-              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">C:${d.ok} · W:${d.wr} · S:${d.sk}</div>
-            </div>
-          `).join("")}
-        </div>
-        <div class="disclaimer-note">${escHtml(RESOURCES.examMeta.disclaimer || "")}</div>
+      <div class="atlas-tabs">
+        <button class="atlas-tab ${liveHubTab==="papers"?"active":""}" data-lhtab="papers">1. Live Exam Papers (6 Full + Quick)</button>
+        <button class="atlas-tab ${liveHubTab==="browse1k"?"active":""}" data-lhtab="browse1k">2. Browse 1,000 Predictable Qs</button>
       </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <div class="cat-pills" style="margin:0;">
-          ${[["ALL","All 65 Qs"],["WRONG","My Mistakes"],["HIGH","High Confidence"],["MATCH","Tagged Feb 14"]].map(([k,lbl]) =>
-            `<button class="cat-pill ${predReviewFilter===k?"active":""}" data-pfilt="${k}">${lbl}</button>`
-          ).join("")}
-        </div>
-        <span style="font-size:12px;color:var(--text-muted);">After Feb 14, 2027: tag each question Exact / Partial / Miss to verify prediction accuracy!</span>
-      </div>
-
-      ${filteredReview.map((q) => {
-        const g = gradeQuestion(q, p.responses[q.id]);
-        const cCls = q.pred_conf === "High" ? "pred-badge-high" : q.pred_conf === "Medium" ? "pred-badge-med" : "pred-badge-wild";
-        const mv = (p.actualMatch || {})[q.id] || "";
-        return `
-          <div class="pred-review-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <div class="q-chips">
-                <span class="chip chip-primary chip-mono">Q.${q.qno}</span>
-                <span class="chip chip-neutral">${q.s} · ${escHtml(q.st)}</span>
-                <span class="chip chip-tertiary chip-mono">${q.t} · ${q.m}M</span>
-                <span class="chip ${cCls}">${q.pred_conf} Confidence</span>
-                <span class="chip ${!g.attempted ? "chip-neutral" : (g.correct ? "chip-success" : "chip-error")}">
-                  ${!g.attempted ? "Skipped" : (g.correct ? `Correct (+${q.m})` : `Wrong (${g.score.toFixed(2)})`)}
-                </span>
-              </div>
-              <div class="match-btn-grp">
-                <span style="font-size:11px;color:var(--text-faint);">Feb 14 Actual:</span>
-                <button class="match-btn m-exact ${mv==="exact"?"active":""}" data-mq="${q.id}" data-mv="exact">Exact</button>
-                <button class="match-btn m-partial ${mv==="partial"?"active":""}" data-mq="${q.id}" data-mv="partial">Partial</button>
-                <button class="match-btn m-miss ${mv==="miss"?"active":""}" data-mq="${q.id}" data-mv="miss">Miss</button>
-              </div>
-            </div>
-            <div class="q-prompt" style="margin-bottom:10px;font-size:14px;">${renderRich(q.q)}</div>
-            <div style="font-size:12.5px;margin-bottom:6px;"><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> ${q.o.length ? `· Options: ${q.o.map((x,i)=>`<b>${"ABCD"[i]}</b>: ${renderInline(x)}`).join(" | ")}` : ""}</div>
-            <div style="font-size:13px;margin-bottom:6px;"><strong>Solution:</strong> ${renderRich(q.sol)}</div>
-            <div class="sol-trick" style="margin-top:6px;"><strong>Why predicted (${q.pred_conf}):</strong> ${renderInline(q.pred_why)} &nbsp;|&nbsp; <strong>Trick:</strong> ${renderInline(q.tr)}</div>
-          </div>
-        `;
-      }).join("")}
+      ${hubBody}
     `;
 
-    $("#retakePredBtn").addEventListener("click", () => {
-      if (confirm("Clear your Predicted 2027 attempt (preserving your Feb 14 Match tags) and retake fresh?")) {
-        const keepMatch = state.pred.actualMatch || {};
-        state.pred = Object.assign(defaultState().pred, { actualMatch: keepMatch });
+    $$("[data-lhtab]", root).forEach((b) => b.addEventListener("click", () => { liveHubTab = b.dataset.lhtab; render(); }));
+    $$("[data-startpaper]", root).forEach((b) => b.addEventListener("click", () => startPaper(b.dataset.startpaper)));
+
+    if (liveHubTab === "browse1k" && PRED_1000.length >= 1000) {
+      $("#pr1kSecSel").addEventListener("change", (e) => { pr1kSec = e.target.value; pr1kPage = 0; render(); });
+      $("#pr1kTypeSel").addEventListener("change", (e) => { pr1kType = e.target.value; pr1kPage = 0; render(); });
+      $("#pr1kMarksSel").addEventListener("change", (e) => { pr1kMarks = e.target.value; pr1kPage = 0; render(); });
+      $("#pr1kSearchInp").addEventListener("input", (e) => {
+        pr1kSearch = e.target.value; pr1kPage = 0; const pos = e.target.selectionStart; render();
+        const inp = $("#pr1kSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      });
+      const rst = $("#resetPr1kBtn"); if (rst) rst.addEventListener("click", () => { state.pr1kAttempts = {}; pr1kDraft = {}; saveState(); render(); });
+      const pp = $("#p1PrevPg"), pn = $("#p1NextPg");
+      if (pp) pp.addEventListener("click", () => { pr1kPage--; render(); window.scrollTo(0, 0); });
+      if (pn) pn.addEventListener("click", () => { pr1kPage++; render(); window.scrollTo(0, 0); });
+      $$("[data-p1opt]", root).forEach((b) => b.addEventListener("click", () => {
+        const [qid, L, tp] = b.dataset.p1opt.split("|");
+        if (tp === "MCQ") pr1kDraft[qid] = L;
+        else { const cur = Array.isArray(pr1kDraft[qid]) ? [...pr1kDraft[qid]] : []; const i = cur.indexOf(L); if (i >= 0) cur.splice(i, 1); else cur.push(L); pr1kDraft[qid] = cur.sort(); }
+        render();
+      }));
+      $$("[data-p1nat]", root).forEach((inp) => inp.addEventListener("input", (e) => { pr1kDraft[inp.dataset.p1nat] = e.target.value; }));
+      $$("[data-p1chk]", root).forEach((b) => b.addEventListener("click", () => {
+        const qid = b.dataset.p1chk;
+        const qObj = PRED_1000.find((x) => x.id === qid);
+        if (!qObj) return;
+        const val = qObj.t === "NAT" ? (pr1kDraft[qid] || "") : pr1kDraft[qid];
+        const res = gradeQuestion(qObj, val);
+        if (!res.attempted) { alert("Select an option or enter a numeric value first."); return; }
+        if (!state.pr1kAttempts) state.pr1kAttempts = {};
+        state.pr1kAttempts[qid] = { userAns: val, correct: res.correct, ts: Date.now() };
         saveState(); render();
-      }
-    });
-    $$("[data-pfilt]", root).forEach((b) => b.addEventListener("click", () => { predReviewFilter = b.dataset.pfilt; render(); }));
-    $$("[data-mq]", root).forEach((b) => b.addEventListener("click", () => {
-      const qid = b.dataset.mq, val = b.dataset.mv;
-      if (!state.pred.actualMatch) state.pred.actualMatch = {};
-      if (state.pred.actualMatch[qid] === val) delete state.pred.actualMatch[qid];
-      else state.pred.actualMatch[qid] = val;
-      saveState(); render();
-    }));
+      }));
+    }
   }
 
   // ========================================================================
@@ -2992,6 +3334,8 @@
       saveState();
       render();
     }));
+    const hb = $("#healthCheckBtn");
+    if (hb) hb.addEventListener("click", () => { if (window.GATE_MONITOR) window.GATE_MONITOR.openHealthModal(); });
 
     const cw = $("#calcWidget"), ci = $("#calcInput"), co = $("#calcOut");
     $("#calcToggle").addEventListener("click", () => { cw.hidden = !cw.hidden; if (!cw.hidden) ci.focus(); });

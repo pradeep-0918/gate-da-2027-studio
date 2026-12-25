@@ -1,7 +1,7 @@
 import json, re, os, sys
 from pathlib import Path
 
-ROOT = Path(r"c:\New folder\gate-da-2027-hub")
+ROOT = Path(__file__).resolve().parent.parent
 
 def check_ctrl_and_draft(text, label, errs):
     bad_ctrl = [(i, hex(ord(c))) for i, c in enumerate(text) if ord(c) < 32 and c not in "\n\t\r"]

@@ -1,0 +1,144 @@
+/* Automated Headless Node Smoke Test — runs locally AND in GitHub Actions CI */
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+
+const root = process.argv[2] || '.';
+const stripQ = (r) => r.split('?')[0].split('#')[0];
+
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const localRefs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+  .map(m => m[1])
+  .filter(r => !/^https?:\/\//i.test(r) && !r.startsWith('#') && !r.startsWith('data:'));
+
+const missing = localRefs.filter(r => !fs.existsSync(path.join(root, stripQ(r))));
+console.log('Local asset refs:', localRefs.length, '| Missing:', missing.length, missing);
+if (missing.length) process.exit(1);
+
+const mkNode = (tag = 'div') => ({
+  tagName: tag, dataset: {}, style: {}, className: '', textContent: '', innerHTML: '',
+  value: '', checked: false, hidden: false, disabled: false, selectionStart: 0, children: [], isConnected: false,
+  classList: {
+    _s: new Set(),
+    toggle(c, f) { if (f === undefined) this._s.has(c) ? this._s.delete(c) : this._s.add(c); else if (f) this._s.add(c); else this._s.delete(c); },
+    add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); }
+  },
+  addEventListener(ev, fn) { if (!this._ev) this._ev = {}; this._ev[ev] = fn; },
+  setAttribute() {}, setSelectionRange() {}, focus() {}, remove() {},
+  appendChild(c) { this.children.push(c); return c; },
+  querySelector() { return mkNode('mock'); },
+  querySelectorAll() { return []; }
+});
+
+const sandbox = {
+  Math, Object, Array, Number, String, Set, Map, JSON, Date, RegExp, Error, console,
+  setTimeout: () => 1, clearTimeout: () => {}, setInterval: () => 1, clearInterval: () => {},
+  Promise, Blob, URL, alert: () => {}, confirm: () => true, scrollTo: () => {},
+  print: () => {}, addEventListener: () => {}, renderMathInElement: undefined,
+  location: { href: 'https://pradeep-0918.github.io/gate-da-2027-studio/', pathname: '/gate-da-2027-studio/', reload: () => {} },
+  navigator: { userAgent: 'node-ci', clipboard: null },
+  localStorage: { _d: {}, length: 0, key(i) { return Object.keys(this._d)[i]; }, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); this.length = Object.keys(this._d).length; }, removeItem(k) { delete this._d[k]; this.length = Object.keys(this._d).length; } }
+};
+sandbox.window = sandbox;
+sandbox.document = {
+  documentElement: mkNode('html'), head: mkNode('head'), body: mkNode('body'),
+  createElement: (t) => mkNode(t),
+  getElementById: () => null,
+  addEventListener: () => {},
+  querySelector: () => mkNode('q'),
+  querySelectorAll: () => []
+};
+vm.createContext(sandbox);
+
+for (const r of localRefs) {
+  const clean = stripQ(r);
+  if (clean.endsWith('.js') && clean !== 'assets/app.js') {
+    vm.runInContext(fs.readFileSync(path.join(root, clean), 'utf8'), sandbox, { filename: clean });
+  }
+}
+// Also load predicted_1000.js and all bank sections to test integrity
+vm.runInContext(fs.readFileSync(path.join(root, 'data/predicted_1000.js'), 'utf8'), sandbox, { filename: 'data/predicted_1000.js' });
+for (const b of fs.readdirSync(path.join(root, 'data/bank')).filter(f => f.endsWith('.js')).sort()) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/bank', b), 'utf8'), sandbox, { filename: 'data/bank/' + b });
+}
+
+const checks = sandbox.GATE_MONITOR.runChecks();
+console.log('Health Self-Checks:', checks.filter(c => c[3]).length + '/' + checks.length, 'OK');
+const badHealth = checks.filter(c => !c[3]);
+if (badHealth.length) { console.error('FAILED HEALTH CHECKS:', badHealth); process.exit(1); }
+
+// Test all 36 visualizers
+let vizBad = [];
+for (const k of sandbox.GATE_VISUALS.kinds) {
+  const el = mkNode('div');
+  sandbox.GATE_VISUALS.mount(el, { kind: k, params: {}, caption: 'ci' });
+  if (!el.innerHTML.includes('<svg')) vizBad.push(k);
+}
+console.log('Visualizers:', (sandbox.GATE_VISUALS.kinds.length - vizBad.length) + '/' + sandbox.GATE_VISUALS.kinds.length, 'OK');
+if (vizBad.length) { console.error('BAD VISUALIZERS:', vizBad); process.exit(1); }
+
+// Verify zero eval() outside comments in app.js & monitor.js
+for (const f of ['assets/app.js', 'assets/monitor.js', 'assets/visuals.js']) {
+  const noC = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  if (/\beval\s*\(/.test(noC)) { console.error('ERROR: eval() in', f); process.exit(1); }
+}
+
+// Render every single view inside app.js!
+const navBtns = ['dashboard', 'atlas', 'revision', 'ga_lab', 'formulas', 'notes', 'practice', 'predicted', 'mock', 'roadmap'].map(v => {
+  const b = mkNode('button'); b.dataset.view = v; return b;
+});
+const langBtns = ['en', 'tanglish', 'both'].map(l => {
+  const b = mkNode('button'); b.dataset.lang = l; return b;
+});
+const mainView = mkNode('main');
+sandbox.document.querySelector = (sel) => sel === '#mainView' ? mainView : mkNode(sel);
+sandbox.document.querySelectorAll = (sel) => sel === '#mainNav .nav-btn' ? navBtns : (sel === '#langToggle .lang-btn' ? langBtns : []);
+const appSrc = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+vm.runInContext(appSrc, sandbox, { filename: 'assets/app.js' });
+for (const btn of navBtns) {
+  mainView.innerHTML = '';
+  btn._ev.click();
+  if (mainView.innerHTML.length < 300) {
+    console.error('View rendered empty/too short:', btn.dataset.view);
+    process.exit(1);
+  }
+  console.log('  View OK:', btn.dataset.view.padEnd(10), '->', mainView.innerHTML.length, 'chars');
+}
+for (const lb of langBtns) lb._ev.click();
+console.log('  Lang toggle OK: en / tanglish / both');
+
+// Verify 5 disjoint 65Q/100M sets from predicted_1000.js
+const pool = sandbox.GATE_PREDICTED_1000;
+const ss = (arr, seed) => {
+  const a = [...arr]; let s = seed >>> 0;
+  const rnd = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const g1 = ss(pool.filter(q => q.s === 'GA' && q.m === 1 && q.t === 'MCQ'), 20271);
+const g2 = ss(pool.filter(q => q.s === 'GA' && q.m === 2 && q.t === 'MCQ'), 20272);
+const c1m = ss(pool.filter(q => q.s !== 'GA' && q.m === 1 && q.t === 'MCQ'), 20273);
+const c1s = ss(pool.filter(q => q.s !== 'GA' && q.m === 1 && q.t === 'MSQ'), 20274);
+const c1n = ss(pool.filter(q => q.s !== 'GA' && q.m === 1 && q.t === 'NAT'), 20275);
+const c2m = ss(pool.filter(q => q.s !== 'GA' && q.m === 2 && q.t === 'MCQ'), 20276);
+const c2s = ss(pool.filter(q => q.s !== 'GA' && q.m === 2 && q.t === 'MSQ'), 20277);
+const c2n = ss(pool.filter(q => q.s !== 'GA' && q.m === 2 && q.t === 'NAT'), 20278);
+const seen = new Set();
+for (let k = 0; k < 5; k++) {
+  const set = [
+    ...g1.slice(k*5, k*5+5), ...g2.slice(k*5, k*5+5),
+    ...c1m.slice(k*12, k*12+12), ...c1s.slice(k*6, k*6+6), ...c1n.slice(k*7, k*7+7),
+    ...c2m.slice(k*11, k*11+11), ...c2s.slice(k*8, k*8+8), ...c2n.slice(k*11, k*11+11),
+  ];
+  const marks = set.reduce((a, q) => a + q.m, 0);
+  if (set.length !== 65 || marks !== 100) {
+    console.error(`Set ${k} blueprint mismatch: len=${set.length}, marks=${marks}`);
+    process.exit(1);
+  }
+  for (const q of set) {
+    if (seen.has(q.id)) { console.error(`Duplicate across live sets: ${q.id}`); process.exit(1); }
+    seen.add(q.id);
+  }
+}
+console.log('5 Disjoint 65Q/100M Live Papers verified:', seen.size, 'unique Qs (0 overlap!)');
+console.log('ALL SMOKE TESTS PASSED 100%!');

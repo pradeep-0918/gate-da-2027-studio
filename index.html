@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GATE DA 2027 Studio — Free 10,000 Questions, Visual Concept Notes, Tanglish &amp; Predicted Paper</title>
-  <meta name="description" content="Free open-source GATE DA (Data Science &amp; AI) 2027 preparation hub: 103 official IIT Madras syllabus topics with interactive visuals and Tanglish explanations, 10,000 verified MCQ/MSQ/NAT questions, GA Master Lab, printable formula sheet, and 65-question Predicted 2027 Mock Test." />
+  <title>GATE DA 2027 Studio v5 — Live Exam Center, 1,000 Predictable Qs, 103 Visual Topics &amp; 10K Bank</title>
+  <meta name="description" content="Free open-source GATE DA (Data Science &amp; AI) 2027 preparation hub: 103 official IIT Madras syllabus topics with 1,200+ examples, interactive visuals and Tanglish mode, 1,000 trend-based predictable questions, Real GATE DA Live Exam Center (TCS-iON simulator), GA Master Lab (16 formula packs, 52 patterns, 450 Qs), and 10,000 verified MCQ/MSQ/NAT questions." />
   <meta name="keywords" content="GATE DA, GATE DA 2027, Data Science and AI, GATE DA preparation, GATE DA practice questions, GATE DA notes, GATE DA mock test, GATE DA formula sheet, GATE General Aptitude, GATE DA Tanglish, IIT Madras GATE DA 2027" />
   <meta name="author" content="pradeep-0918" />
   <meta name="robots" content="index, follow" />
@@ -64,7 +64,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=5" />
 </head>
 <body>
   <!-- Mobile Header -->
@@ -84,7 +84,7 @@
           <div class="brand-mark">DA</div>
           <div>
             <div class="brand-title">GATE DA 2027</div>
-            <div class="brand-sub">Visual Tutor v4 · IITM</div>
+            <div class="brand-sub">Live Exam &amp; Atlas v5</div>
           </div>
         </div>
         <nav class="nav-list" id="mainNav">
@@ -105,7 +105,7 @@
           <button class="nav-btn" data-view="ga_lab">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
             <span>GA Master Lab</span>
-            <span class="nav-badge nav-badge-hot" id="navGaBadge">32P+</span>
+            <span class="nav-badge nav-badge-hot" id="navGaBadge">52P+</span>
           </button>
           <button class="nav-btn" data-view="formulas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/><path d="M18 10l2 2-2 2"/></svg>
@@ -124,8 +124,8 @@
           </button>
           <button class="nav-btn" data-view="predicted">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span>Predicted 2027</span>
-            <span class="nav-badge nav-badge-hot" id="navPredBadge">65Q</span>
+            <span>Live Exam Center</span>
+            <span class="nav-badge nav-badge-hot" id="navPredBadge">LIVE</span>
           </button>
           <button class="nav-btn" data-view="mock">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
@@ -155,6 +155,7 @@
           <button class="btn btn-sm" id="themeToggle" style="flex:1;" title="Toggle Light/Dark theme">Dark Mode</button>
           <button class="btn btn-sm btn-icon" id="calcToggle" title="Toggle GATE Calculator">Calc</button>
         </div>
+        <button class="btn btn-sm" id="healthCheckBtn" style="width:100%;font-size:11px;font-family:var(--font-mono);" title="Inspect site health, bundles &amp; errors">Health: OK</button>
         <div style="font-size:10.5px;color:var(--text-faint);padding:0 4px;">
           Designed via Google Stitch · 100% offline-ready · Local auto-save
         </div>
@@ -223,30 +224,39 @@
     </div>
   </div>
 
-  <!-- Fast Core Bundles (10K bank sections lazy-load dynamically from data/bank/*.js) -->
-  <script src="data/questions_all.js"></script>
-  <script src="data/notes_all.js"></script>
-  <script src="data/atlas/ps.js"></script>
-  <script src="data/atlas/la.js"></script>
-  <script src="data/atlas/co.js"></script>
-  <script src="data/atlas/pdsa.js"></script>
-  <script src="data/atlas/dbms.js"></script>
-  <script src="data/atlas/ml.js"></script>
-  <script src="data/atlas/ai.js"></script>
-  <script src="data/atlas/ga.js"></script>
-  <script src="data/atlas_deep/ps.js"></script>
-  <script src="data/atlas_deep/la.js"></script>
-  <script src="data/atlas_deep/co.js"></script>
-  <script src="data/atlas_deep/pdsa.js"></script>
-  <script src="data/atlas_deep/dbms.js"></script>
-  <script src="data/atlas_deep/ml.js"></script>
-  <script src="data/atlas_deep/ai.js"></script>
-  <script src="data/atlas_deep/ga.js"></script>
-  <script src="data/ga_master.js"></script>
-  <script src="data/concept_questions.js"></script>
-  <script src="data/predicted_2027.js"></script>
-  <script src="data/resources.js"></script>
-  <script src="assets/visuals.js"></script>
-  <script src="assets/app.js"></script>
+  <!-- Fast Core Bundles (10K bank & 1K predictable pool lazy-load dynamically; ?v=5 busts stale cache!) -->
+  <script src="assets/monitor.js?v=5"></script>
+  <script src="data/questions_all.js?v=5"></script>
+  <script src="data/notes_all.js?v=5"></script>
+  <script src="data/atlas/ps.js?v=5"></script>
+  <script src="data/atlas/la.js?v=5"></script>
+  <script src="data/atlas/co.js?v=5"></script>
+  <script src="data/atlas/pdsa.js?v=5"></script>
+  <script src="data/atlas/dbms.js?v=5"></script>
+  <script src="data/atlas/ml.js?v=5"></script>
+  <script src="data/atlas/ai.js?v=5"></script>
+  <script src="data/atlas/ga.js?v=5"></script>
+  <script src="data/atlas_deep/ps.js?v=5"></script>
+  <script src="data/atlas_deep/la.js?v=5"></script>
+  <script src="data/atlas_deep/co.js?v=5"></script>
+  <script src="data/atlas_deep/pdsa.js?v=5"></script>
+  <script src="data/atlas_deep/dbms.js?v=5"></script>
+  <script src="data/atlas_deep/ml.js?v=5"></script>
+  <script src="data/atlas_deep/ai.js?v=5"></script>
+  <script src="data/atlas_deep/ga.js?v=5"></script>
+  <script src="data/atlas_deep_v5/ps.js?v=5"></script>
+  <script src="data/atlas_deep_v5/la.js?v=5"></script>
+  <script src="data/atlas_deep_v5/co.js?v=5"></script>
+  <script src="data/atlas_deep_v5/pdsa.js?v=5"></script>
+  <script src="data/atlas_deep_v5/dbms.js?v=5"></script>
+  <script src="data/atlas_deep_v5/ml.js?v=5"></script>
+  <script src="data/atlas_deep_v5/ai.js?v=5"></script>
+  <script src="data/atlas_deep_v5/ga.js?v=5"></script>
+  <script src="data/ga_master.js?v=5"></script>
+  <script src="data/concept_questions.js?v=5"></script>
+  <script src="data/predicted_2027.js?v=5"></script>
+  <script src="data/resources.js?v=5"></script>
+  <script src="assets/visuals.js?v=5"></script>
+  <script src="assets/app.js?v=5"></script>
 </body>
 </html>
