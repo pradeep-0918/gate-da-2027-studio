@@ -51,7 +51,7 @@ jobs:
       - name: Verify live site & critical assets return HTTP 200
         run: |
           BASE="https://pradeep-0918.github.io/gate-da-2027-studio"
-          PATHS="/ /assets/app.js /assets/styles.css /assets/visuals.js /assets/monitor.js /data/ga_master.js /data/predicted_1000.js /data/atlas_deep_v5/ps.js /data/atlas_v6/ps.js /data/pyq_report.js /robots.txt /sitemap.xml"
+          PATHS="/ /assets/app.js /assets/styles.css /assets/visuals.js /assets/monitor.js /data/ga_master.js /data/predicted_1000.js /data/atlas_deep_v5/ps.js /data/atlas_v6/ps.js /data/pyq_report.js /data/playlists.js /data/formula_sheets.js /robots.txt /sitemap.xml"
           for attempt in 1 2 3 4 5 6; do
             ok=1
             for path in $PATHS; do
@@ -72,4 +72,4 @@ jobs:
             exit 1
           fi
           curl -sS "${BASE}/?cb=$(date +%s)" | grep -q "6UD8ZQ9PkMaahegWcU2b5kebZSLCQCLmtkTbXYWL8_w"
-          echo "ALL 12 ENDPOINTS HTTP 200 & VERIFICATION TAG 100% HEALTHY!"
+          echo "ALL 14 ENDPOINTS HTTP 200 & VERIFICATION TAG 100% HEALTHY!"

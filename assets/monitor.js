@@ -83,6 +83,8 @@
     const extraExTotal = Object.values(w.GATE_ATLAS_EXTRA || {}).reduce((a, x) => a + ((x && x.varExamples) ? x.varExamples.length : 0), 0);
     const v6Count = Object.keys(w.GATE_ATLAS_V6 || {}).length;
     const pyqYears = (((w.GATE_PYQ_REPORT || {}).years) || []).length;
+    const plSecs = Object.keys(w.GATE_PLAYLISTS || {}).length;
+    const ftSecs = Object.keys(w.GATE_FORMULA_TABLES || {}).length;
     const cqCount = Object.values(w.GATE_CONCEPT_QS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
     const ga = w.GATE_GA_MASTER || {};
     const bankLoaded = Object.values(w.GATE_BANK_PARTS || {}).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0);
@@ -109,6 +111,8 @@
       ["v5 Variation Examples", extraCount + " topics / " + extraExTotal + " ex", "expected 103", extraCount === 103],
       ["v6 Analogy & Concept Graph", v6Count + " topics", "expected 103", v6Count === 103],
       ["PYQ Hardness Report (24–26)", pyqYears + " official years", "expected 3", pyqYears === 3],
+      ["YouTube Playlist Guide", plSecs + " / 8 sections", "expected 8", plSecs === 8],
+      ["KaTeX Formula Tables", ftSecs + " / 8 sections", "expected 8", ftSecs === 8],
       ["Concept Quiz Bank", cqCount + " Qs", "expected 1,030", cqCount === 1030],
       ["GA Master Lab v6", `${(ga.formulaSheet||[]).length} FS · ${(ga.patterns||[]).length} pat · ${(ga.extraQuestions||[]).length} Qs`, "18 / 52 / 550", (ga.formulaSheet||[]).length === 18 && (ga.patterns||[]).length === 52 && (ga.extraQuestions||[]).length === 550],
       ["Flagship Predicted 2027", (w.GATE_PREDICTED_2027 || []).length + " Qs", "expected 65", (w.GATE_PREDICTED_2027 || []).length === 65],
@@ -134,7 +138,7 @@
       <div class="modal-card" role="dialog" aria-label="Site Health & Diagnostics">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v6)</h3>
+            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v7)</h3>
             <div style="font-size:12px;color:var(--text-muted);">${passCnt}/${checks.length} checks healthy · Started ${escapeLite(startedAt.slice(0,19).replace("T"," "))} UTC</div>
           </div>
           <button class="btn btn-sm" id="hmClose">Close</button>

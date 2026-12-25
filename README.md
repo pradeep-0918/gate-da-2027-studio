@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v6 — PYQ Hardness Report, 44 Interactive Visuals, Analogy Graph & Live Exam Center
+# GATE DA 2027 Studio v7 — 44 Smooth Interactive Labs, YouTube Playlists, KaTeX Formula Sheet & Live Exam Center
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,9 +14,11 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v6)
+## Key Features (v7)
+- **Zero-Jank Interactive Visual Lab (`44 Live Simulators`):** Fixed slider-drag DOM destruction via persistent DOM patching (`makeSmartTarget`), upgraded **all 7 formerly static diagrams** (`la_subspaces`, `ds_tree_heap`, `db_er_star`, `db_bplus`, `db_norm`, `ml_bias_var`, `ml_mlp`) into live interactive labs, and added **guided `"Try This"` mini-experiments**, **Top-6 quick-launch presets**, and **`Read Notes ↗`** topic links on every card.
+- **Curated Best YouTube Playlists (`data/playlists.js`):** Structured **`#1 Watch First → #2 Deep Dive → #3 Visual Recap / Interactive`** playlist decks across all 8 sections (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`) embedded directly inside **Notes & Playbook**, **Visual Concept Atlas**, and **GA Master Lab**.
+- **Master Formula Sheet v7 (`data/formula_sheets.js`):** Full **KaTeX-typeset quick-reference comparison tables** for all 8 sections + **103 upgraded topic formula cards** with split formula pills, optional **Trap Fix** & **Analogy** toggles, **one-click `Copy`**, **`★ Star` exam-eve filter**, **`Launch Sim`**, and **`Open Notes ↗`**.
 - **Official 2024–2026 PYQ Hardness Report & Comparison Lab:** Exact breakdown of all **195 official questions** (`IISc 2024: 6.8/10 Moderate`, `IITR 2025: 8.1/10 MSQ-Heavy`, `IITG 2026: 8.9/10 Hard & NAT-Heavy`), Big-4 surge (`67.1% → 68.2% → 78.8%`), UR cutoff drop (`37.1 → 29.0 → 26.4`), animated inline SVG charts, cross-disciplinary summary (`16Q / 24M`), and an **honest side-by-side comparison** of Official PYQs vs our studio banks.
-- **Interactive Visual Lab (`44 Live Simulators`):** Dedicated gallery filtered across all 8 sections (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`), including **8 brand-new v6 animated/interactive simulators**: `LCM Tank & Leak`, `Alligation Balance Beam`, `Interactive Cube Net Finder`, `Animated Boats & Streams`, `CI vs SI Compounding Gap`, `ROC & Confusion Threshold`, `Animated k-Means Lloyd`, and `Lagrange Multiplier Tangency`.
 - **Visual Concept Atlas (103 Official Syllabus Topics · 1,200+ Examples · Concept Knowledge Graph):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
   - **EN | Tanglish | Both** global explanation mode toggle
   - **Everyday Visual Analogies + Tanglish Hooks**, **Mindset Flips** (`"Don't think X → Think Y"`), and **309+ clickable cross-topic Knowledge Graph links** (`data/atlas_v6/*.js`)

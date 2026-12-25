@@ -451,28 +451,48 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 11. FOUR FUNDAMENTAL SUBSPACES
+  // 11. FOUR FUNDAMENTAL SUBSPACES (Interactive m × n & Rank r!)
   V.la_subspaces = (el) => {
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 195, `
-      <rect x="28" y="36" width="175" height="62" rx="8" fill="${C.priTint}" stroke="${C.pri}" stroke-width="1.8"/>
-      <text x="115" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">Row Space C(Aᵀ)</text>
-      <text x="115" y="80" text-anchor="middle" font-size="10.5" fill="${C.mut}">dim = r</text>
-      <rect x="28" y="108" width="175" height="62" rx="8" fill="${C.secTint}" stroke="${C.sec}" stroke-width="1.8"/>
-      <text x="115" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.sec}">Null Space N(A)</text>
-      <text x="115" y="152" text-anchor="middle" font-size="10.5" fill="${C.mut}">dim = n − r</text>
-      <text x="115" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${C.txt}">Domain ℝⁿ (orthogonal ⊥)</text>
-      <rect x="317" y="36" width="175" height="62" rx="8" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/>
-      <text x="404" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ok}">Col Space C(A)</text>
-      <text x="404" y="80" text-anchor="middle" font-size="10.5" fill="${C.mut}">dim = r</text>
-      <rect x="317" y="108" width="175" height="62" rx="8" fill="${C.warnTint}" stroke="${C.warn}" stroke-width="1.8"/>
-      <text x="404" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.warn}">Left Null N(Aᵀ)</text>
-      <text x="404" y="152" text-anchor="middle" font-size="10.5" fill="${C.mut}">dim = m − r</text>
-      <text x="404" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${C.txt}">Codomain ℝᵐ (orthogonal ⊥)</text>
-      <line x1="205" y1="67" x2="314" y2="67" stroke="${C.ok}" stroke-width="2.2"/>
-      <text x="260" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ok}">Ax (bijection!)</text>
-      <line x1="205" y1="139" x2="314" y2="85" stroke="${C.sec}" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <text x="260" y="138" text-anchor="middle" font-size="10" fill="${C.sec}">Ax = 0</text>
-    `, "Four Fundamental Subspaces")}</div>`;
+    let m = 4, n = 5, r = 2;
+    const draw = () => {
+      const rMax = Math.min(m, n);
+      r = Math.max(1, Math.min(rMax, r));
+      const nullA = n - r, leftNull = m - r;
+      const cls = (r === m && r === n) ? "Invertible (Unique Ax=b)"
+        : (r === m) ? "Full Row Rank (Onto · ∞ or unique)"
+        : (r === n) ? "Full Col Rank (1-to-1 · 0 or 1 sol)"
+        : "Rank-Deficient (Both nullspaces > 0)";
+      const hRow = Math.max(30, Math.round(124 * (r / Math.max(1, n))));
+      const hNull = Math.max(24, 124 - hRow);
+      const hCol = Math.max(30, Math.round(124 * (r / Math.max(1, m))));
+      const hLNull = Math.max(24, 124 - hCol);
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 200, `
+        <text x="115" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="${C.txt}">Domain ℝⁿ (n=${n})</text>
+        <rect x="28" y="30" width="175" height="${hRow}" rx="7" fill="${C.priTint}" stroke="${C.pri}" stroke-width="1.8"/>
+        <text x="115" y="${30+hRow/2-2}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">Row Space C(Aᵀ)</text>
+        <text x="115" y="${30+hRow/2+12}" text-anchor="middle" font-size="10" fill="${C.mut}">dim = r = ${r}</text>
+        <rect x="28" y="${36+hRow}" width="175" height="${hNull}" rx="7" fill="${C.secTint}" stroke="${C.sec}" stroke-width="1.8"/>
+        <text x="115" y="${36+hRow+hNull/2-1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.sec}">Null N(A): ${nullA}</text>
+        <text x="404" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="${C.txt}">Codomain ℝᵐ (m=${m})</text>
+        <rect x="317" y="30" width="175" height="${hCol}" rx="7" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/>
+        <text x="404" y="${30+hCol/2-2}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Col Space C(A)</text>
+        <text x="404" y="${30+hCol/2+12}" text-anchor="middle" font-size="10" fill="${C.mut}">dim = r = ${r}</text>
+        <rect x="317" y="${36+hCol}" width="175" height="${hLNull}" rx="7" fill="${C.warnTint}" stroke="${C.warn}" stroke-width="1.8"/>
+        <text x="404" y="${36+hCol+hLNull/2-1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.warn}">Left Null N(Aᵀ): ${leftNull}</text>
+        <line x1="205" y1="${30+hRow/2}" x2="314" y2="${30+hCol/2}" stroke="${C.ok}" stroke-width="2.2"/>
+        <text x="260" y="${26+Math.min(hRow,hCol)/2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C.ok}">bijection</text>
+        <text x="260" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">${m}×${n}, r=${r} → ${cls} · Sum=${nullA+leftNull}</text>
+      `, "Four Fundamental Subspaces")}</div>
+      <div class="viz-controls">
+        <label>Rows m: <b>${m}</b> <input type="range" min="1" max="6" value="${m}" data-k="m"/></label>
+        <label>Cols n: <b>${n}</b> <input type="range" min="1" max="6" value="${n}" data-k="n"/></label>
+        <label>Rank r: <b>${r}</b> <input type="range" min="1" max="${rMax}" value="${r}" data-k="r"/></label>
+      </div>`;
+      el.querySelector("[data-k='m']").addEventListener("input", (e) => { m = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='n']").addEventListener("input", (e) => { n = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='r']").addEventListener("input", (e) => { r = Number(e.target.value); draw(); });
+    };
+    draw();
   };
 
   // 12. TAYLOR SERIES OVERLAY
@@ -622,21 +642,82 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 16. MIN-HEAP ARRAY <-> TREE
+  // 16. INTERACTIVE MIN/MAX HEAP (Insert, Extract-Root, Toggle Min<->Max)
   V.ds_tree_heap = (el) => {
-    const H = [null, 4, 9, 7, 15, 12, 11, 20];
-    const pos = [null, [260,34], [140,86], [380,86], [85,140], [195,140], [325,140], [435,140]];
-    let edges = "", nodes = "", arr = "";
-    for (let i = 1; i <= 7; i++) {
-      if (i * 2 <= 7) edges += `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[i*2][0]}" y2="${pos[i*2][1]}" stroke="${C.brd}" stroke-width="2"/>`;
-      if (i * 2 + 1 <= 7) edges += `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[i*2+1][0]}" y2="${pos[i*2+1][1]}" stroke="${C.brd}" stroke-width="2"/>`;
-      nodes += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="18" fill="${i===1?C.pri:C.priTint}" stroke="${C.pri}" stroke-width="1.8"/>
-                <text x="${pos[i][0]}" y="${pos[i][1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${i===1?"#fff":C.pri}">${H[i]}</text>
-                <text x="${pos[i][0]}" y="${pos[i][1]-22}" text-anchor="middle" font-size="9" fill="${C.fnt}">[${i}]</text>`;
-      arr += `<rect x="${92 + (i-1)*48}" y="170" width="44" height="24" rx="4" fill="${C.low}" stroke="${C.brd}"/>
-              <text x="${114 + (i-1)*48}" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="${C.txt}">${H[i]}</text>`;
-    }
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 204, `${edges}${nodes}${arr}<text x="20" y="186" font-size="10.5" fill="${C.mut}" font-weight="600">H[1..7]:</text>`, "Min-Heap Array-Tree")}</div>`;
+    let isMin = true, vals = [4, 9, 7, 15, 12, 11, 20], hi = [];
+    const pool = [3, 6, 8, 14, 2, 18, 5, 25, 1];
+    let pIdx = 0;
+    const cmp = (a, b) => (isMin ? a < b : a > b);
+    const heapifyAll = () => {
+      for (let i = Math.floor(vals.length / 2) - 1; i >= 0; i--) {
+        let cur = i;
+        while (true) {
+          let best = cur, l = 2 * cur + 1, r = 2 * cur + 2;
+          if (l < vals.length && cmp(vals[l], vals[best])) best = l;
+          if (r < vals.length && cmp(vals[r], vals[best])) best = r;
+          if (best === cur) break;
+          [vals[cur], vals[best]] = [vals[best], vals[cur]];
+          cur = best;
+        }
+      }
+    };
+    const push = (x) => {
+      if (vals.length >= 11) return;
+      vals.push(x); let i = vals.length - 1; hi = [i];
+      while (i > 0) {
+        const p = Math.floor((i - 1) / 2);
+        if (!cmp(vals[i], vals[p])) break;
+        [vals[i], vals[p]] = [vals[p], vals[i]]; i = p; hi.push(i);
+      }
+    };
+    const pop = () => {
+      if (!vals.length) return;
+      if (vals.length === 1) { vals.pop(); hi = []; return; }
+      vals[0] = vals.pop(); let i = 0; hi = [0];
+      while (true) {
+        let best = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < vals.length && cmp(vals[l], vals[best])) best = l;
+        if (r < vals.length && cmp(vals[r], vals[best])) best = r;
+        if (best === i) break;
+        [vals[i], vals[best]] = [vals[best], vals[i]]; i = best; hi.push(i);
+      }
+    };
+    const draw = () => {
+      const n = vals.length;
+      const pos = [];
+      for (let i = 0; i < n; i++) {
+        const lvl = Math.floor(Math.log2(i + 1));
+        const slots = 1 << lvl;
+        const off = i + 1 - slots;
+        pos.push([46 + ((off + 0.5) / slots) * 428, 36 + lvl * 42]);
+      }
+      let edges = "", nodes = "", arr = "";
+      for (let i = 0; i < n; i++) {
+        if (2 * i + 1 < n) edges += `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[2*i+1][0]}" y2="${pos[2*i+1][1]}" stroke="${C.brd}" stroke-width="1.8"/>`;
+        if (2 * i + 2 < n) edges += `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[2*i+2][0]}" y2="${pos[2*i+2][1]}" stroke="${C.brd}" stroke-width="1.8"/>`;
+        const isHi = hi.includes(i);
+        nodes += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="15" fill="${i===0?C.pri:(isHi?C.secTint:C.priTint)}" stroke="${isHi?C.sec:C.pri}" stroke-width="${isHi?2.4:1.6}"/>
+                  <text x="${pos[i][0]}" y="${pos[i][1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${i===0?"#fff":C.pri}">${vals[i]}</text>`;
+        const cw = Math.min(38, 410 / Math.max(1, n));
+        arr += `<rect x="${90 + i*cw}" y="176" width="${cw-3}" height="22" rx="4" fill="${i===0?C.priTint:C.low}" stroke="${isHi?C.sec:C.brd}"/>
+                <text x="${90 + i*cw + (cw-3)/2}" y="191" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.txt}">${vals[i]}</text>`;
+      }
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 210, `
+        <text x="20" y="16" font-size="10.5" font-weight="700" fill="${C.pri}">${isMin?"MIN-HEAP":"MAX-HEAP"} (n=${n}) · Parent=⌊i/2⌋, Left=2i, Right=2i+1 · Leaves: [${Math.floor(n/2)+1}..${n}]</text>
+        ${edges}${nodes}${arr}<text x="20" y="191" font-size="10" fill="${C.mut}" font-weight="600">H[1..${n}]:</text>
+      `, "Interactive Binary Heap")}</div>
+      <div class="viz-controls"><div class="viz-btn-row">
+        <button class="btn btn-sm btn-primary" data-a="push">+ Insert ${pool[pIdx % pool.length]}</button>
+        <button class="btn btn-sm" data-a="pop">Extract ${isMin?"Min":"Max"}</button>
+        <button class="btn btn-sm btn-secondary" data-a="flip">Switch → ${isMin?"Max":"Min"}-Heap</button>
+        <button class="btn btn-sm btn-ghost" data-a="rst">Reset</button>
+      </div></div>`;
+      el.querySelector("[data-a='push']").addEventListener("click", () => { push(pool[pIdx++ % pool.length]); draw(); });
+      el.querySelector("[data-a='pop']").addEventListener("click", () => { pop(); draw(); });
+      el.querySelector("[data-a='flip']").addEventListener("click", () => { isMin = !isMin; heapifyAll(); hi = []; draw(); });
+      el.querySelector("[data-a='rst']").addEventListener("click", () => { vals = [4, 9, 7, 15, 12, 11, 20]; isMin = true; hi = []; pIdx = 0; draw(); });
+    };
+    draw();
   };
 
   // 17. LIVE SORTING STEP VISUALIZER (Insertion / Selection / Bubble)
@@ -727,57 +808,95 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 19. ER DIAGRAM & STAR SCHEMA
+  // 19. INTERACTIVE ER -> 3NF TABLE MAPPING & STAR/SNOWFLAKE SCHEMA
   V.db_er_star = (el, p = {}) => {
-    const mode = p.mode || "star";
-    const svg = mode === "er"
-      ? svgWrap(520, 155, `
-          <rect x="30" y="52" width="110" height="48" rx="6" fill="${C.priTint}" stroke="${C.pri}" stroke-width="2"/>
-          <text x="85" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${C.pri}">STUDENT</text>
-          <polygon points="260,36 320,76 260,116 200,76" fill="${C.warnTint}" stroke="${C.warn}" stroke-width="2"/>
-          <text x="260" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="${C.warn}">ENROLLS</text>
-          <rect x="380" y="52" width="110" height="48" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="2"/>
-          <text x="435" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ok}">COURSE</text>
-          <line x1="140" y1="76" x2="200" y2="76" stroke="${C.txt}" stroke-width="2"/>
-          <line x1="320" y1="76" x2="380" y2="76" stroke="${C.txt}" stroke-width="2"/>
-          <text x="170" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">M</text>
-          <text x="350" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">N</text>
-          <text x="260" y="142" text-anchor="middle" font-size="10.5" fill="${C.mut}">M:N relationship → always spawns a new junction table (PK = {sid, cid})</text>
-        `, "ER Diagram")
-      : svgWrap(520, 190, `
-          <rect x="195" y="66" width="130" height="58" rx="8" fill="${C.pri}" />
+    let mode = p.mode || "mn";
+    const info = {
+      "11": { t: "1:1 (Total) → 1 Table", note: "Merge both entities into 1 table (PK = either key) — zero extra joins!", l: "1", r: "1", mid: "HAS" },
+      "1n": { t: "1:N → 2 Tables (FK on N side!)", note: "Put Dept PK as FK inside Employee (the 'N' side) — NO separate relationship table!", l: "1", r: "N", mid: "EMPLOYS" },
+      "mn": { t: "M:N → 3 Tables (Junction Table!)", note: "Always spawns new table ENROLLS(sid FK, cid FK, PK={sid,cid})!", l: "M", r: "N", mid: "ENROLLS" },
+      "weak": { t: "Weak Entity → 2 Tables (Double Rect)", note: "Weak entity stores Owner PK + partial discriminator; no extra rel table needed!", l: "1", r: "N", mid: "OWNS" },
+      "star": { t: "Star Schema (Denormalized OLAP)", note: "Central SALES Fact + flat Dimension tables → fewer joins, blazing aggregation!", l: "", r: "", mid: "" },
+      "snow": { t: "Snowflake Schema (Normalized OLAP)", note: "Dims split into sub-dims (Product→Category→Brand) → less redundancy, extra joins!", l: "", r: "", mid: "" },
+    };
+    const draw = () => {
+      const m = info[mode];
+      let svg = "";
+      if (mode === "star" || mode === "snow") {
+        svg = svgWrap(520, 192, `
+          <rect x="195" y="66" width="130" height="58" rx="8" fill="${C.pri}"/>
           <text x="260" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">SALES FACT</text>
-          <text x="260" y="108" text-anchor="middle" font-size="9.5" fill="#dce8ff">qty, revenue (FKs+measures)</text>
-          <rect x="30" y="20" width="108" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="84" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Dim_Time</text>
-          <rect x="382" y="20" width="108" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="436" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Dim_Product</text>
-          <rect x="30" y="132" width="108" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="84" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Dim_Store</text>
-          <rect x="382" y="132" width="108" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="436" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Dim_Customer</text>
-          <line x1="138" y1="38" x2="195" y2="82" stroke="${C.brd}" stroke-width="1.8"/>
-          <line x1="382" y1="38" x2="325" y2="82" stroke="${C.brd}" stroke-width="1.8"/>
-          <line x1="138" y1="150" x2="195" y2="112" stroke="${C.brd}" stroke-width="1.8"/>
-          <line x1="382" y1="150" x2="325" y2="112" stroke="${C.brd}" stroke-width="1.8"/>
-        `, "Star Schema");
-    el.innerHTML = `<div class="viz-canvas">${svg}</div>`;
+          <text x="260" y="108" text-anchor="middle" font-size="9.5" fill="#dce8ff">qty, revenue (FKs)</text>
+          <rect x="30" y="20" width="106" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="83" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Dim_Time</text>
+          <rect x="380" y="20" width="106" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="433" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Dim_Product</text>
+          ${mode==="snow"?`<rect x="384" y="76" width="102" height="28" rx="5" fill="${C.warnTint}" stroke="${C.warn}"/><text x="435" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C.warn}">Sub_Category</text><line x1="433" y1="56" x2="433" y2="76" stroke="${C.warn}" stroke-width="1.8"/>`:""}
+          <rect x="30" y="132" width="106" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="83" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Dim_Store</text>
+          <rect x="380" y="132" width="106" height="36" rx="6" fill="${C.okTint}" stroke="${C.ok}"/><text x="433" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Dim_Customer</text>
+          <line x1="136" y1="38" x2="195" y2="82" stroke="${C.brd}" stroke-width="1.8"/>
+          <line x1="380" y1="38" x2="325" y2="82" stroke="${C.brd}" stroke-width="1.8"/>
+          <line x1="136" y1="150" x2="195" y2="112" stroke="${C.brd}" stroke-width="1.8"/>
+          <line x1="380" y1="150" x2="325" y2="112" stroke="${C.brd}" stroke-width="1.8"/>
+          <text x="260" y="182" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.pri}">${m.t}: ${m.note}</text>
+        `, "OLAP Schema");
+      } else {
+        svg = svgWrap(520, 165, `
+          <rect x="30" y="52" width="110" height="48" rx="6" fill="${C.priTint}" stroke="${C.pri}" stroke-width="2"/>
+          <text x="85" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">${mode==="weak"?"ORDER":"ENTITY A"}</text>
+          <polygon points="260,34 322,76 260,118 198,76" fill="${C.warnTint}" stroke="${C.warn}" stroke-width="${mode==="weak"?3:2}"/>
+          <text x="260" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.warn}">${m.mid}</text>
+          <rect x="380" y="52" width="110" height="48" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="${mode==="weak"?3.5:2}"/>
+          <text x="435" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ok}">${mode==="weak"?"ITEM (weak)":"ENTITY B"}</text>
+          <line x1="140" y1="76" x2="198" y2="76" stroke="${C.txt}" stroke-width="2"/>
+          <line x1="322" y1="76" x2="380" y2="76" stroke="${C.txt}" stroke-width="${mode==="weak"?3.5:2}"/>
+          <text x="169" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">${m.l}</text>
+          <text x="351" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">${m.r}</text>
+          <text x="260" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">${m.t}</text>
+          <text x="260" y="157" text-anchor="middle" font-size="10" fill="${C.mut}">${m.note}</text>
+        `, "ER to Relational Mapping");
+      }
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls"><div class="viz-btn-row">
+          ${[["11","1:1"],["1n","1:N"],["mn","M:N"],["weak","Weak"],["star","Star"],["snow","Snowflake"]].map(([k,l])=>`<button class="btn btn-sm ${mode===k?"btn-primary":""}" data-m="${k}">${l}</button>`).join("")}
+        </div></div>`;
+      el.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; draw(); }));
+    };
+    draw();
   };
 
-  // 20. B+ TREE BLOCK DIAGRAM
+  // 20. INTERACTIVE B+ TREE FAN-OUT & HEIGHT CALCULATOR
   V.db_bplus = (el) => {
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 175, `
-      <rect x="175" y="18" width="170" height="38" rx="6" fill="${C.priTint}" stroke="${C.pri}" stroke-width="2"/>
-      <text x="260" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">Internal: [ 20 | 50 ] (no rec ptr!)</text>
-      <rect x="35" y="96" width="125" height="44" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/>
-      <text x="97" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Leaf: 5, 12, 18</text>
-      <rect x="197" y="96" width="125" height="44" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/>
-      <text x="260" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Leaf: 20, 31, 44</text>
-      <rect x="360" y="96" width="125" height="44" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/>
-      <text x="422" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ok}">Leaf: 50, 63, 79</text>
-      <line x1="205" y1="56" x2="97" y2="96" stroke="${C.pri}" stroke-width="1.8"/>
-      <line x1="260" y1="56" x2="260" y2="96" stroke="${C.pri}" stroke-width="1.8"/>
-      <line x1="315" y1="56" x2="422" y2="96" stroke="${C.pri}" stroke-width="1.8"/>
-      <line x1="160" y1="118" x2="197" y2="118" stroke="${C.sec}" stroke-width="2.5"/>
-      <line x1="322" y1="118" x2="360" y2="118" stroke="${C.sec}" stroke-width="2.5"/>
-      <text x="260" y="162" text-anchor="middle" font-size="10.5" fill="${C.mut}">All data pointers live in linked leaves → blazing-fast range queries!</text>
-    `, "B+ Tree Structure")}</div>`;
+    let B = 4096, K = 11, P = 10, R = 12;
+    const draw = () => {
+      const pInt = Math.max(2, Math.floor((B + K) / (P + K)));
+      const pBtree = Math.max(2, Math.floor((B + K) / (P + K + R)));
+      const mLeaf = Math.max(2, Math.floor((B - P) / (K + R)));
+      const N = 1000000;
+      const leaves = Math.ceil(N / mLeaf);
+      const hBplus = 1 + Math.ceil(Math.log(leaves) / Math.log(pInt));
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 185, `
+        <rect x="145" y="18" width="230" height="36" rx="6" fill="${C.priTint}" stroke="${C.pri}" stroke-width="2"/>
+        <text x="260" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">Internal Order p = ${pInt} (no rec ptr R!)</text>
+        <rect x="35" y="88" width="125" height="40" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/><text x="97" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Leaf: ${mLeaf} keys</text>
+        <rect x="197" y="88" width="125" height="40" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/><text x="260" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Leaf: ${mLeaf} keys</text>
+        <rect x="360" y="88" width="125" height="40" rx="6" fill="${C.okTint}" stroke="${C.ok}" stroke-width="1.8"/><text x="422" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ok}">Leaf: ${mLeaf} keys</text>
+        <line x1="205" y1="54" x2="97" y2="88" stroke="${C.pri}" stroke-width="1.8"/><line x1="260" y1="54" x2="260" y2="88" stroke="${C.pri}" stroke-width="1.8"/><line x1="315" y1="54" x2="422" y2="88" stroke="${C.pri}" stroke-width="1.8"/>
+        <line x1="160" y1="108" x2="197" y2="108" stroke="${C.sec}" stroke-width="2.4"/><line x1="322" y1="108" x2="360" y2="108" stroke="${C.sec}" stroke-width="2.4"/>
+        <text x="260" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">B+ Tree: ${pInt} fan-out vs Regular B-Tree: ${pBtree} fan-out (+${Math.round(100*(pInt/pBtree-1))}%!)</text>
+        <text x="260" y="172" text-anchor="middle" font-size="10.5" fill="${C.mut}">For 1M rows → ${leaves.toLocaleString()} leaves → ONLY ${hBplus} disk I/Os (levels)!</text>
+      `, "B+ Tree Order Calculator")}</div>
+      <div class="viz-controls">
+        <label>Block B: <b>${B}B</b> <input type="range" min="512" max="8192" step="512" value="${B}" data-k="B"/></label>
+        <label>Key K: <b>${K}B</b> <input type="range" min="4" max="32" value="${K}" data-k="K"/></label>
+        <label>RecPtr R: <b>${R}B</b> <input type="range" min="4" max="24" value="${R}" data-k="R"/></label>
+      </div>`;
+      el.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", () => {
+        if (inp.dataset.k === "B") B = Number(inp.value);
+        if (inp.dataset.k === "K") K = Number(inp.value);
+        if (inp.dataset.k === "R") R = Number(inp.value);
+        draw();
+      }));
+    };
+    draw();
   };
 
   // 21. OLAP 3D DATA CUBE
@@ -802,23 +921,34 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 22. FEATURE SCALING OUTLIER EFFECT
+  // 22. INTERACTIVE FEATURE SCALING & OUTLIER EFFECT
   V.db_norm = (el) => {
-    const raw = [10, 15, 20, 25, 100];
-    const mm = raw.map((x) => (x - 10) / 90);
-    const mean = raw.reduce((a, b) => a + b) / raw.length;
-    const sd = Math.sqrt(raw.reduce((a, b) => a + (b - mean) ** 2, 0) / raw.length);
-    const zs = raw.map((x) => (x - mean) / sd);
-    const dotRow = (y, vals, lo, hi, lbl, col) =>
-      `<text x="16" y="${y+4}" font-size="10.5" font-weight="700" fill="${col}">${lbl}</text>
-       <line x1="125" y1="${y}" x2="495" y2="${y}" stroke="${C.brd}" stroke-width="1.5"/>` +
-      vals.map((v) => `<circle cx="${(125 + ((v-lo)/(hi-lo))*370).toFixed(1)}" cy="${y}" r="5.5" fill="${col}"/>`).join("");
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 145, `
-      ${dotRow(34, raw, 0, 105, "Raw [10..100]", C.pri)}
-      ${dotRow(76, mm, 0, 1, "Min-Max [0,1]", C.sec)}
-      ${dotRow(118, zs, -1.5, 2.5, "z-score (μ=0)", C.ok)}
-      <text x="310" y="140" text-anchor="middle" font-size="9.5" fill="${C.mut}">Notice how outlier 100 crushes [10,15,20,25] tightly near 0 in Min-Max!</text>
-    `, "Feature Scaling")}</div>`;
+    let outVal = 100;
+    const draw = () => {
+      const raw = [10, 15, 20, 25, outVal];
+      const maxR = Math.max(...raw), minR = Math.min(...raw);
+      const mm = raw.map((x) => (x - minR) / Math.max(1, maxR - minR));
+      const mean = raw.reduce((a, b) => a + b) / raw.length;
+      const sd = Math.sqrt(raw.reduce((a, b) => a + (b - mean) ** 2, 0) / raw.length) || 1;
+      const zs = raw.map((x) => (x - mean) / sd);
+      const dec = raw.map((x) => x / Math.pow(10, Math.ceil(Math.log10(Math.max(1, maxR) + 1))));
+      const med = 20, iqr = 10;
+      const rob = raw.map((x) => Math.max(-2, Math.min(4, (x - med) / iqr)));
+      const dotRow = (y, vals, lo, hi, lbl, col) =>
+        `<text x="16" y="${y+4}" font-size="10.2" font-weight="700" fill="${col}">${lbl}</text>
+         <line x1="125" y1="${y}" x2="495" y2="${y}" stroke="${C.brd}" stroke-width="1.5"/>` +
+        vals.map((v, idx) => `<circle cx="${(125 + Math.max(0, Math.min(1, (v-lo)/(hi-lo)))*370).toFixed(1)}" cy="${y}" r="${idx===4?6.5:4.5}" fill="${idx===4?C.err:col}"/>`).join("");
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 178, `
+        ${dotRow(30, raw, 0, Math.max(105, outVal + 5), "Raw Data", C.pri)}
+        ${dotRow(66, mm, 0, 1, "Min-Max [0,1]", C.sec)}
+        ${dotRow(102, zs, -1.5, 2.5, "z-score (μ=0)", C.ok)}
+        ${dotRow(138, rob, -1.5, 4, "Robust (IQR)", C.warn)}
+        <text x="310" y="168" text-anchor="middle" font-size="10" fill="${C.mut}">Red dot = outlier (${outVal}) · Min-Max span of normal 4 pts shrinks to ${((15/(maxR-minR))*100).toFixed(0)}%!</text>
+      `, "Feature Scaling")}</div>
+      <div class="viz-controls"><label>Outlier value: <b>${outVal}</b> <input type="range" min="30" max="250" step="10" value="${outVal}" data-k="o"/></label></div>`;
+      el.querySelector("input").addEventListener("input", (e) => { outVal = Number(e.target.value); draw(); });
+    };
+    draw();
   };
 
   // 23. LASSO (L1 DIAMOND) VS RIDGE (L2 CIRCLE)
@@ -919,21 +1049,42 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 27. BIAS-VARIANCE U-CURVE
+  // 27. INTERACTIVE BIAS-VARIANCE U-CURVE + BAGGING/BOOSTING
   V.ml_bias_var = (el) => {
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 180, `
-      <line x1="46" y1="148" x2="486" y2="148" stroke="${C.brd}" stroke-width="1.5"/>
-      <line x1="46" y1="20" x2="46" y2="148" stroke="${C.brd}" stroke-width="1.5"/>
-      <path d="M55,34 Q180,120 475,134" fill="none" stroke="${C.ok}" stroke-width="2.4"/>
-      <path d="M55,138 Q300,126 475,34" fill="none" stroke="${C.sec}" stroke-width="2.4"/>
-      <path d="M55,30 Q235,138 475,26" fill="none" stroke="${C.pri}" stroke-width="3"/>
-      <line x1="235" y1="20" x2="235" y2="148" stroke="${C.warn}" stroke-dasharray="4,3" stroke-width="1.8"/>
-      <text x="235" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.warn}">Sweet Spot</text>
-      <text x="100" y="56" font-size="10.5" fill="${C.ok}" font-weight="700">Bias² ↓</text>
-      <text x="415" y="58" font-size="10.5" fill="${C.sec}" font-weight="700">Var ↑</text>
-      <text x="360" y="28" font-size="10.5" fill="${C.pri}" font-weight="700">Total Test MSE</text>
-      <text x="266" y="168" text-anchor="middle" font-size="10.5" fill="${C.mut}">← Underfit (Simple) · Model Complexity · Overfit (Complex) →</text>
-    `, "Bias Variance Trade-off")}</div>`;
+    let comp = 5, ens = "std";
+    const draw = () => {
+      const bScale = ens === "boost" ? 0.55 : 1.0;
+      const vScale = ens === "bag" ? 0.50 : 1.0;
+      const bias2 = (x) => bScale * Math.pow((10 - x) / 9, 2.1) * 1.1;
+      const vari = (x) => vScale * Math.pow((x - 1) / 9, 2.3) * 1.1;
+      const noise = 0.14;
+      const mse = (x) => bias2(x) + vari(x) + noise;
+      const sx = (x) => 46 + ((x - 1) / 9) * 432;
+      const sy = (y) => 148 - Math.min(1.35, y) * 88;
+      const pathOf = (f) => Array.from({ length: 46 }, (_, i) => { const x = 1 + (9 * i) / 45; return `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(f(x)).toFixed(1)}`; }).join("");
+      const zone = comp <= 3 ? "UNDERFIT (High Bias!)" : comp >= 8 ? "OVERFIT (High Variance!)" : "SWEET SPOT (Balanced!)";
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 185, `
+        <line x1="46" y1="148" x2="482" y2="148" stroke="${C.brd}" stroke-width="1.5"/>
+        <line x1="46" y1="22" x2="46" y2="148" stroke="${C.brd}" stroke-width="1.5"/>
+        <line x1="46" y1="${sy(noise).toFixed(1)}" x2="482" y2="${sy(noise).toFixed(1)}" stroke="${C.fnt}" stroke-dasharray="3,3"/>
+        <path d="${pathOf(bias2)}" fill="none" stroke="${C.ok}" stroke-width="2.2"/>
+        <path d="${pathOf(vari)}" fill="none" stroke="${C.sec}" stroke-width="2.2"/>
+        <path d="${pathOf(mse)}" fill="none" stroke="${C.pri}" stroke-width="2.8"/>
+        <line x1="${sx(comp)}" y1="24" x2="${sx(comp)}" y2="148" stroke="${C.warn}" stroke-width="2" stroke-dasharray="4,3"/>
+        <circle cx="${sx(comp)}" cy="${sy(mse(comp))}" r="5" fill="${C.pri}" stroke="#fff" stroke-width="1.5"/>
+        <text x="260" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">d=${comp} · ${zone} · MSE=${mse(comp).toFixed(2)} (Bias²=${bias2(comp).toFixed(2)}, Var=${vari(comp).toFixed(2)}, σ²=0.14)</text>
+        <text x="266" y="170" text-anchor="middle" font-size="10" fill="${C.mut}">← Simple (Bias²) · Complexity · Complex (Variance) →</text>
+      `, "Bias Variance Trade-off")}</div>
+      <div class="viz-controls">
+        <label>Complexity d: <b>${comp}</b> <input type="range" min="1" max="10" value="${comp}" data-k="c"/></label>
+        <div class="viz-btn-row">
+          ${[["std","Standard"],["bag","Bagging (↓Var)"],["boost","Boosting (↓Bias)"]].map(([k,l])=>`<button class="btn btn-sm ${ens===k?"btn-primary":""}" data-e="${k}">${l}</button>`).join("")}
+        </div>
+      </div>`;
+      el.querySelector("input").addEventListener("input", (e) => { comp = Number(e.target.value); draw(); });
+      el.querySelectorAll("[data-e]").forEach((b) => b.addEventListener("click", () => { ens = b.dataset.e; draw(); }));
+    };
+    draw();
   };
 
   // 28. INTERACTIVE PCA PROJECTION AXIS
@@ -963,14 +1114,36 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
-  // 29. MLP NETWORK ARCHITECTURE
+  // 29. INTERACTIVE MLP PARAMETER & ACTIVATION LAB
   V.ml_mlp = (el) => {
-    const col = (x, ys, fill, lbl) => ys.map((y) => `<circle cx="${x}" cy="${y}" r="13" fill="${fill}" stroke="${C.pri}" stroke-width="1.6"/>`).join("") + `<text x="${x}" y="170" text-anchor="middle" font-size="10.5" fill="${C.mut}" font-weight="600">${lbl}</text>`;
-    const l1 = [45, 92, 138], l2 = [34, 72, 110, 148], l3 = [68, 114];
-    let links = "";
-    l1.forEach((y1) => l2.forEach((y2) => links += `<line x1="120" y1="${y1}" x2="260" y2="${y2}" stroke="${C.brd}" stroke-width="1"/>`));
-    l2.forEach((y1) => l3.forEach((y2) => links += `<line x1="260" y1="${y1}" x2="400" y2="${y2}" stroke="${C.brd}" stroke-width="1"/>`));
-    el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 184, `${links}${col(120,l1,C.priTint,"Input (3)")}${col(260,l2,C.okTint,"Hidden ReLU (4)")}${col(400,l3,C.secTint,"Output (2)")}<text x="260" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">Params with biases: (3×4+4) + (4×2+2) = 26</text>`, "MLP Architecture")}</div>`;
+    let nIn = 3, nH = 4, nOut = 2, useBias = true, act = "ReLU";
+    const draw = () => {
+      const ys = (cnt) => Array.from({ length: cnt }, (_, i) => 92 + (i - (cnt - 1) / 2) * Math.min(34, 120 / Math.max(1, cnt)));
+      const l1 = ys(nIn), l2 = ys(nH), l3 = ys(nOut);
+      let links = "";
+      l1.forEach((y1) => l2.forEach((y2) => links += `<line x1="120" y1="${y1}" x2="260" y2="${y2}" stroke="${C.brd}" stroke-width="0.9"/>`));
+      l2.forEach((y1) => l3.forEach((y2) => links += `<line x1="260" y1="${y1}" x2="400" y2="${y2}" stroke="${C.brd}" stroke-width="0.9"/>`));
+      const col = (x, arr, fill, lbl) => arr.map((y) => `<circle cx="${x}" cy="${y}" r="${Math.min(12, 46/arr.length + 4)}" fill="${fill}" stroke="${C.pri}" stroke-width="1.5"/>`).join("") + `<text x="${x}" y="172" text-anchor="middle" font-size="10" fill="${C.mut}" font-weight="600">${lbl}</text>`;
+      const p1 = nIn * nH + (useBias ? nH : 0), p2 = nH * nOut + (useBias ? nOut : 0);
+      const maxG = act === "Sigmoid" ? "0.25 (vanishes!)" : act === "tanh" ? "1.0" : "1.0 (for z>0)";
+      el.innerHTML = `<div class="viz-canvas">${svgWrap(520, 186, `${links}${col(120,l1,C.priTint,`In (${nIn})`)}${col(260,l2,C.okTint,`${act} (${nH})`)}${col(400,l3,C.secTint,`Out (${nOut})`)}
+        <text x="260" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">Params = (${nIn}×${nH}${useBias?`+${nH}`:""}) + (${nH}×${nOut}${useBias?`+${nOut}`:""}) = ${p1+p2} · max f' = ${maxG}</text>`, "Interactive MLP Architecture")}</div>
+        <div class="viz-controls">
+          <label>In: <b>${nIn}</b> <input type="range" min="1" max="6" value="${nIn}" data-k="i"/></label>
+          <label>Hid: <b>${nH}</b> <input type="range" min="2" max="7" value="${nH}" data-k="h"/></label>
+          <label>Out: <b>${nOut}</b> <input type="range" min="1" max="4" value="${nOut}" data-k="o"/></label>
+          <div class="viz-btn-row">
+            <button class="btn btn-sm ${useBias?"btn-primary":""}" data-b="1">Bias: ${useBias?"ON":"OFF"}</button>
+            <button class="btn btn-sm btn-secondary" data-act="1">${act}</button>
+          </div>
+        </div>`;
+      el.querySelector("[data-k='i']").addEventListener("input", (e) => { nIn = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='h']").addEventListener("input", (e) => { nH = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='o']").addEventListener("input", (e) => { nOut = Number(e.target.value); draw(); });
+      el.querySelector("[data-b='1']").addEventListener("click", () => { useBias = !useBias; draw(); });
+      el.querySelector("[data-act='1']").addEventListener("click", () => { act = act === "ReLU" ? "Sigmoid" : (act === "Sigmoid" ? "tanh" : "ReLU"); draw(); });
+    };
+    draw();
   };
 
   // 30. 3-PLY ALPHA-BETA PRUNING TREE
@@ -1533,57 +1706,137 @@ window.GATE_VISUALS = (function () {
   };
 
   const CATALOG = [
-    ["bayes_tree", "PS", "Bayes Area & Base-Rate Diagram"],
-    ["counting_perm", "PS", "Counting & Stars-and-Bars"],
-    ["dist_plot", "PS", "PDF / PMF Live Distribution Plot"],
-    ["cov_corr", "PS", "Covariance & Correlation Scatter"],
-    ["clt_sim", "PS", "Central Limit Theorem Simulator"],
-    ["hyp_test", "PS", "Hypothesis Test α / β / Power"],
-    ["la_transform", "LA", "2D Linear Transform & Eigenvectors"],
-    ["la_proj", "LA", "Orthogonal Projection & Error"],
-    ["la_svd", "LA", "SVD Stretch-Rotate Geometry"],
-    ["la_quad", "LA", "Quadratic Forms (PD/PSD/Saddle)"],
-    ["la_subspaces", "LA", "Four Fundamental Subspaces"],
-    ["co_taylor", "CO", "Taylor Series Overlay"],
-    ["co_gd", "CO", "Animated Gradient Descent (η < 2/L)"],
-    ["co_continuity", "CO", "Continuity vs Differentiability"],
-    ["co_lagrange", "CO", "Lagrange Multiplier Tangency (NEW)"],
-    ["ds_linear", "PDSA", "Stack / Queue / Linked List"],
-    ["ds_tree_heap", "PDSA", "Min-Heap Array ↔ Tree"],
-    ["algo_sort", "PDSA", "Animated Sorting Stepper"],
-    ["algo_graph", "PDSA", "BFS / DFS / Dijkstra Graph"],
-    ["db_er_star", "DBMS", "ER Diagram & Star Schema"],
-    ["db_bplus", "DBMS", "B+ Tree Block Structure"],
-    ["db_olap", "DBMS", "OLAP 3D Data Cube"],
-    ["db_norm", "DBMS", "Feature Scaling Outlier Effect"],
-    ["ml_lasso_ridge", "ML", "L1 Lasso vs L2 Ridge Geometry"],
-    ["ml_sigmoid", "ML", "Sigmoid & Derivative Curve"],
-    ["ml_svm", "ML", "SVM Margin & Support Vectors"],
-    ["ml_impurity", "ML", "Entropy / Gini / Class Error"],
-    ["ml_bias_var", "ML", "Bias–Variance U-Curve"],
-    ["ml_pca_kmeans", "ML", "Interactive PCA Projection Axis"],
-    ["ml_mlp", "ML", "MLP Architecture & Params"],
-    ["ml_roc", "ML", "ROC & Confusion Threshold (NEW)"],
-    ["ml_kmeans_anim", "ML", "Animated k-Means Lloyd (NEW)"],
-    ["ai_ab_tree", "AI", "3-Ply Alpha-Beta Pruning Tree"],
-    ["ai_dsep", "AI", "Bayes-Ball d-Separation Lab"],
-    ["ga_spatial", "GA", "Painted Cube & Clock Angle"],
-    ["ga_venn", "GA", "Interactive 2-Set Venn Diagram"],
-    ["ga_speed", "GA", "Animated Train Relative Speed"],
-    ["ga_pie", "GA", "Pie Chart % ↔ ° Converter"],
-    ["ga_calendar", "GA", "Calendar Leap & Odd-Day Lab"],
-    ["ga_work_pipes", "GA", "Animated LCM Tank & Leak (NEW)"],
-    ["ga_alligation", "GA", "Alligation Balance Beam (NEW)"],
-    ["ga_cube_net", "GA", "Interactive Cube Net Finder (NEW)"],
-    ["ga_boats", "GA", "Animated Boats & Streams (NEW)"],
-    ["ga_cisi", "GA", "CI vs SI Compounding Gap (NEW)"],
+    ["bayes_tree", "PS", "Bayes Area & Base-Rate Diagram", "Drop Prior P(D) to 2% with 95% sensitivity — watch false positives dominate!", "ps-bayes"],
+    ["counting_perm", "PS", "Counting & Stars-and-Bars", "Raise Sum n and Vars k to compare xᵢ≥0 vs strict xᵢ≥1 divider slots.", "ps-counting"],
+    ["dist_plot", "PS", "PDF / PMF Live Distribution Plot", "Slide μ and σ to watch bell width & peak height shift while area stays 1.", "ps-normal"],
+    ["cov_corr", "PS", "Covariance & Correlation Scatter", "Click 'Dependent Y=X²' to see r≈0 despite 100% deterministic curvature!", "ps-cov-corr"],
+    ["clt_sim", "PS", "Central Limit Theorem Simulator", "Switch to 'Skewed Exp' and bump n from 1 → 30 to see the bell emerge.", "ps-clt"],
+    ["hyp_test", "PS", "Hypothesis Test α / β / Power", "Drag observed z past ±1.96 (α=0.05) and watch p-value flip Reject H₀.", "ps-tests"],
+    ["la_transform", "LA", "2D Linear Transform & Eigenvectors", "Try 'proj' (det=0 crushed!) vs 'ref' (det=−1 flipped handedness!).", "la-eigen"],
+    ["la_proj", "LA", "Orthogonal Projection & Error", "Sweep θ from 10°→82° and verify cos²θ + sin²θ = 1.00 always holds.", "la-projection"],
+    ["la_svd", "LA", "SVD Stretch-Rotate Geometry", "Increase σ₁/σ₂ ratio to watch condition number κ₂ explode!", "la-svd"],
+    ["la_quad", "LA", "Quadratic Forms (PD/PSD/Saddle)", "Compare Bowl (PD) vs Trough (PSD) vs Pringle Saddle (Indefinite).", "la-quad-forms"],
+    ["la_subspaces", "LA", "Four Fundamental Subspaces", "Slide m, n, and rank r to watch Nullity & Left-Nullity rebalance live!", "la-rank-nullity"],
+    ["co_taylor", "CO", "Taylor Series Overlay", "Toggle sin(x)/exp(x) and raise Degree 1→7 to watch approximation hug the curve.", "co-taylor"],
+    ["co_gd", "CO", "Animated Gradient Descent (η < 2/L)", "Push η above 1.00 (=2/L) to watch oscillation blow up into divergence!", "co-opt-1d"],
+    ["co_continuity", "CO", "Continuity vs Differentiability", "Compare |x| sharp corner (continuous, not diff.) vs Jump vs Hole.", "co-cont-diff"],
+    ["co_lagrange", "CO", "Lagrange Multiplier Tangency (NEW)", "Slide c to verify optimal (c/2, c/2) always sits where contour kisses line!", "co-opt-1d"],
+    ["ds_linear", "PDSA", "Stack / Queue / Linked List", "Push & Pop values to cement LIFO vs FIFO order under exam tracing.", "pdsa-stacks"],
+    ["ds_tree_heap", "PDSA", "Interactive Min/Max Binary Heap", "Insert, Extract-Root, and flip Min↔Max — trace array H[1..n] indices!", "pdsa-trees"],
+    ["algo_sort", "PDSA", "Animated Sorting Stepper", "Hit ▶ Play to trace Insertion Sort placing each key into sorted prefix.", "pdsa-insertion"],
+    ["algo_graph", "PDSA", "BFS / DFS / Dijkstra Graph", "Compare visit order across BFS ripples, DFS depth & Dijkstra min-dist.", "pdsa-shortest-path"],
+    ["db_er_star", "DBMS", "ER Mapping & Star/Snowflake", "Switch 1:1 / 1:N / M:N / Weak / Star / Snowflake to memorize table counts!", "dbms-er"],
+    ["db_bplus", "DBMS", "B+ Tree Order & Height Calc", "Slide Block B & Key K — watch B+ fan-out crush B-Tree for 1M rows!", "dbms-indexing"],
+    ["db_olap", "DBMS", "OLAP 3D Data Cube", "Toggle Roll-Up, Slice & Dice to lock in multi-dimensional wording.", "dbms-olap"],
+    ["db_norm", "DBMS", "Feature Scaling Outlier Effect", "Drag Outlier 30→250 to see Min-Max crush normal points vs Robust IQR!", "dbms-normalization"],
+    ["ml_lasso_ridge", "ML", "L1 Lasso vs L2 Ridge Geometry", "Compare sharp diamond corner (w₁=0 sparse!) vs smooth L2 circle.", "ml-ridge-lasso"],
+    ["ml_sigmoid", "ML", "Sigmoid & Derivative Curve", "Slide |z| past 3 — watch σ'(z) vanish toward 0 (max only 0.25 at z=0!).", "ml-logreg"],
+    ["ml_svm", "ML", "SVM Margin & Support Vectors", "Drag margin width and notice only outlined boundary points matter.", "ml-svm"],
+    ["ml_impurity", "ML", "Entropy / Gini / Class Error", "Sweep p from 0→1: Entropy peaks 1.0, Gini 0.5, Error 0.5 at p=0.5.", "ml-trees"],
+    ["ml_bias_var", "ML", "Bias–Variance U-Curve Lab", "Slide complexity d=1..10 & toggle Bagging (↓Var) vs Boosting (↓Bias)!", "ml-bv"],
+    ["ml_pca_kmeans", "ML", "Interactive PCA Projection Axis", "Rotate axis θ until Projected Variance peaks — Recon SSE hits minimum!", "ml-pca"],
+    ["ml_mlp", "ML", "Interactive MLP Params & Act", "Adjust In/Hid/Out + Bias toggle & check Sigmoid vs ReLU max gradient!", "ml-mlp"],
+    ["ml_roc", "ML", "ROC & Confusion Threshold (NEW)", "Slide τ left/right and watch Recall rise while FPR climbs on the ROC dot!", "ml-reg-clf"],
+    ["ml_kmeans_anim", "ML", "Animated k-Means Lloyd (NEW)", "Hit ▶ Play to watch centroids settle & SSE strictly decrease each iteration!", "ml-kmeans"],
+    ["ai_ab_tree", "AI", "3-Ply Alpha-Beta Pruning Tree", "Toggle pruning on/off — root value stays 9 while [11, 8] gets pruned!", "ai-adversarial"],
+    ["ai_dsep", "AI", "Bayes-Ball d-Separation Lab", "Switch to Collider A→C←B and click 'Observe C' — BLOCKED flips ACTIVE!", "ai-bn-dsep"],
+    ["ga_spatial", "GA", "Painted Cube & Clock Angle", "Slide side n=3..8 and verify 8 + 12(n−2) + 6(n−2)² + (n−2)³ = n³!", "ga-spatial"],
+    ["ga_venn", "GA", "Interactive 2-Set Venn Diagram", "Drag |A∩B| and watch Only A, Only B & Neither stay balanced inside U.", "ga-stat-prob"],
+    ["ga_speed", "GA", "Animated Train Relative Speed", "Toggle Opposite vs Same and hit ▶ Animate — lengths ALWAYS add!", "ga-arith"],
+    ["ga_pie", "GA", "Pie Chart % ↔ ° Converter", "Drag % slider to internalize instant anchors (25%=90°, 15%=54°, 1%=3.6°).", "ga-di"],
+    ["ga_calendar", "GA", "Calendar Leap & Odd-Day Lab", "Compare 1900 (NOT leap!) vs 2000 (LEAP!) vs 2100 instantly.", "ga-num-rel"],
+    ["ga_work_pipes", "GA", "Animated LCM Tank & Leak (NEW)", "Set Leak faster than fill vs slower and hit ▶ Fill Tank to see net rate!", "ga-arith"],
+    ["ga_alligation", "GA", "Alligation Balance Beam (NEW)", "Drag Target m closer to c₁ — watch fulcrum prove more c₁ is needed!", "ga-arith"],
+    ["ga_cube_net", "GA", "Interactive Cube Net Finder (NEW)", "Switch Cross/T/Z-Stair nets and click ANY square to see its opposite!", "ga-spatial"],
+    ["ga_boats", "GA", "Animated Boats & Streams (NEW)", "Raise stream s — verify round-trip time is ALWAYS slower than still water!", "ga-arith"],
+    ["ga_cisi", "GA", "CI vs SI Compounding Gap (NEW)", "Drag Years n=2→8 & Rate r to watch exponential CI pull away from SI!", "ga-arith"],
   ];
+
+  // Zero-Jank Smart DOM Target: keeps <input type="range"> alive during drag & animations!
+  const NOOP_EL = { addEventListener() {}, removeEventListener() {}, setAttribute() {}, value: "", checked: false, disabled: false };
+  function makeSmartTarget(root) {
+    let canvasBox = null, ctrlBox = null, lastSig = "", freshCtrls = true;
+    const canParse = typeof DOMParser === "function" && typeof root.querySelector === "function";
+    const ctrlSig = (node) => node ? Array.from(node.querySelectorAll("input,button,select")).map((e) =>
+      `${e.tagName}:${e.getAttribute("data-k")||""}:${e.getAttribute("data-m")||""}:${e.getAttribute("data-a")||""}:${e.getAttribute("data-p")||""}:${e.getAttribute("data-n")||""}:${e.getAttribute("data-s")||""}:${e.getAttribute("data-d")||""}:${e.getAttribute("data-f")||""}:${e.getAttribute("data-e")||""}:${e.getAttribute("data-b")||""}:${e.getAttribute("data-act")||""}:${e.getAttribute("data-y")||""}:${e.getAttribute("data-o")||""}:${e.getAttribute("data-r")||""}:${e.getAttribute("data-t")||""}`
+    ).join("|") : "";
+
+    const patchInPlace = (nextHtml) => {
+      if (!canParse) { root.innerHTML = nextHtml; freshCtrls = true; return; }
+      const doc = new DOMParser().parseFromString(`<div>${nextHtml}</div>`, "text/html");
+      const wrap = doc.body.firstChild;
+      const nc = wrap.querySelector(".viz-canvas");
+      const nt = wrap.querySelector(".viz-controls");
+      if (!nc) { root.innerHTML = nextHtml; canvasBox = null; ctrlBox = null; lastSig = ""; freshCtrls = true; return; }
+
+      const nextSig = ctrlSig(nt);
+      if (!canvasBox || !canvasBox.isConnected || nextSig !== lastSig || (!nt && ctrlBox) || (nt && !ctrlBox)) {
+        root.innerHTML = nextHtml;
+        canvasBox = root.querySelector(".viz-canvas");
+        ctrlBox = root.querySelector(".viz-controls");
+        lastSig = nextSig;
+        freshCtrls = true;
+        return;
+      }
+      // Patch ONLY canvas innerHTML (leaves <input> drag handle untouched!)
+      canvasBox.innerHTML = nc.innerHTML;
+      freshCtrls = false;
+      if (ctrlBox && nt) {
+        const oldB = ctrlBox.querySelectorAll("b"), newB = nt.querySelectorAll("b");
+        oldB.forEach((b, i) => { if (newB[i]) b.textContent = newB[i].textContent; });
+        const oldBtns = ctrlBox.querySelectorAll("button"), newBtns = nt.querySelectorAll("button");
+        oldBtns.forEach((b, i) => {
+          if (newBtns[i]) {
+            b.className = newBtns[i].className;
+            b.textContent = newBtns[i].textContent;
+            b.disabled = newBtns[i].disabled;
+          }
+        });
+        const oldInps = ctrlBox.querySelectorAll("input"), newInps = nt.querySelectorAll("input");
+        oldInps.forEach((inp, i) => {
+          if (newInps[i]) {
+            const ni = newInps[i];
+            if (inp.min !== ni.min) inp.min = ni.min;
+            if (inp.max !== ni.max) inp.max = ni.max;
+            if (document.activeElement !== inp && inp.value !== ni.value) inp.value = ni.value;
+          }
+        });
+        // Preserve dynamic label text around sliders without touching <input>
+        const oldLbls = ctrlBox.querySelectorAll("label"), newLbls = nt.querySelectorAll("label");
+        oldLbls.forEach((lb, i) => {
+          if (newLbls[i]) {
+            const ob = lb.querySelector("b"), nb = newLbls[i].querySelector("b");
+            if (ob && nb) ob.textContent = nb.textContent;
+          }
+        });
+      }
+    };
+
+    const proxy = {
+      get isConnected() { return root.isConnected; },
+      get innerHTML() { return root.innerHTML; },
+      set innerHTML(h) { patchInPlace(h); },
+      appendChild(c) { return root.appendChild(c); },
+      querySelector(sel) {
+        if (sel.includes("data-face") && canvasBox) return canvasBox.querySelector(sel);
+        if (!freshCtrls) return NOOP_EL;
+        return root.querySelector(sel);
+      },
+      querySelectorAll(sel) {
+        if (sel.includes("data-face") && canvasBox) return canvasBox.querySelectorAll(sel);
+        if (!freshCtrls) return [];
+        return root.querySelectorAll(sel);
+      },
+    };
+    return proxy;
+  }
 
   function mount(container, spec) {
     if (!container || !spec) return;
     const fn = V[spec.kind];
     if (!fn) { container.innerHTML = ""; return; }
-    fn(container, spec.params || {});
+    const target = makeSmartTarget(container);
+    fn(target, spec.params || {});
     if (spec.caption) {
       const cap = document.createElement("div");
       cap.className = "viz-caption";

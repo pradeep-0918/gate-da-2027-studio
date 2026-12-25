@@ -18,6 +18,8 @@
   const ATLAS_EXTRA = window.GATE_ATLAS_EXTRA || {};
   const ATLAS_V6 = window.GATE_ATLAS_V6 || {};
   const PYQ_REPORT = window.GATE_PYQ_REPORT || { meta: {}, years: [], subjectMatrix: [], crossDisciplinarySummary: [], comparisonMatrix: [] };
+  const PLAYLISTS = window.GATE_PLAYLISTS || {};
+  const FORMULA_TABLES = window.GATE_FORMULA_TABLES || {};
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
@@ -187,7 +189,9 @@
     pr1kAttempts: {},
     liveHistory: [],
     candName: "GATE DA 2027 Aspirant",
-    live: null
+    live: null,
+    // v7 Formula sheet stars
+    formulaStars: {}
   });
 
   function loadState() {
@@ -247,6 +251,10 @@
   let gaFsSearch = "";
   let fsCat = "ALL";
   let fsSearch = "";
+  let fsShowTraps = true;
+  let fsShowAnalogy = true;
+  let fsStarOnly = false;
+  let fsCopiedId = "";
   // v5 Predictable 1,000 lazy-load & Live Exam Center UI state
   let PRED_1000 = window.GATE_PREDICTED_1000 || [];
   let pred1kPromise = null;
@@ -661,8 +669,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v6)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>2024–26 PYQ Hardness Report</strong> · <strong>44 Interactive Visuals</strong> · <strong>103 Analogy Graph Topics</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v7)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>44 Smooth Interactive Labs</strong> · <strong>YouTube Playlist Guides</strong> · <strong>KaTeX Formula Sheet</strong> · <strong>103 Analogy Topics</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -894,11 +902,12 @@
           </section>` : ""}
         <div class="viz-box">
           <div class="viz-hdr">
-            <span>Interactive Concept Visualizer</span>
+            <span>Interactive Concept Visualizer (Drag Sliders Smoothly!)</span>
             <span class="chip chip-primary chip-mono">${escHtml(active.code)}</span>
           </div>
           <div id="atlasVizMount"></div>
         </div>
+        ${renderPlaylistDeck(active.code)}
         ${(deep.deepPoints || []).length ? `
           <section class="playbook-block b-terms">
             <div class="block-hdr">Deep Key Points, Proofs &amp; Subtle Distinctions</div>
@@ -1270,6 +1279,7 @@
             <button class="btn btn-sm btn-primary" id="goMasterFsFromGa">All 8-Section Formula Sheet →</button>
           </div>
         </div>
+        ${renderPlaylistDeck("GA")}
         <div class="formula-sheet-grid">
           ${shownCats.map((c) => `
             <div class="fs-card">
@@ -1321,15 +1331,17 @@
     } else if (gaLabTab === "sims") {
       const gaSims = ((window.GATE_VISUALS || {}).catalog || []).filter((x) => x[1] === "GA");
       tabHtml = `
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Interact directly with all <strong>${gaSims.length} animated General Aptitude simulators</strong> — drag sliders, toggle nets, and hit Play to build instant exam-hall intuition!</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Interact smoothly with all <strong>${gaSims.length} animated General Aptitude simulators</strong> — drag sliders continuously, click cube net faces, and hit Play!</div>
         <div class="viz-gallery-grid">
-          ${gaSims.map(([kind, _sec, lbl]) => `
+          ${gaSims.map(([kind, _sec, lbl, guide, topicId]) => `
             <div class="viz-gal-card ${lbl.includes("(NEW)") ? "is-new" : ""}">
               <div class="viz-gal-head">
                 <h3>${escHtml(lbl.replace(" (NEW)", ""))}</h3>
-                ${lbl.includes("(NEW)") ? `<span class="chip chip-secondary" style="font-size:10px;">NEW v6</span>` : `<span class="chip chip-primary chip-mono" style="font-size:10px;">GA SIM</span>`}
+                ${lbl.includes("(NEW)") ? `<span class="chip chip-secondary" style="font-size:10px;">NEW</span>` : `<span class="chip chip-primary chip-mono" style="font-size:10px;">GA SIM</span>`}
               </div>
+              ${guide ? `<div class="viz-try-box"><strong>Try This:</strong> ${escHtml(guide)}</div>` : ""}
               <div id="gasim-${kind}"></div>
+              ${topicId ? `<div class="viz-card-foot"><span style="font-size:11px;color:var(--text-faint);">Linked Atlas Topic</span><button class="btn btn-sm btn-ghost" data-gasimnote="${topicId}">Read Notes ↗</button></div>` : ""}
             </div>`).join("")}
         </div>
       `;
@@ -1459,7 +1471,7 @@
         const pid = b.dataset.gpviz; gaOpenViz[pid] = !gaOpenViz[pid]; render();
       }));
     } else if (gaLabTab === "sims") {
-      // Sims mounted live inline above
+      $$("[data-gasimnote]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.gasimnote, tab: "tutor" })));
     } else {
       $$("[data-gdcat]", root).forEach((b) => b.addEventListener("click", () => { gaDrillCat = b.dataset.gdcat; render(); }));
       $("#gaDrillTypeSel").addEventListener("change", (e) => { gaDrillType = e.target.value; render(); });
@@ -1498,41 +1510,115 @@
     }
   }
 
+  // Shared helper: Curated Best YouTube Playlists Deck (All 8 Sections!)
+  function renderPlaylistDeck(code) {
+    const info = PLAYLISTS[code];
+    if (!info || !(info.playlists || []).length) return "";
+    return `
+      <section class="yt-deck">
+        <div class="yt-deck-head">
+          <h4><span class="yt-dot">▶</span> Best YouTube Playlists &amp; Visual Guides — ${escHtml(info.name)}</h4>
+          <span class="chip chip-neutral chip-mono">${info.playlists.length} curated</span>
+        </div>
+        <p class="yt-tip">${escHtml(info.watchTip || "")}</p>
+        <div class="yt-grid">
+          ${info.playlists.map((pl) => `
+            <a class="yt-card" href="${escHtml(pl.url)}" target="_blank" rel="noopener noreferrer">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="yt-order-badge">${escHtml(pl.order)}</span>
+                <span class="chip chip-neutral chip-mono" style="font-size:10px;">${escHtml(pl.hours)}</span>
+              </div>
+              <div class="yt-card-title">${escHtml(pl.title)} ↗</div>
+              <div class="yt-card-meta">${escHtml(pl.by)}</div>
+              <div class="yt-card-best">${escHtml(pl.bestFor)}</div>
+            </a>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }
+
   // ========================================================================
-  // VIEW 1E: PRINTABLE MASTER FORMULA SHEET (ALL 8 SECTIONS + 103 CARDS)
+  // VIEW 1E (v7): INTERACTIVE MASTER FORMULA SHEET (KaTeX Tables + 103 Cards)
   // ========================================================================
   function renderFormulas(root) {
     const q = fsSearch.trim().toLowerCase();
     const sections = ATLAS_ORDER.filter((c) => fsCat === "ALL" || fsCat === c);
     const gaFsCats = GA_MASTER.formulaSheet || [];
+    const stars = state.formulaStars || {};
+    const starCnt = Object.values(stars).filter(Boolean).length;
+    const catalog = (window.GATE_VISUALS && window.GATE_VISUALS.catalog) || [];
+    const topicToViz = {};
+    for (const row of catalog) { if (row[4] && !topicToViz[row[4]]) topicToViz[row[4]] = row[0]; }
 
-    const cardsHtml = sections.map((code) => {
+    const blocksHtml = sections.map((code) => {
       const m = CODE_TO_META[code];
+      const ft = FORMULA_TABLES[code];
+      const tableHtml = (ft && !fsStarOnly) ? (() => {
+        const rows = (ft.rows || []).filter((r) => !q || r.join(" ").toLowerCase().includes(q) || code.toLowerCase().includes(q));
+        if (!rows.length) return "";
+        return `
+          <div class="fs-table-card">
+            <h3><span>${escHtml(ft.title)}</span><span class="chip chip-primary chip-mono">${rows.length} rows</span></h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr>${ft.headers.map((h) => `<th>${escHtml(h)}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${rows.map((r) => `<tr>${r.map((cell, ci) => `<td>${ci === 0 ? `<strong>${renderInline(cell)}</strong>` : renderInline(cell)}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      })() : "";
+
       const topics = (ATLAS_PARTS[code] || []).filter((t) => {
         const d = ATLAS_DEEP[t.id] || {};
+        const v6 = ATLAS_V6[t.id] || {};
+        if (fsStarOnly && !stars[t.id]) return false;
         if (!q) return true;
-        return `${t.title} ${d.formulaCard || ""} ${t.tagline}`.toLowerCase().includes(q);
+        return `${t.title} ${d.formulaCard || ""} ${v6.commonMistakeFix || ""} ${v6.analogy || ""} ${t.tagline}`.toLowerCase().includes(q);
       });
-      if (!topics.length) return "";
-      return `
-        <div class="fs-card fs-card-wide">
-          <h3><span>${code} · ${escHtml(m ? m.name : code)}</span><span class="chip chip-primary chip-mono">${topics.length} formulas</span></h3>
-          <table class="fs-table">
-            <tbody>
-              ${topics.map((t) => {
-                const d = ATLAS_DEEP[t.id] || {};
-                return `<tr>
-                  <td><button class="btn btn-ghost btn-sm" style="padding:1px 4px;text-align:left;color:var(--primary);white-space:normal;" data-fsopen="${t.id}">${escHtml(t.title)} ↗</button></td>
-                  <td style="font-family:var(--font-mono);font-size:12px;">${escHtml(d.formulaCard || t.tagline)}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
+      if (!tableHtml && !topics.length) return "";
+
+      const cardsHtml = topics.length ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 8px;">
+          <h3 style="font-size:15.5px;">${code} · ${escHtml(m ? m.name : code)} — Topic Formula Cards (${topics.length})</h3>
+          <button class="btn btn-sm btn-ghost" data-fsvizsec="${code}">Open ${code} Visual Labs →</button>
         </div>
-      `;
+        <div class="fs-topic-grid">
+          ${topics.map((t) => {
+            const d = ATLAS_DEEP[t.id] || {};
+            const v6 = ATLAS_V6[t.id] || {};
+            const rawF = d.formulaCard || t.tagline || "";
+            const parts = rawF.split(/\s*\|\s*/).filter(Boolean);
+            const isStar = !!stars[t.id];
+            const vizKind = (t.visual && t.visual.kind) || topicToViz[t.id] || "";
+            return `
+              <div class="fs-card-v7 ${isStar ? "starred" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="chip chip-primary chip-mono" style="font-size:10px;">${code}</span>
+                    <strong style="font-size:13.6px;line-height:1.25;">${escHtml(t.title)}</strong>
+                  </div>
+                  <button class="fs-star-btn ${isStar ? "active" : ""}" data-fsstar="${t.id}" title="Star for exam-eve revision">${isStar ? "★" : "☆"}</button>
+                </div>
+                <div class="fs-pill-wrap">
+                  ${parts.map((pt) => `<span class="fs-formula-chip">${escHtml(pt)}</span>`).join("")}
+                </div>
+                ${fsShowTraps && v6.commonMistakeFix ? `<div class="fs-mini-trap"><strong>Trap Fix:</strong> ${renderInline(v6.commonMistakeFix)}</div>` : ""}
+                ${fsShowAnalogy && v6.analogy ? `<div class="fs-mini-analogy"><strong>Picture it:</strong> ${renderInline(v6.analogy)}</div>` : ""}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px;">
+                  <button class="btn btn-sm" data-fscopy="${t.id}">${fsCopiedId === t.id ? "Copied ✓" : "Copy"}</button>
+                  ${vizKind ? `<button class="btn btn-sm btn-secondary" data-fsviz="${vizKind}">Launch Sim</button>` : ""}
+                  <button class="btn btn-sm btn-ghost" data-fsopen="${t.id}">Open Notes ↗</button>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>` : "";
+      return tableHtml + cardsHtml;
     }).join("");
 
-    const showGaExtras = (fsCat === "ALL" || fsCat === "GA");
+    const showGaExtras = !fsStarOnly && (fsCat === "ALL" || fsCat === "GA");
     const gaTablesHtml = showGaExtras ? gaFsCats.filter((c) => {
       if (!q) return true;
       return `${c.cat} ${c.items.map((x) => x.join(" ")).join(" ")}`.toLowerCase().includes(q);
@@ -1548,30 +1634,57 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Master Formula Sheet (All 8 Sections · 103 Topics + ${gaFsCats.length} GA Packs)</h1>
-          <div class="page-sub">One-stop printable exam-eve desk reference covering every core concept and General Aptitude shortcut</div>
+          <h1>Master Formula Sheet (v7 — KaTeX Tables + 103 Cards + ${gaFsCats.length} GA Packs)</h1>
+          <div class="page-sub">Printable exam-eve desk reference with KaTeX comparison tables, split formula chips, exam traps, copy buttons, star filters &amp; instant sim launchers</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="search" class="input" id="fsSearchInp" placeholder="Search any formula..." value="${escHtml(fsSearch)}" style="width:220px;" />
-          <button class="btn btn-sm btn-primary" id="printMasterFsBtn">Print / Save PDF</button>
-        </div>
+        <button class="btn btn-sm btn-primary" id="printMasterFsBtn">Print / Save PDF</button>
+      </div>
+      <div class="fs-toolbar">
+        <input type="search" class="input" id="fsSearchInp" placeholder="Search formulas, distributions, B+, SVM..." value="${escHtml(fsSearch)}" style="flex:1;min-width:210px;" />
+        <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="fsTrapChk" ${fsShowTraps ? "checked" : ""} style="accent-color:var(--secondary);" /><span>Traps</span></label>
+        <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="fsAnChk" ${fsShowAnalogy ? "checked" : ""} style="accent-color:var(--primary);" /><span>Analogies</span></label>
+        <label class="btn btn-sm ${fsStarOnly ? "active-toggle" : ""}" style="cursor:pointer;"><input type="checkbox" id="fsStarChk" ${fsStarOnly ? "checked" : ""} style="accent-color:#D97706;" /><span>★ Starred (${starCnt})</span></label>
       </div>
       <div class="cat-pills">
         ${["ALL", ...ATLAS_ORDER].map((c) => `<button class="cat-pill ${fsCat === c ? "active" : ""}" data-fscat="${c}">${c}</button>`).join("")}
       </div>
-      <div class="formula-sheet-grid">
-        ${gaTablesHtml}
-        ${cardsHtml}
-      </div>
+      ${blocksHtml || `<div class="card empty-state"><h3>No matching formulas found</h3><p style="margin-top:6px;">Clear your search or turn off the Starred-only filter.</p></div>`}
+      ${gaTablesHtml ? `<h3 style="font-size:16.5px;margin:12px 0 10px;">General Aptitude Complete Formula Packs (${gaFsCats.length})</h3><div class="formula-sheet-grid">${gaTablesHtml}</div>` : ""}
     `;
 
     $$("[data-fscat]", root).forEach((b) => b.addEventListener("click", () => { fsCat = b.dataset.fscat; render(); }));
     $("#printMasterFsBtn").addEventListener("click", () => window.print());
+    $("#fsTrapChk").addEventListener("change", (e) => { fsShowTraps = e.target.checked; render(); });
+    $("#fsAnChk").addEventListener("change", (e) => { fsShowAnalogy = e.target.checked; render(); });
+    $("#fsStarChk").addEventListener("change", (e) => { fsStarOnly = e.target.checked; render(); });
     $("#fsSearchInp").addEventListener("input", (e) => {
       fsSearch = e.target.value; const pos = e.target.selectionStart; render();
       const inp = $("#fsSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
     });
     $$("[data-fsopen]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.fsopen, tab: "tutor" })));
+    $$("[data-fsviz]", root).forEach((b) => b.addEventListener("click", () => {
+      vizCat = "ALL"; vizSearch = ""; vizOpenMap[b.dataset.fsviz] = true; navigate("visual_lab");
+    }));
+    $$("[data-fsvizsec]", root).forEach((b) => b.addEventListener("click", () => {
+      vizCat = b.dataset.fsvizsec; vizSearch = ""; navigate("visual_lab");
+    }));
+    $$("[data-fsstar]", root).forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.fsstar;
+      if (!state.formulaStars) state.formulaStars = {};
+      state.formulaStars[id] = !state.formulaStars[id];
+      saveState(); render();
+    }));
+    $$("[data-fscopy]", root).forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.fscopy;
+      const t = ATLAS_BY_ID.get(id);
+      const d = ATLAS_DEEP[id] || {};
+      const txt = `${t ? t.title : id}: ${d.formulaCard || (t ? t.tagline : "")}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      fsCopiedId = id; render();
+      setTimeout(() => { if (fsCopiedId === id) { fsCopiedId = ""; if (currentView === "formulas") render(); } }, 1400);
+    }));
   }
 
   // ========================================================================
@@ -1811,29 +1924,41 @@
   }
 
   // ========================================================================
-  // VIEW 1G (v6): INTERACTIVE VISUAL LAB GALLERY (44 LIVE SIMULATORS!)
+  // VIEW 1G (v7): GUIDED INTERACTIVE VISUAL LAB (44 SMOOTH LIVE SIMULATORS!)
   // ========================================================================
   function renderVisualLab(root) {
     const catalog = (window.GATE_VISUALS && window.GATE_VISUALS.catalog) || [];
     const sq = vizSearch.trim().toLowerCase();
-    const shown = catalog.filter(([kind, sec, lbl]) => {
+    const shown = catalog.filter(([kind, sec, lbl, guide]) => {
       if (vizCat !== "ALL" && sec !== vizCat) return false;
-      if (sq && !`${kind} ${sec} ${lbl}`.toLowerCase().includes(sq)) return false;
+      if (sq && !`${kind} ${sec} ${lbl} ${guide || ""}`.toLowerCase().includes(sq)) return false;
       return true;
     });
     const newCnt = catalog.filter((x) => x[2].includes("(NEW)")).length;
+    const featured = [
+      ["bayes_tree", "Bayes Base-Rate"],
+      ["co_gd", "Gradient Descent"],
+      ["la_svd", "SVD Geometry"],
+      ["ml_roc", "ROC Threshold"],
+      ["ga_work_pipes", "LCM Tank & Leak"],
+      ["ga_cube_net", "Cube Net Finder"],
+    ];
 
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Interactive Visual Lab (${catalog.length} Live Simulators)</h1>
-          <div class="page-sub">Drag sliders, toggle geometry, play step-by-step animations across all 8 GATE DA sections · <strong>${newCnt} brand-new v6 simulators!</strong></div>
+          <h1>Interactive Visual Lab (${catalog.length} Smooth Live Simulators)</h1>
+          <div class="page-sub">Zero-jank continuous slider dragging, animated steppers &amp; guided <strong>Try This</strong> mini-experiments across all 8 GATE DA sections · <strong>${newCnt} v6/v7 new labs</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="search" class="input" id="vizSearchInp" placeholder="Search visuals (e.g., roc, pipe, cube)..." value="${escHtml(vizSearch)}" style="width:230px;" />
+          <input type="search" class="input" id="vizSearchInp" placeholder="Search visuals (e.g., heap, b+, roc)..." value="${escHtml(vizSearch)}" style="width:230px;" />
           <button class="btn btn-sm" id="vizExpandAllBtn">Expand Shown</button>
           <button class="btn btn-sm" id="vizCollapseAllBtn">Collapse All</button>
         </div>
+      </div>
+      <div class="viz-featured-strip">
+        <strong style="font-size:12px;color:var(--on-primary-tint);">Start Here (Top 6):</strong>
+        ${featured.map(([k, lbl]) => `<button class="btn btn-sm btn-primary" data-vizfeat="${k}">${lbl}</button>`).join("")}
       </div>
       <div class="cat-pills">
         ${["ALL", ...ATLAS_ORDER].map((c) => {
@@ -1841,25 +1966,31 @@
           return `<button class="cat-pill ${vizCat === c ? "active" : ""}" data-vizcat="${c}">${c} (${cnt})</button>`;
         }).join("")}
       </div>
-      <div class="viz-gallery-grid">
-        ${shown.map(([kind, sec, lbl]) => {
-          const isOpen = !!vizOpenMap[kind];
-          const isNew = lbl.includes("(NEW)");
-          const cleanLbl = lbl.replace(" (NEW)", "");
-          return `
-            <div class="viz-gal-card ${isNew ? "is-new" : ""}">
-              <div class="viz-gal-head">
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <span class="chip chip-primary chip-mono" style="font-size:10px;">${sec}</span>
-                  ${isNew ? `<span class="chip chip-secondary" style="font-size:10px;">NEW v6</span>` : ""}
+      ${shown.length ? `
+        <div class="viz-gallery-grid">
+          ${shown.map(([kind, sec, lbl, guide, topicId]) => {
+            const isOpen = !!vizOpenMap[kind];
+            const isNew = lbl.includes("(NEW)");
+            const cleanLbl = lbl.replace(" (NEW)", "");
+            return `
+              <div class="viz-gal-card ${isNew ? "is-new" : ""}">
+                <div class="viz-gal-head">
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="chip chip-primary chip-mono" style="font-size:10px;">${sec}</span>
+                    ${isNew ? `<span class="chip chip-secondary" style="font-size:10px;">NEW</span>` : ""}
+                  </div>
+                  <button class="btn btn-sm ${isOpen ? "btn-primary" : ""}" data-viztog="${kind}">${isOpen ? "Hide Sim" : "Launch Sim"}</button>
                 </div>
-                <button class="btn btn-sm ${isOpen ? "btn-primary" : ""}" data-viztog="${kind}">${isOpen ? "Hide Sim" : "Launch Sim"}</button>
-              </div>
-              <h3>${escHtml(cleanLbl)}</h3>
-              ${isOpen ? `<div id="vlab-${kind}"></div>` : `<div style="font-size:12px;color:var(--text-faint);">Click <strong>Launch Sim</strong> to mount interactive SVG live inline.</div>`}
-            </div>`;
-        }).join("")}
-      </div>
+                <h3>${escHtml(cleanLbl)}</h3>
+                ${guide ? `<div class="viz-try-box"><strong>Try This:</strong> ${escHtml(guide)}</div>` : ""}
+                ${isOpen ? `<div id="vlab-${kind}"></div>` : `<div style="font-size:12px;color:var(--text-faint);">Click <strong>Launch Sim</strong> to mount interactive SVG live inline.</div>`}
+                <div class="viz-card-foot">
+                  <span style="font-size:11px;color:var(--text-faint);font-family:var(--font-mono);">${kind}</span>
+                  ${topicId ? `<button class="btn btn-sm btn-ghost" data-viznote="${topicId}">Read Notes &amp; Playlists ↗</button>` : ""}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>` : `<div class="card empty-state"><h3>No matching simulators</h3><button class="btn btn-sm btn-primary" id="vizResetBtn" style="margin-top:8px;">Reset Filters</button></div>`}
     `;
 
     if (window.GATE_VISUALS) {
@@ -1872,6 +2003,11 @@
     }
 
     $$("[data-vizcat]", root).forEach((b) => b.addEventListener("click", () => { vizCat = b.dataset.vizcat; render(); }));
+    $$("[data-vizfeat]", root).forEach((b) => b.addEventListener("click", () => {
+      vizCat = "ALL"; vizSearch = ""; vizOpenMap = { [b.dataset.vizfeat]: true }; render();
+    }));
+    $$("[data-viznote]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.viznote, tab: "tutor" })));
+    const rb = $("#vizResetBtn"); if (rb) rb.addEventListener("click", () => { vizCat = "ALL"; vizSearch = ""; render(); });
     $("#vizSearchInp").addEventListener("input", (e) => {
       vizSearch = e.target.value; const pos = e.target.selectionStart; render();
       const inp = $("#vizSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
@@ -2038,9 +2174,13 @@
                   <span>${isMastered ? "Mastered" : "Mark Mastered"}</span>
                 </label>
                 <button class="btn btn-sm ${isBm ? "active-toggle" : ""}" id="noteBmBtn">${isBm ? "★ Bookmarked" : "☆ Bookmark"}</button>
+                <button class="btn btn-sm btn-secondary" id="noteOpenVizBtn">Visual Labs (${active.code}) →</button>
+                <button class="btn btn-sm" id="noteOpenFsBtn">Formula Sheet</button>
               </div>
               <button class="btn btn-sm btn-primary" id="practiceConceptBtn">Drill ${active.code} (1,250 Qs) →</button>
             </div>
+
+            ${renderPlaylistDeck(active.code)}
 
             <section class="playbook-block b-theory">
               <div class="block-hdr">1. Core Theory &amp; Formulas</div>
@@ -2105,6 +2245,8 @@
     $("#masteredChk").addEventListener("change", (e) => { state.noteMastered[active.id] = e.target.checked; saveState(); render(); });
     $("#noteBmBtn").addEventListener("click", () => { state.noteBookmarks[active.id] = !state.noteBookmarks[active.id]; saveState(); render(); });
     $("#printNoteBtn").addEventListener("click", () => window.print());
+    const nov = $("#noteOpenVizBtn"); if (nov) nov.addEventListener("click", () => { vizCat = active.code; vizSearch = ""; navigate("visual_lab"); });
+    const nof = $("#noteOpenFsBtn"); if (nof) nof.addEventListener("click", () => { fsCat = active.code; fsSearch = ""; navigate("formulas"); });
     $("#practiceConceptBtn").addEventListener("click", () =>
       navigate("practice", { filter: { section: active.section, subtopic: active.subtopic_link || "ALL" } })
     );

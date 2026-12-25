@@ -1499,3 +1499,131 @@ html.dark .analogy-tanglish { background: #2C2111; color: #FCE9C8; border-left-c
   .view-enter, .svg-bar-anim, .nav-badge-hot { animation: none !important; }
   .sec-card, .kpi-card, .live-set-card, .bench-card, .viz-gal-card, .connect-chip, .back-to-top { transition: none !important; transform: none !important; }
 }
+
+/* ==========================================================================
+   v7 YOUTUBE PLAYLIST DECK, GUIDED VISUAL LAB & KATEX FORMULA SHEET OVERHAUL
+   ========================================================================== */
+.yt-deck {
+  border: 1px solid var(--border);
+  border-left: 4px solid #C4302B;
+  background: var(--surface-lowest);
+  border-radius: var(--radius-lg);
+  padding: 15px 17px;
+  margin-bottom: 18px;
+}
+.yt-deck-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.yt-deck-head h4 {
+  font-family: var(--font-display); font-size: 15px;
+  display: inline-flex; align-items: center; gap: 7px; color: var(--text);
+}
+.yt-dot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 15px; border-radius: 4px;
+  background: #C4302B; color: #fff; font-size: 9px; font-weight: 700;
+}
+.yt-tip { font-size: 12.4px; color: var(--text-muted); margin: 0 0 11px; line-height: 1.5; }
+.yt-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 9px;
+}
+.yt-card {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle); background: var(--surface-low);
+  color: var(--text); text-decoration: none;
+  transition: border-color var(--ease-state), transform 130ms ease, background var(--ease-state);
+}
+.yt-card:hover {
+  border-color: #C4302B; background: var(--surface-lowest); transform: translateY(-2px);
+}
+.yt-order-badge {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  color: #B42318; background: #FEE4E2;
+  padding: 1px 6px; border-radius: 4px;
+}
+html.dark .yt-order-badge { background: #4A1C19; color: #FFB4AB; }
+.yt-card-title { font-size: 12.8px; font-weight: 700; color: var(--primary); line-height: 1.3; margin-top: 2px; }
+.yt-card-meta { font-size: 11px; color: var(--text-faint); }
+.yt-card-best { font-size: 11.8px; color: var(--text-muted); line-height: 1.4; }
+
+/* Guided Visual Lab v7 */
+.viz-featured-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  padding: 11px 14px; margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-tint); border: 1px solid var(--border);
+}
+.viz-try-box {
+  font-size: 12.2px; line-height: 1.48;
+  padding: 7px 10px; border-radius: var(--radius-sm);
+  background: var(--tertiary-container); color: var(--on-tertiary-container);
+  border-left: 3px solid var(--warning);
+}
+.viz-card-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; flex-wrap: wrap; margin-top: 2px;
+  padding-top: 7px; border-top: 1px dashed var(--border-subtle);
+}
+
+/* Master Formula Sheet v7 */
+.fs-toolbar {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  padding: 10px 14px; margin-bottom: 12px;
+  background: var(--surface-lowest); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.fs-table-card {
+  background: var(--surface-lowest);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px; margin-bottom: 14px;
+  break-inside: avoid;
+}
+.fs-table-card h3 {
+  font-size: 16px; color: var(--primary); margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.fs-topic-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 18px;
+}
+.fs-card-v7 {
+  background: var(--surface-lowest); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg); padding: 13px 15px;
+  display: flex; flex-direction: column; gap: 7px;
+  break-inside: avoid;
+  transition: border-color var(--ease-state), box-shadow 140ms ease;
+}
+.fs-card-v7.starred { border-left-color: #D97706; background: #FFFDF7; }
+html.dark .fs-card-v7.starred { background: #211D15; }
+.fs-card-v7:hover { border-color: var(--primary); box-shadow: 0 5px 16px rgba(2, 36, 72, 0.07); }
+.fs-pill-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.fs-formula-chip {
+  font-family: var(--font-mono); font-size: 11.4px; line-height: 1.4;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+.fs-mini-trap {
+  font-size: 11.8px; color: var(--on-secondary-tint);
+  background: var(--secondary-tint); border-radius: var(--radius-sm);
+  padding: 5px 8px; line-height: 1.42;
+}
+.fs-mini-analogy {
+  font-size: 11.8px; color: var(--text-muted);
+  background: var(--surface-low); border-radius: var(--radius-sm);
+  padding: 5px 8px; line-height: 1.42; font-style: italic;
+}
+.fs-star-btn {
+  border: 1px solid var(--border); background: var(--surface-lowest);
+  color: var(--text-muted); border-radius: var(--radius-sm);
+  padding: 2px 7px; font-size: 12px; cursor: pointer;
+}
+.fs-star-btn.active { background: #FEF3C7; color: #92400E; border-color: #D97706; font-weight: 700; }
+@media (max-width: 980px) { .fs-topic-grid { grid-template-columns: 1fr; } }
+@media print { .yt-deck, .fs-toolbar, .viz-featured-strip { display: none !important; } }

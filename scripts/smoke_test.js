@@ -141,6 +141,17 @@ for (let k = 0; k < 5; k++) {
   }
 }
 console.log('5 Disjoint 65Q/100M Live Papers verified:', seen.size, 'unique Qs (0 overlap!)');
+// Verify v7 Playlists & KaTeX Formula Tables + Guided Visualizer Catalog
+const plSecs = Object.keys(sandbox.GATE_PLAYLISTS || {}).length;
+const ftSecs = Object.keys(sandbox.GATE_FORMULA_TABLES || {}).length;
+const cat = (sandbox.GATE_VISUALS || {}).catalog || [];
+const missingGuide = cat.filter(r => !r[3] || !r[4]).length;
+console.log(`v7 Playlists: ${plSecs}/8 | Formula Tables: ${ftSecs}/8 | Guided Labs: ${cat.length - missingGuide}/${cat.length}`);
+if (plSecs !== 8 || ftSecs !== 8 || missingGuide > 0) {
+  console.error('v7 DATA CHECK FAILED:', { plSecs, ftSecs, missingGuide });
+  process.exit(1);
+}
+
 // Regression guard: ensure [hidden] always wins over display:flex modals (fixes v6 cmdPalette auto-open bug)
 const cssSrc = fs.readFileSync(path.join(root, 'assets/styles.css'), 'utf8');
 if (!/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/.test(cssSrc)) {
