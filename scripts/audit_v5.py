@@ -128,14 +128,14 @@ console.log(JSON.stringify({
     if b[(False,1,"MCQ")] < 60 or b[(False,1,"MSQ")] < 30 or b[(False,1,"NAT")] < 35 or b[(False,2,"MCQ")] < 55 or b[(False,2,"MSQ")] < 40 or b[(False,2,"NAT")] < 55 or b[(True,1,"MCQ")] < 25 or b[(True,2,"MCQ")] < 25:
         errs.append("Insufficient bucket counts for 5 disjoint 65Q/100M live papers!")
 
-    # 3. GA Master v5
+    # 3. GA Master v5/v6
     ga = data["ga"]
     fs = ga.get("formulaSheet", [])
     pats = ga.get("patterns", [])
     eqs = ga.get("extraQuestions", [])
-    if len(fs) != 16: errs.append(f"GA FS cats={len(fs)} != 16")
+    if len(fs) < 16: errs.append(f"GA FS cats={len(fs)} < 16")
     if len(pats) != 52: errs.append(f"GA patterns={len(pats)} != 52")
-    if len(eqs) != 450: errs.append(f"GA extraQuestions={len(eqs)} != 450")
+    if len(eqs) < 450: errs.append(f"GA extraQuestions={len(eqs)} < 450")
     for p in pats:
         if p.get("viz") not in vis: errs.append(f"GA pat {p.get('id')} unknown viz {p.get('viz')}")
         if not p.get("tanglish"): errs.append(f"GA pat {p.get('id')} missing tanglish")

@@ -1204,6 +1204,381 @@ window.GATE_VISUALS = (function () {
     draw();
   };
 
+  // 37. GA: ANIMATED LCM TANK / PIPES & LEAK SIMULATOR
+  V.ga_work_pipes = (el) => {
+    let A = 12, B = 18, L = 36, t = 0, timer = null;
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const lcm = (a, b) => (a * b) / gcd(a, b);
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const draw = () => {
+      const cap = lcm(lcm(A, B), L);
+      const rA = cap / A, rB = cap / B, rL = cap / L, net = rA + rB - rL;
+      const tFull = net > 0 ? cap / net : Infinity;
+      const filled = Math.max(0, Math.min(cap, net * t));
+      const pct = filled / cap;
+      const h = pct * 108;
+      const svg = svgWrap(520, 185, `
+        <text x="260" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">LCM Tank = ${cap} units · A(+${rA}) + B(+${rB}) − Leak(${rL}) = ${net >= 0 ? "+" : ""}${net}/hr ${net > 0 ? `→ Full in ${tFull.toFixed(2)}h` : "→ NEVER FILLS!"}</text>
+        <rect x="190" y="42" width="140" height="114" rx="6" fill="${C.low}" stroke="${C.pri}" stroke-width="2.5"/>
+        <rect x="192" y="${(154 - h).toFixed(1)}" width="136" height="${h.toFixed(1)}" rx="3" fill="${C.priTint}" stroke="none"/>
+        <rect x="192" y="${(154 - h).toFixed(1)}" width="136" height="${h > 0 ? 4 : 0}" fill="${C.pri}" opacity="0.65"/>
+        <text x="260" y="106" text-anchor="middle" font-size="15" font-weight="700" fill="${C.pri}">${Math.round(pct * 100)}%</text>
+        <text x="260" y="124" text-anchor="middle" font-size="10.5" fill="${C.mut}">t = ${t.toFixed(2)}h (${filled.toFixed(1)}/${cap})</text>
+        <line x1="120" y1="60" x2="190" y2="60" stroke="${C.ok}" stroke-width="4"/><text x="115" y="64" text-anchor="end" font-size="10.5" font-weight="700" fill="${C.ok}">A: ${A}h (+${rA})</text>
+        <line x1="120" y1="90" x2="190" y2="90" stroke="${C.ok}" stroke-width="4"/><text x="115" y="94" text-anchor="end" font-size="10.5" font-weight="700" fill="${C.ok}">B: ${B}h (+${rB})</text>
+        <line x1="330" y1="142" x2="400" y2="142" stroke="${C.err}" stroke-width="4"/><text x="406" y="146" font-size="10.5" font-weight="700" fill="${C.err}">Leak: ${L}h (−${rL})</text>
+      `, "LCM Pipes and Leak Simulator");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls">
+          <div class="viz-btn-row">
+            <button class="btn btn-sm btn-secondary" data-p="play">${timer ? "❚❚ Pause" : "▶ Fill Tank"}</button>
+            <button class="btn btn-sm btn-ghost" data-p="rst">Reset</button>
+          </div>
+          <label>A: <b>${A}h</b> <input type="range" min="6" max="24" step="2" value="${A}" data-k="A"/></label>
+          <label>Leak: <b>${L}h</b> <input type="range" min="12" max="48" step="6" value="${L}" data-k="L"/></label>
+        </div>`;
+      el.querySelector("[data-k='A']").addEventListener("input", (e) => { stop(); A = Number(e.target.value); t = 0; draw(); });
+      el.querySelector("[data-k='L']").addEventListener("input", (e) => { stop(); L = Number(e.target.value); t = 0; draw(); });
+      el.querySelector("[data-p='rst']").addEventListener("click", () => { stop(); t = 0; draw(); });
+      el.querySelector("[data-p='play']").addEventListener("click", () => {
+        if (timer) { stop(); draw(); return; }
+        if (net <= 0) return;
+        if (t >= tFull) t = 0;
+        timer = setInterval(() => {
+          if (!el.isConnected) { stop(); return; }
+          t = Math.min(tFull, t + tFull / 40);
+          draw();
+          if (t >= tFull) { stop(); draw(); }
+        }, 70);
+      });
+    };
+    draw();
+  };
+
+  // 38. GA: INTERACTIVE ALLIGATION & MIXTURE BALANCE BEAM
+  V.ga_alligation = (el) => {
+    let c1 = 20, c2 = 60, m = 35;
+    const draw = () => {
+      m = Math.max(c1 + 2, Math.min(c2 - 2, m));
+      const dLeft = m - c1, dRight = c2 - m;
+      const frac = dLeft / (dLeft + dRight); // fulcrum shifts closer to heavier qty!
+      const fx = 110 + frac * 300;
+      const svg = svgWrap(520, 175, `
+        <text x="260" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">Alligation Ratio = Qty(c₁) : Qty(c₂) = (c₂−m) : (m−c₁) = ${dRight} : ${dLeft}</text>
+        <line x1="110" y1="88" x2="410" y2="88" stroke="${C.pri}" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="${fx.toFixed(1)},88 ${(fx-14).toFixed(1)},126 ${(fx+14).toFixed(1)},126" fill="${C.sec}"/>
+        <text x="${fx.toFixed(1)}" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="${C.sec}">Target m = ${m}</text>
+        <circle cx="110" cy="68" r="22" fill="${C.okTint}" stroke="${C.ok}" stroke-width="2"/>
+        <text x="110" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ok}">${c1}</text>
+        <text x="110" y="114" text-anchor="middle" font-size="10.5" fill="${C.ok}">Weight: ${dRight} (${Math.round(100*dRight/(dLeft+dRight))}%)</text>
+        <circle cx="410" cy="68" r="22" fill="${C.warnTint}" stroke="${C.warn}" stroke-width="2"/>
+        <text x="410" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.warn}">${c2}</text>
+        <text x="410" y="114" text-anchor="middle" font-size="10.5" fill="${C.warn}">Weight: ${dLeft} (${Math.round(100*dLeft/(dLeft+dRight))}%)</text>
+        <text x="260" y="166" text-anchor="middle" font-size="10" fill="${C.mut}">Closer target m sits to c₁ → MORE of c₁ needed (cross-subtraction lever law!)</text>
+      `, "Alligation Balance Beam");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls">
+          <label>Target m: <b>${m}</b> <input type="range" min="${c1+2}" max="${c2-2}" value="${m}" data-k="m"/></label>
+          <label>c₂: <b>${c2}</b> <input type="range" min="45" max="90" value="${c2}" data-k="c2"/></label>
+        </div>`;
+      el.querySelector("[data-k='m']").addEventListener("input", (e) => { m = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='c2']").addEventListener("input", (e) => { c2 = Number(e.target.value); if (m >= c2 - 2) m = c2 - 4; draw(); });
+    };
+    draw();
+  };
+
+  // 39. GA: INTERACTIVE 2D CUBE NET -> OPPOSITE FACE FINDER
+  V.ga_cube_net = (el) => {
+    const nets = [
+      { name: "Cross Net", cells: { A:[1,0], B:[1,1], C:[1,2], D:[1,3], E:[0,1], F:[2,1] }, opp: { A:"C", C:"A", B:"D", D:"B", E:"F", F:"E" } },
+      { name: "T-Net", cells: { A:[0,0], B:[1,0], C:[2,0], D:[1,1], E:[1,2], F:[1,3] }, opp: { A:"C", C:"A", B:"E", E:"B", D:"F", F:"D" } },
+      { name: "Z-Stair Net", cells: { A:[0,0], B:[1,0], C:[1,1], D:[2,1], E:[2,2], F:[3,2] }, opp: { A:"D", D:"A", B:"E", E:"B", C:"F", F:"C" } },
+    ];
+    let ni = 0, sel = "A";
+    const draw = () => {
+      const net = nets[ni];
+      const oppF = net.opp[sel];
+      const S = 44, ox = 165, oy = 24;
+      const rects = Object.entries(net.cells).map(([k, [r, c]]) => {
+        const isSel = k === sel, isOpp = k === oppF;
+        const fill = isSel ? C.pri : (isOpp ? C.sec : C.low);
+        const txtC = (isSel || isOpp) ? "#fff" : C.txt;
+        return `<g data-face="${k}" style="cursor:pointer;">
+          <rect x="${ox + c*S}" y="${oy + r*S}" width="${S-3}" height="${S-3}" rx="6" fill="${fill}" stroke="${C.pri}" stroke-width="1.5"/>
+          <text x="${ox + c*S + (S-3)/2}" y="${oy + r*S + (S-3)/2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${txtC}">${k}</text>
+        </g>`;
+      }).join("");
+      const pairs = Object.entries(net.opp).filter(([a, b]) => a < b).map(([a, b]) => `${a}↔${b}`).join(" · ");
+      const svg = svgWrap(520, 198, `
+        ${rects}
+        <text x="260" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">Clicked: ${sel} (navy) ⟺ Opposite: ${oppF} (coral) &nbsp;|&nbsp; All pairs: ${pairs}</text>
+      `, "Interactive Cube Net");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls">
+          <div class="viz-btn-row">${nets.map((n, idx) => `<button class="btn btn-sm ${idx===ni?"btn-primary":""}" data-n="${idx}">${n.name}</button>`).join("")}</div>
+          <span style="font-size:11.5px;color:var(--text-muted);">Click any face square to highlight its exact opposite!</span>
+        </div>`;
+      el.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { ni = Number(b.dataset.n); sel = "A"; draw(); }));
+      el.querySelectorAll("[data-face]").forEach((g) => g.addEventListener("click", () => { sel = g.dataset.face; draw(); }));
+    };
+    draw();
+  };
+
+  // 40. GA: ANIMATED BOATS & STREAMS SIMULATOR
+  V.ga_boats = (el) => {
+    let b = 12, s = 4, prog = 0, timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const draw = () => {
+      const D = b + s, U = Math.max(1, b - s), d = 48;
+      const tDown = d / D, tUp = d / U, tTot = tDown + tUp, tStill = (2 * d) / b;
+      const xDown = 70 + prog * 340, xUp = 410 - prog * 340;
+      const arrows = [100,180,260,340,420].map((ax) => `<text x="${ax}" y="93" text-anchor="middle" font-size="12" fill="${C.pri}" opacity="0.45">→</text>`).join("");
+      const svg = svgWrap(520, 175, `
+        <text x="260" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">Downstream=${D} · Upstream=${U} · 48km Round-Trip: ${tTot.toFixed(2)}h vs Still Water ${tStill.toFixed(2)}h (ALWAYS slower!)</text>
+        <rect x="40" y="42" width="440" height="96" rx="10" fill="${C.priTint}" stroke="${C.brd}"/>
+        ${arrows}
+        <rect x="${xDown.toFixed(1)}" y="52" width="44" height="20" rx="6" fill="${C.ok}"/>
+        <text x="${(xDown+22).toFixed(1)}" y="66" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">+${D}→</text>
+        <rect x="${xUp.toFixed(1)}" y="106" width="44" height="20" rx="6" fill="${C.sec}"/>
+        <text x="${(xUp+22).toFixed(1)}" y="120" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">←${U}</text>
+        <text x="260" y="158" text-anchor="middle" font-size="10.5" fill="${C.mut}">Boat = (D+U)/2 = ${b} km/h · Stream = (D−U)/2 = ${s} km/h · Delay = +${(tTot-tStill).toFixed(2)}h</text>
+      `, "Boats and Streams Simulator");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls">
+          <button class="btn btn-sm btn-secondary" data-p="play">${timer?"❚❚ Pause":"▶ Race Boats"}</button>
+          <label>Boat b: <b>${b}</b> <input type="range" min="8" max="20" value="${b}" data-k="b"/></label>
+          <label>Stream s: <b>${s}</b> <input type="range" min="1" max="6" value="${s}" data-k="s"/></label>
+        </div>`;
+      el.querySelector("[data-k='b']").addEventListener("input", (e) => { stop(); b = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='s']").addEventListener("input", (e) => { stop(); s = Number(e.target.value); draw(); });
+      el.querySelector("[data-p='play']").addEventListener("click", () => {
+        if (timer) { stop(); draw(); return; }
+        timer = setInterval(() => {
+          if (!el.isConnected) { stop(); return; }
+          prog = (prog + 0.03) % 1.02;
+          draw();
+        }, 70);
+      });
+    };
+    draw();
+  };
+
+  // 41. GA: COMPOUND VS SIMPLE INTEREST GAP CHART
+  V.ga_cisi = (el) => {
+    let r = 10, n = 4;
+    const draw = () => {
+      const P = 10000;
+      const si = P * (1 + (r / 100) * n);
+      const ci = P * Math.pow(1 + r / 100, n);
+      const maxY = ci * 1.08;
+      let bars = "";
+      for (let yr = 1; yr <= n; yr++) {
+        const sV = P * (1 + (r / 100) * yr);
+        const cV = P * Math.pow(1 + r / 100, yr);
+        const gx = 56 + (yr - 1) * (410 / n);
+        const bw = Math.min(34, 150 / n);
+        const hs = (sV / maxY) * 110, hc = (cV / maxY) * 110;
+        bars += `<rect x="${gx}" y="${142 - hs}" width="${bw}" height="${hs}" rx="3" fill="${C.pri}" opacity="0.78"/>
+                 <rect x="${gx + bw + 4}" y="${142 - hc}" width="${bw}" height="${hc}" rx="3" fill="${C.sec}"/>
+                 <text x="${gx + bw}" y="156" text-anchor="middle" font-size="10" fill="${C.mut}">Yr ${yr}</text>`;
+      }
+      const svg = svgWrap(520, 178, `
+        <line x1="40" y1="142" x2="490" y2="142" stroke="${C.brd}"/>
+        ${bars}
+        <text x="260" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">₹10k @ ${r}% for ${n}y · SI=₹${Math.round(si).toLocaleString()} · CI=₹${Math.round(ci).toLocaleString()} · Gap=₹${Math.round(ci-si).toLocaleString()}</text>
+      `, "CI vs SI Growth");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls">
+          <label>Rate r: <b>${r}%</b> <input type="range" min="4" max="20" step="2" value="${r}" data-k="r"/></label>
+          <label>Years n: <b>${n}</b> <input type="range" min="2" max="8" value="${n}" data-k="n"/></label>
+        </div>`;
+      el.querySelector("[data-k='r']").addEventListener("input", (e) => { r = Number(e.target.value); draw(); });
+      el.querySelector("[data-k='n']").addEventListener("input", (e) => { n = Number(e.target.value); draw(); });
+    };
+    draw();
+  };
+
+  // 42. ML: INTERACTIVE CONFUSION MATRIX & ROC THRESHOLD SLIDER
+  V.ml_roc = (el) => {
+    let tau = 0.0;
+    const draw = () => {
+      // Negative ~ N(-1, 1), Positive ~ N(+1, 1)
+      const tpr = 1 - normCdf(tau - 1);
+      const fpr = 1 - normCdf(tau + 1);
+      const tnr = 1 - fpr, fnr = 1 - tpr;
+      const prec = (tpr + fpr) > 0 ? tpr / (tpr + fpr) : 0;
+      const f1 = (prec + tpr) > 0 ? (2 * prec * tpr) / (prec + tpr) : 0;
+      const sx = (x) => 30 + ((x + 4) / 8) * 280;
+      const sy = (y) => 145 - y * 240;
+      let dN = "", dP = "";
+      for (let i = 0; i <= 80; i++) {
+        const x = -4 + 8 * (i / 80);
+        dN += `${i?"L":"M"}${sx(x).toFixed(1)},${sy(normPdf(x,-1,1)).toFixed(1)}`;
+        dP += `${i?"L":"M"}${sx(x).toFixed(1)},${sy(normPdf(x,1,1)).toFixed(1)}`;
+      }
+      // Mini ROC curve on right
+      let roc = "";
+      for (let i = 0; i <= 40; i++) {
+        const tt = -3.5 + 7 * (i / 40);
+        const rf = 1 - normCdf(tt + 1), rt = 1 - normCdf(tt - 1);
+        roc += `${i?"L":"M"}${(355 + rf * 130).toFixed(1)},${(145 - rt * 115).toFixed(1)}`;
+      }
+      const svg = svgWrap(520, 178, `
+        <line x1="30" y1="145" x2="310" y2="145" stroke="${C.brd}"/>
+        <path d="${dN}" fill="none" stroke="${C.sec}" stroke-width="2.2"/>
+        <path d="${dP}" fill="none" stroke="${C.ok}" stroke-width="2.2"/>
+        <line x1="${sx(tau)}" y1="26" x2="${sx(tau)}" y2="145" stroke="${C.pri}" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <text x="170" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="${C.pri}">τ=${tau.toFixed(1)} · Recall=${(tpr*100).toFixed(0)}% · FPR=${(fpr*100).toFixed(0)}% · F1=${f1.toFixed(2)}</text>
+        <rect x="355" y="30" width="130" height="115" fill="${C.low}" stroke="${C.brd}"/>
+        <line x1="355" y1="145" x2="485" y2="30" stroke="${C.brd}" stroke-dasharray="3,3"/>
+        <path d="${roc}" fill="none" stroke="${C.pri}" stroke-width="2.2"/>
+        <circle cx="${(355 + fpr * 130).toFixed(1)}" cy="${(145 - tpr * 115).toFixed(1)}" r="5" fill="${C.sec}"/>
+        <text x="420" y="162" text-anchor="middle" font-size="10" fill="${C.mut}">ROC (dot = current τ)</text>
+        <text x="170" y="166" text-anchor="middle" font-size="10" fill="${C.mut}">Prec=${(prec*100).toFixed(0)}% · Spec=${(tnr*100).toFixed(0)}% · FNR=${(fnr*100).toFixed(0)}%</text>
+      `, "ROC Threshold Slider");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div><div class="viz-controls"><label>Threshold τ: <b>${tau.toFixed(1)}</b> <input type="range" min="-25" max="25" value="${Math.round(tau*10)}" data-k="t"/></label></div>`;
+      el.querySelector("input").addEventListener("input", (e) => { tau = Number(e.target.value) / 10; draw(); });
+    };
+    draw();
+  };
+
+  // 43. ML: ANIMATED 2D k-MEANS LLOYD STEPPER
+  V.ml_kmeans_anim = (el) => {
+    const pts = [[1.0,1.2],[1.4,1.8],[1.8,1.1],[2.0,2.1],[5.2,4.8],[5.6,4.2],[6.0,5.0],[5.4,5.4],[1.5,5.1],[2.1,5.5],[1.2,4.6],[2.3,4.8]];
+    const initC = [[1.0, 3.0], [5.8, 3.0], [3.5, 5.5]];
+    const cols = [C.pri, C.sec, C.ok];
+    let step = 0, timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const states = [];
+    const build = () => {
+      let c = initC.map((x) => [...x]);
+      for (let it = 0; it < 5; it++) {
+        const assign = pts.map(([x, y]) => {
+          let bi = 0, bd = 1e9;
+          c.forEach(([cx, cy], k) => { const d = (x-cx)**2 + (y-cy)**2; if (d < bd) { bd = d; bi = k; } });
+          return bi;
+        });
+        const sse = pts.reduce((a, [x, y], i) => a + (x-c[assign[i]][0])**2 + (y-c[assign[i]][1])**2, 0);
+        states.push({ c: c.map((x)=>[...x]), a: assign, sse, msg: `Iter ${it}: Assign → SSE = ${sse.toFixed(2)}` });
+        const nc = c.map((_, k) => {
+          const grp = pts.filter((__, i) => assign[i] === k);
+          if (!grp.length) return c[k];
+          return [grp.reduce((s,p)=>s+p[0],0)/grp.length, grp.reduce((s,p)=>s+p[1],0)/grp.length];
+        });
+        if (nc.every((p, k) => Math.hypot(p[0]-c[k][0], p[1]-c[k][1]) < 1e-3)) break;
+        c = nc;
+      }
+    };
+    build();
+    const draw = () => {
+      const st = states[step];
+      const sx = (x) => 70 + (x / 7) * 380, sy = (y) => 160 - (y / 6.5) * 130;
+      const lines = pts.map(([x, y], i) => `<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(st.c[st.a[i]][0])}" y2="${sy(st.c[st.a[i]][1])}" stroke="${cols[st.a[i]]}" stroke-width="1" opacity="0.45"/>`).join("");
+      const dots = pts.map(([x, y], i) => `<circle cx="${sx(x)}" cy="${sy(y)}" r="5" fill="${cols[st.a[i]]}"/>`).join("");
+      const cens = st.c.map(([cx, cy], k) => `<rect x="${sx(cx)-7}" y="${sy(cy)-7}" width="14" height="14" rx="3" fill="${cols[k]}" stroke="#fff" stroke-width="2"/>`).join("");
+      const svg = svgWrap(520, 178, `
+        <text x="260" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.pri}">k-Means Lloyd · ${st.msg}</text>
+        ${lines}${dots}${cens}
+      `, "k-Means Lloyd Animation");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div>
+        <div class="viz-controls"><div class="viz-btn-row">
+          <button class="btn btn-sm" data-s="prev" ${step===0?"disabled":""}>← Prev</button>
+          <button class="btn btn-sm btn-primary" data-s="next" ${step===states.length-1?"disabled":""}>Step →</button>
+          <button class="btn btn-sm btn-secondary" data-s="play">${timer?"❚❚ Pause":"▶ Play"}</button>
+          <button class="btn btn-sm btn-ghost" data-s="rst">Reset</button>
+        </div></div>`;
+      el.querySelector("[data-s='prev']").addEventListener("click", () => { stop(); step = Math.max(0, step-1); draw(); });
+      el.querySelector("[data-s='next']").addEventListener("click", () => { stop(); step = Math.min(states.length-1, step+1); draw(); });
+      el.querySelector("[data-s='rst']").addEventListener("click", () => { stop(); step = 0; draw(); });
+      el.querySelector("[data-s='play']").addEventListener("click", () => {
+        if (timer) { stop(); draw(); return; }
+        if (step >= states.length - 1) step = 0;
+        timer = setInterval(() => {
+          if (!el.isConnected) { stop(); return; }
+          step++;
+          if (step >= states.length - 1) { step = states.length - 1; stop(); }
+          draw();
+        }, 700);
+      });
+    };
+    draw();
+  };
+
+  // 44. CO: INTERACTIVE LAGRANGE MULTIPLIER TANGENT CONTOUR
+  V.co_lagrange = (el) => {
+    let c = 4.0;
+    const draw = () => {
+      // Minimize f(x,y) = x^2 + y^2 s.t. x + y = c  => optimal x*=y*=c/2, f*=c^2/2
+      const cx = 260, cy = 110, sc = 22;
+      const xo = c / 2, yo = c / 2;
+      const rOpt = Math.hypot(xo, yo) * sc;
+      const rings = [0.6, 1.0, 1.4, 1.8].map((k) => `<circle cx="${cx}" cy="${cy}" r="${(rOpt*k).toFixed(1)}" fill="none" stroke="${C.pri}" stroke-width="${k===1?2.3:1.2}" opacity="${k===1?0.95:0.35}"/>`).join("");
+      const x1 = cx + (-2) * sc, y1 = cy - (c - (-2)) * sc;
+      const x2 = cx + (c + 2) * sc, y2 = cy - (-2) * sc;
+      const ox = cx + xo * sc, oy = cy - yo * sc;
+      const svg = svgWrap(520, 185, `
+        <line x1="90" y1="${cy}" x2="430" y2="${cy}" stroke="${C.brd}"/>
+        <line x1="${cx}" y1="20" x2="${cx}" y2="170" stroke="${C.brd}"/>
+        ${rings}
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.sec}" stroke-width="2.5"/>
+        <circle cx="${ox}" cy="${oy}" r="5.5" fill="${C.ok}" stroke="#fff" stroke-width="1.5"/>
+        <line x1="${ox}" y1="${oy}" x2="${ox+24}" y2="${oy-24}" stroke="${C.ok}" stroke-width="2.4"/>
+        <text x="20" y="20" font-size="11.5" font-weight="700" fill="${C.pri}">min x²+y² s.t. x+y=${c.toFixed(1)} → (${xo.toFixed(1)}, ${yo.toFixed(1)}), f*=${(c*c/2).toFixed(1)}</text>
+        <text x="20" y="38" font-size="10.5" fill="${C.ok}">At tangency: ∇f = λ∇g (parallel arrows, λ=${c.toFixed(1)})!</text>
+      `, "Lagrange Multipliers");
+      el.innerHTML = `<div class="viz-canvas">${svg}</div><div class="viz-controls"><label>Constraint c (x+y=c): <b>${c.toFixed(1)}</b> <input type="range" min="15" max="55" step="5" value="${Math.round(c*10)}" data-k="c"/></label></div>`;
+      el.querySelector("input").addEventListener("input", (e) => { c = Number(e.target.value) / 10; draw(); });
+    };
+    draw();
+  };
+
+  const CATALOG = [
+    ["bayes_tree", "PS", "Bayes Area & Base-Rate Diagram"],
+    ["counting_perm", "PS", "Counting & Stars-and-Bars"],
+    ["dist_plot", "PS", "PDF / PMF Live Distribution Plot"],
+    ["cov_corr", "PS", "Covariance & Correlation Scatter"],
+    ["clt_sim", "PS", "Central Limit Theorem Simulator"],
+    ["hyp_test", "PS", "Hypothesis Test α / β / Power"],
+    ["la_transform", "LA", "2D Linear Transform & Eigenvectors"],
+    ["la_proj", "LA", "Orthogonal Projection & Error"],
+    ["la_svd", "LA", "SVD Stretch-Rotate Geometry"],
+    ["la_quad", "LA", "Quadratic Forms (PD/PSD/Saddle)"],
+    ["la_subspaces", "LA", "Four Fundamental Subspaces"],
+    ["co_taylor", "CO", "Taylor Series Overlay"],
+    ["co_gd", "CO", "Animated Gradient Descent (η < 2/L)"],
+    ["co_continuity", "CO", "Continuity vs Differentiability"],
+    ["co_lagrange", "CO", "Lagrange Multiplier Tangency (NEW)"],
+    ["ds_linear", "PDSA", "Stack / Queue / Linked List"],
+    ["ds_tree_heap", "PDSA", "Min-Heap Array ↔ Tree"],
+    ["algo_sort", "PDSA", "Animated Sorting Stepper"],
+    ["algo_graph", "PDSA", "BFS / DFS / Dijkstra Graph"],
+    ["db_er_star", "DBMS", "ER Diagram & Star Schema"],
+    ["db_bplus", "DBMS", "B+ Tree Block Structure"],
+    ["db_olap", "DBMS", "OLAP 3D Data Cube"],
+    ["db_norm", "DBMS", "Feature Scaling Outlier Effect"],
+    ["ml_lasso_ridge", "ML", "L1 Lasso vs L2 Ridge Geometry"],
+    ["ml_sigmoid", "ML", "Sigmoid & Derivative Curve"],
+    ["ml_svm", "ML", "SVM Margin & Support Vectors"],
+    ["ml_impurity", "ML", "Entropy / Gini / Class Error"],
+    ["ml_bias_var", "ML", "Bias–Variance U-Curve"],
+    ["ml_pca_kmeans", "ML", "Interactive PCA Projection Axis"],
+    ["ml_mlp", "ML", "MLP Architecture & Params"],
+    ["ml_roc", "ML", "ROC & Confusion Threshold (NEW)"],
+    ["ml_kmeans_anim", "ML", "Animated k-Means Lloyd (NEW)"],
+    ["ai_ab_tree", "AI", "3-Ply Alpha-Beta Pruning Tree"],
+    ["ai_dsep", "AI", "Bayes-Ball d-Separation Lab"],
+    ["ga_spatial", "GA", "Painted Cube & Clock Angle"],
+    ["ga_venn", "GA", "Interactive 2-Set Venn Diagram"],
+    ["ga_speed", "GA", "Animated Train Relative Speed"],
+    ["ga_pie", "GA", "Pie Chart % ↔ ° Converter"],
+    ["ga_calendar", "GA", "Calendar Leap & Odd-Day Lab"],
+    ["ga_work_pipes", "GA", "Animated LCM Tank & Leak (NEW)"],
+    ["ga_alligation", "GA", "Alligation Balance Beam (NEW)"],
+    ["ga_cube_net", "GA", "Interactive Cube Net Finder (NEW)"],
+    ["ga_boats", "GA", "Animated Boats & Streams (NEW)"],
+    ["ga_cisi", "GA", "CI vs SI Compounding Gap (NEW)"],
+  ];
+
   function mount(container, spec) {
     if (!container || !spec) return;
     const fn = V[spec.kind];
@@ -1217,5 +1592,5 @@ window.GATE_VISUALS = (function () {
     }
   }
 
-  return { mount, kinds: Object.keys(V) };
+  return { mount, kinds: Object.keys(V), catalog: CATALOG };
 })();

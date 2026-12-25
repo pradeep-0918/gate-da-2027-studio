@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v5 — Live Exam Center, 1,000 Predictable Qs, Visual Atlas & 10K Bank
+# GATE DA 2027 Studio v6 — PYQ Hardness Report, 44 Interactive Visuals, Analogy Graph & Live Exam Center
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,26 +14,26 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v5)
-- **Visual Concept Atlas (103 Official Syllabus Topics · 1,200+ Examples):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
+## Key Features (v6)
+- **Official 2024–2026 PYQ Hardness Report & Comparison Lab:** Exact breakdown of all **195 official questions** (`IISc 2024: 6.8/10 Moderate`, `IITR 2025: 8.1/10 MSQ-Heavy`, `IITG 2026: 8.9/10 Hard & NAT-Heavy`), Big-4 surge (`67.1% → 68.2% → 78.8%`), UR cutoff drop (`37.1 → 29.0 → 26.4`), animated inline SVG charts, cross-disciplinary summary (`16Q / 24M`), and an **honest side-by-side comparison** of Official PYQs vs our studio banks.
+- **Interactive Visual Lab (`44 Live Simulators`):** Dedicated gallery filtered across all 8 sections (`PS, LA, CO, PDSA, DBMS, ML, AI, GA`), including **8 brand-new v6 animated/interactive simulators**: `LCM Tank & Leak`, `Alligation Balance Beam`, `Interactive Cube Net Finder`, `Animated Boats & Streams`, `CI vs SI Compounding Gap`, `ROC & Confusion Threshold`, `Animated k-Means Lloyd`, and `Lagrange Multiplier Tangency`.
+- **Visual Concept Atlas (103 Official Syllabus Topics · 1,200+ Examples · Concept Knowledge Graph):** 1-to-1 coverage of the official GATE 2027 DA & GA syllabi (`PS 19, LA 15, CO 6, PDSA 15, DBMS 14, ML 16, AI 8, GA 10`), complete with:
   - **EN | Tanglish | Both** global explanation mode toggle
+  - **Everyday Visual Analogies + Tanglish Hooks**, **Mindset Flips** (`"Don't think X → Think Y"`), and **309+ clickable cross-topic Knowledge Graph links** (`data/atlas_v6/*.js`)
   - Deep key points, proofs, advanced exam-hall mastery notes, career/interview relevance, anti-error checklists & one-line exam formula cards
-  - 4 graded worked examples + **5 variation-matched solved examples (`+515` new in v5!)** + 2–3 real-time industry/everyday applications per topic
-  - Structured **Question Types & Variations** matrix + exam angles, shortcuts, and traps
-  - **36 interactive inline SVG visualizers** (Bayes Area, L1 Lasso vs L2 Ridge, Bayes-Ball d-separation, Animated Gradient Descent & Sorting, Animated Train Relative Speed, Interactive Venn, Pie `% ↔ °`, Calendar Leap Inspector, and more)
+  - 4 graded worked examples + **5 variation-matched solved examples (`+515`)** + 2–3 real-time industry/everyday applications per topic
   - Dedicated **10-question Concept Quiz** per topic (**1,030 unique verified Qs**)
 - **Real GATE DA Live Exam Center (`TCS-iON Simulator`):**
   - Pre-exam **official instructions & declaration screen** (editable candidate name, marking rules, 5-state palette legend)
   - **6 completely disjoint full-length `65Q / 100M / 180 min` Live Papers** (`Flagship Predicted 2027` + **`Set A, B, C, D, E`**) + fresh random 65Q generator + `30Q` sprint & `15Q` GA speed test
   - Per-question live timer, debounced NAT auto-save, Pause/Resume, Fullscreen, **Question Paper View modal**, inline virtual calculator, **inline SVG Section Score Chart**, printable scorecard, attempt history & Feb 14 Actual Match Tracker
 - **Separate 1,000 Trend-Based Predictable Questions Pool** (`data/predicted_1000.js`, lazy-loaded, **zero overlap** with the 10K bank!): weighted to 2024–2026 patterns (`PS 190, PDSA 150, ML 150, DBMS 140, LA 100, AI 70, CO 50, GA 150`)
-- **General Aptitude Master Lab v5 (`15M Fixed`):**
-  - Printable **16-section GA Formula Sheet**
-  - **52 recurring GA Patterns & Variations** (Quant, Analytical, Spatial, Verbal) with Tanglish hooks and inline interactive visualizers
-  - **450 verified bespoke GA MCQ/MSQ/NAT questions** with instant grading & shortcuts
-- **Master Formula Sheet (Printable)** & **103 1-Minute Revision Cards** with optional Tanglish hooks
-- **10,000-Question Practice Arena:** Lazy-loaded per section (`1,250 × 8` in `data/bank/*.js`) — **800 curated editorial questions** + **9,200 solver-verified parametric drill problems**
-- **Reliability & Continuous Monitoring (v5):** Built-in privacy-respecting client-side error boundary & **Health Diagnostics** modal (`assets/monitor.js`), `?v=5` cache-busting, responsive mobile tables, and a daily **GitHub Actions CI & Live HTTP 200 Uptime Monitor** (`.github/workflows/site-monitor.yml`)
+- **General Aptitude Master Lab v6 (`15M Fixed`):**
+  - Printable **18-section GA Formula Sheet** (+Speed/Boats/Trains/Pipes Quick Table & Verbal Confusables/Roots)
+  - **52 recurring GA Patterns & Variations** (Quant, Analytical, Spatial, Verbal) with Tanglish hooks wired to the new animated GA visualizers
+  - **550 verified bespoke GA MCQ/MSQ/NAT questions** (heavily expanded Verbal, MSQ, DI, Spatial & Logic!)
+  - Dedicated **`4. Animated Visual Sims (10)`** interactive tab inside GA Master Lab
+- **UI/UX Polish & Reliability (v6):** **`Ctrl+K` / `Cmd+K` Command Palette** jumping across all 12 views, 103 topics, 52 GA patterns & 44 simulators; reading-progress bar; floating Back-to-Top pill; smooth entrance/bar animations (`prefers-reduced-motion` safe); privacy-respecting client-side **Health Diagnostics** modal (`assets/monitor.js`); `?v=6` cache-busting; and a daily **GitHub Actions CI & Live HTTP 200 Uptime Monitor** (`.github/workflows/site-monitor.yml`)
 
 ## Transparency & Disclaimers
 - The **10,000-question bank** transparently separates **800 curated editorial questions** from **9,200 solver-verified parametric drill problems** (filterable via the `Origin` dropdown).

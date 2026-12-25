@@ -83,8 +83,8 @@ for (const f of ['assets/app.js', 'assets/monitor.js', 'assets/visuals.js']) {
   if (/\beval\s*\(/.test(noC)) { console.error('ERROR: eval() in', f); process.exit(1); }
 }
 
-// Render every single view inside app.js!
-const navBtns = ['dashboard', 'atlas', 'revision', 'ga_lab', 'formulas', 'notes', 'practice', 'predicted', 'mock', 'roadmap'].map(v => {
+// Render every single view inside app.js (12 views in v6!)
+const navBtns = ['dashboard', 'pyq_report', 'visual_lab', 'atlas', 'revision', 'ga_lab', 'formulas', 'notes', 'practice', 'predicted', 'mock', 'roadmap'].map(v => {
   const b = mkNode('button'); b.dataset.view = v; return b;
 });
 const langBtns = ['en', 'tanglish', 'both'].map(l => {

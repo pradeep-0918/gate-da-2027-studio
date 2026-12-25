@@ -16,6 +16,8 @@
   const ATLAS_PARTS = window.GATE_ATLAS_PARTS || {};
   const ATLAS_DEEP = window.GATE_ATLAS_DEEP || {};
   const ATLAS_EXTRA = window.GATE_ATLAS_EXTRA || {};
+  const ATLAS_V6 = window.GATE_ATLAS_V6 || {};
+  const PYQ_REPORT = window.GATE_PYQ_REPORT || { meta: {}, years: [], subjectMatrix: [], crossDisciplinarySummary: [], comparisonMatrix: [] };
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
@@ -114,7 +116,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=5`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=6`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -251,6 +253,11 @@
   let liveHubTab = "papers"; // papers | browse1k
   let pr1kSec = "ALL", pr1kType = "ALL", pr1kMarks = "ALL", pr1kSearch = "", pr1kPage = 0, pr1kDraft = {};
   let predNatSaveTimer = null;
+  // v6 PYQ Hardness Report, Visual Lab & Command Palette state
+  let pyqTab = "overview";
+  let vizCat = "ALL", vizSearch = "";
+  let vizOpenMap = { ga_work_pipes: true, ga_alligation: true, ml_roc: true, ml_kmeans_anim: true };
+  let cmdActiveIdx = 0, cmdItems = [];
 
   function loadPred1000() {
     if (PRED_1000.length >= 1000) return Promise.resolve(true);
@@ -264,7 +271,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=5";
+      sc.src = "data/predicted_1000.js?v=6";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -460,6 +467,8 @@
     if (nb) nb.textContent = `${st.masteredNotes}/${st.totalNotes}`;
     const ab = $("#navAtlasBadge");
     if (ab) ab.textContent = `${Object.values(state.atlasMastered || {}).filter(Boolean).length}/${ATLAS_TOPICS.length}`;
+    const vb = $("#navVizBadge");
+    if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 44}`;
     const rvb = $("#navRevBadge");
     if (rvb) rvb.textContent = `${ATLAS_TOPICS.length}`;
     const gab = $("#navGaBadge");
@@ -576,6 +585,8 @@
   function render() {
     const main = $("#mainView");
     if (currentView === "dashboard") renderDashboard(main);
+    else if (currentView === "pyq_report") renderPyqReport(main);
+    else if (currentView === "visual_lab") renderVisualLab(main);
     else if (currentView === "atlas") renderAtlas(main);
     else if (currentView === "revision") renderRevision(main);
     else if (currentView === "ga_lab") renderGaLab(main);
@@ -585,7 +596,13 @@
     else if (currentView === "predicted") renderPredicted(main);
     else if (currentView === "mock") renderMock(main);
     else if (currentView === "roadmap") renderRoadmap(main);
+    if (main && main.classList) {
+      main.classList.remove("view-enter");
+      if (typeof main.offsetWidth === "number") void main.offsetWidth;
+      main.classList.add("view-enter");
+    }
     typesetMath(main);
+    updateReadProgress();
   }
 
   // ========================================================================
@@ -644,8 +661,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v5)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>10,000</strong> bank + <strong>1,000</strong> Predictable Qs · <strong>Real Live Exam Center</strong> (6 full papers) · <strong>103</strong> Deep Topics (1,200+ examples) · GA Master Lab (16 FS · 52P · 450 Qs)</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v6)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>2024–26 PYQ Hardness Report</strong> · <strong>44 Interactive Visuals</strong> · <strong>103 Analogy Graph Topics</strong> · GA Lab (<strong>18 FS · 52P · 550 Qs</strong>) · <strong>10K + 1K</strong> Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -690,11 +707,12 @@
             <p class="hero-desc" style="margin-top:8px;">Exact IIT Madras layout (<code style="background:rgba(255,255,255,.15);padding:1px 5px;border-radius:4px;">Q.1–10 GA</code>, <code style="background:rgba(255,255,255,.15);padding:1px 5px;border-radius:4px;">Q.11–35 1M</code>, <code style="background:rgba(255,255,255,.15);padding:1px 5px;border-radius:4px;">Q.36–65 2M</code>), TCS-iON 5-state palette, real negative marking, trend rationales, and a post-exam <strong>Feb 14 Actual Match Tracker</strong>. Current status: <strong>${escHtml(predStatus)}</strong></p>
           </div>
           <div class="hero-actions">
-            <button class="btn hero-btn-light" id="openAtlasHeroBtn">Visual Atlas + Tanglish (103) →</button>
-            <button class="btn hero-btn-outline" id="openGaHeroBtn">GA Master Lab (32P+)</button>
-            <button class="btn hero-btn-outline" id="openFormulasHeroBtn">Master Formula Sheet</button>
-            <button class="btn hero-btn-outline" id="openPredBtn">Predicted 2027 (65Q)</button>
-            <button class="btn hero-btn-outline" id="openRevHeroBtn">Revision Cards</button>
+            <button class="btn hero-btn-light" id="openPyqHeroBtn">PYQ Hardness (24–26) →</button>
+            <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (44 Sims)</button>
+            <button class="btn hero-btn-outline" id="openAtlasHeroBtn">Visual Atlas + Tanglish (103)</button>
+            <button class="btn hero-btn-outline" id="openGaHeroBtn">GA Lab (18 FS · 550Q)</button>
+            <button class="btn hero-btn-outline" id="openPredBtn">Live Exam Center (6 Sets)</button>
+            <button class="btn hero-btn-outline" id="openFormulasHeroBtn">Formula Sheet</button>
             <button class="btn hero-btn-outline" id="openRoadmapBtn">51-Day Roadmap</button>
           </div>
         </div>
@@ -748,10 +766,11 @@
     $$("[data-focus-note]", root).forEach((el) =>
       el.addEventListener("click", () => navigate("notes", { noteId: el.dataset.focusNote }))
     );
+    $("#openPyqHeroBtn").addEventListener("click", () => navigate("pyq_report"));
+    $("#openVizHeroBtn").addEventListener("click", () => navigate("visual_lab"));
     $("#openAtlasHeroBtn").addEventListener("click", () => navigate("atlas"));
     $("#openGaHeroBtn").addEventListener("click", () => navigate("ga_lab"));
     $("#openFormulasHeroBtn").addEventListener("click", () => navigate("formulas"));
-    $("#openRevHeroBtn").addEventListener("click", () => navigate("revision"));
     $("#openPredBtn").addEventListener("click", () => navigate("predicted"));
     $("#openRoadmapBtn").addEventListener("click", () => navigate("roadmap"));
     const pb = $("#preloadAllBtn");
@@ -827,15 +846,27 @@
     const cqRight = cqDone.filter((q) => state.cqAttempts[q.id].correct);
     const deep = ATLAS_DEEP[active.id] || {};
     const extra = ATLAS_EXTRA[active.id] || {};
+    const v6 = ATLAS_V6[active.id] || {};
     const lm = state.langMode || "both";
     const rtList = deep.realTime || [];
     const varExList = extra.varExamples || [];
     const varList = deep.variations || [];
     const totalExCnt = (active.examples || []).length + varExList.length + rtList.length;
+    const connLinks = (v6.connectsTo || []).map((id) => ATLAS_BY_ID.get(id)).filter(Boolean);
 
     let tabBody = "";
     if (atlasTab === "tutor") {
       tabBody = `
+        ${v6.analogy ? `
+          <section class="analogy-box">
+            <div class="block-hdr"><span>Everyday Visual Analogy (v6 Mental Model)</span><span class="chip chip-primary" style="font-size:10px;">Remember Forever</span></div>
+            ${lm !== "tanglish" ? `<p>${renderInline(v6.analogy)}</p>` : ""}
+            ${lm !== "en" && v6.tanglishAnalogy ? `<div class="analogy-tanglish"><strong>Tanglish Hook:</strong> ${renderInline(v6.tanglishAnalogy)}</div>` : ""}
+          </section>` : ""}
+        ${v6.commonMistakeFix ? `
+          <div class="mistake-fix-box">
+            <strong>Mindset Flip (Exam-Hall Save):</strong> ${renderInline(v6.commonMistakeFix)}
+          </div>` : ""}
         ${lm !== "en" && deep.tanglish ? `
           <section class="tanglish-box">
             <div class="block-hdr"><span>Tanglish Intuition (Simple Explanation)</span><span class="chip chip-tertiary" style="font-size:10px;">EN | Tanglish | Both</span></div>
@@ -999,7 +1030,7 @@
       <div class="page-head">
         <div>
           <h1>Visual Concept Atlas (103 Syllabus Topics)</h1>
-          <div class="page-sub">1-to-1 coverage of the official GATE 2027 DA &amp; GA IIT Madras PDFs · Interactive Visuals · 412 Examples · 1,030 Topic Qs</div>
+          <div class="page-sub">1-to-1 coverage of official GATE 2027 DA &amp; GA PDFs · Everyday Analogies &amp; Concept Graph · 44 Interactive Visuals · 1,200+ Examples · 1,030 Topic Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="jumpRevModeBtn">1-Min Revision Grid</button>
@@ -1051,6 +1082,12 @@
 
             ${tabBody}
 
+            ${connLinks.length ? `
+              <div class="connect-chips">
+                <strong style="font-size:12px;color:var(--text-muted);">Connected Concepts Graph:</strong>
+                ${connLinks.map((ct) => `<button class="connect-chip" type="button" data-connto="${ct.id}"><span>${ct.code}</span> · ${escHtml(ct.title.split(":")[0].slice(0, 32))} →</button>`).join("")}
+              </div>` : ""}
+
             <div style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border-subtle);">
               <button class="btn btn-sm" id="prevAtlasBtn" ${prevT ? "" : "disabled"}>← ${prevT ? escHtml(prevT.title.slice(0, 26)) : "Start"}</button>
               <button class="btn btn-sm btn-primary" id="nextAtlasBtn" ${nextT ? "" : "disabled"}>${nextT ? escHtml(nextT.title.slice(0, 26)) : "End"} →</button>
@@ -1067,6 +1104,9 @@
 
     $$("[data-tid]", root).forEach((b) => b.addEventListener("click", () => {
       state.lastAtlasId = b.dataset.tid; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0);
+    }));
+    $$("[data-connto]", root).forEach((b) => b.addEventListener("click", () => {
+      state.lastAtlasId = b.dataset.connto; atlasTab = "tutor"; saveState(); render(); window.scrollTo(0, 0);
     }));
     $("#atlasSearchInp").addEventListener("input", (e) => {
       atlasSearch = e.target.value;
@@ -1255,9 +1295,9 @@
           <div class="cat-pills" style="margin:0;">
             ${["ALL", "Quant", "Analytical", "Spatial", "Verbal"].map((c) => `<button class="cat-pill ${gaPatCat === c ? "active" : ""}" data-gpcat="${c}">${c}</button>`).join("")}
           </div>
-          <input type="search" class="input" id="gaPatSearchInp" placeholder="Search 32 patterns..." value="${escHtml(gaPatSearch)}" style="width:240px;" />
+          <input type="search" class="input" id="gaPatSearchInp" placeholder="Search ${pats.length} patterns..." value="${escHtml(gaPatSearch)}" style="width:240px;" />
         </div>
-        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">Showing <strong>${shownPats.length} / ${pats.length}</strong> recurring GATE GA patterns with variations, Tanglish hooks &amp; live visualizers (Trains, Venn, Pie, Calendar, Cubes, Clocks!):</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">Showing <strong>${shownPats.length} / ${pats.length}</strong> recurring GATE GA patterns with variations, Tanglish hooks &amp; live visualizers (Pipes, Alligation, Boats, CI/SI, Cube Nets, Trains, Venn, Pie, Calendar!):</div>
         <div class="ga-pat-grid">
           ${shownPats.map((p) => {
             const open = !!gaOpenViz[p.id];
@@ -1276,6 +1316,21 @@
                 ${open && p.viz ? `<div class="ga-pat-viz-slot" id="gaviz-${p.id}"></div>` : ""}
               </div>`;
           }).join("")}
+        </div>
+      `;
+    } else if (gaLabTab === "sims") {
+      const gaSims = ((window.GATE_VISUALS || {}).catalog || []).filter((x) => x[1] === "GA");
+      tabHtml = `
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Interact directly with all <strong>${gaSims.length} animated General Aptitude simulators</strong> — drag sliders, toggle nets, and hit Play to build instant exam-hall intuition!</div>
+        <div class="viz-gallery-grid">
+          ${gaSims.map(([kind, _sec, lbl]) => `
+            <div class="viz-gal-card ${lbl.includes("(NEW)") ? "is-new" : ""}">
+              <div class="viz-gal-head">
+                <h3>${escHtml(lbl.replace(" (NEW)", ""))}</h3>
+                ${lbl.includes("(NEW)") ? `<span class="chip chip-secondary" style="font-size:10px;">NEW v6</span>` : `<span class="chip chip-primary chip-mono" style="font-size:10px;">GA SIM</span>`}
+              </div>
+              <div id="gasim-${kind}"></div>
+            </div>`).join("")}
         </div>
       `;
     } else {
@@ -1362,17 +1417,25 @@
         <button class="atlas-tab ${gaLabTab === "formulas" ? "active" : ""}" data-gltab="formulas">1. GA Formula Sheet (${fsCats.length})</button>
         <button class="atlas-tab ${gaLabTab === "patterns" ? "active" : ""}" data-gltab="patterns">2. Patterns &amp; Variations (${pats.length})</button>
         <button class="atlas-tab ${gaLabTab === "drill" ? "active" : ""}" data-gltab="drill">3. Extra GA Drill (${eqs.length} Qs)</button>
+        <button class="atlas-tab ${gaLabTab === "sims" ? "active" : ""}" data-gltab="sims">4. Animated Visual Sims (10)</button>
       </div>
       ${tabHtml}
     `;
 
-    // Mount inline visualizers for expanded GA pattern cards
+    // Mount inline visualizers for expanded GA pattern cards or Sims tab
     if (gaLabTab === "patterns" && window.GATE_VISUALS) {
       for (const p of pats) {
         if (gaOpenViz[p.id] && p.viz) {
           const el = $(`#gaviz-${p.id}`, root);
           if (el) window.GATE_VISUALS.mount(el, { kind: p.viz });
         }
+      }
+    }
+    if (gaLabTab === "sims" && window.GATE_VISUALS) {
+      const gaSims = (window.GATE_VISUALS.catalog || []).filter((x) => x[1] === "GA");
+      for (const [kind] of gaSims) {
+        const el = $(`#gasim-${kind}`, root);
+        if (el) window.GATE_VISUALS.mount(el, { kind });
       }
     }
 
@@ -1395,6 +1458,8 @@
       $$("[data-gpviz]", root).forEach((b) => b.addEventListener("click", () => {
         const pid = b.dataset.gpviz; gaOpenViz[pid] = !gaOpenViz[pid]; render();
       }));
+    } else if (gaLabTab === "sims") {
+      // Sims mounted live inline above
     } else {
       $$("[data-gdcat]", root).forEach((b) => b.addEventListener("click", () => { gaDrillCat = b.dataset.gdcat; render(); }));
       $("#gaDrillTypeSel").addEventListener("change", (e) => { gaDrillType = e.target.value; render(); });
@@ -1483,7 +1548,7 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Master Formula Sheet (All 8 Sections · 103 Topics + 11 GA Packs)</h1>
+          <h1>Master Formula Sheet (All 8 Sections · 103 Topics + ${gaFsCats.length} GA Packs)</h1>
           <div class="page-sub">One-stop printable exam-eve desk reference covering every core concept and General Aptitude shortcut</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1507,6 +1572,395 @@
       const inp = $("#fsSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
     });
     $$("[data-fsopen]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.fsopen, tab: "tutor" })));
+  }
+
+  // ========================================================================
+  // VIEW 1F (v6): OFFICIAL 2024–2026 PYQ HARDNESS REPORT & COMPARISON
+  // ========================================================================
+  function renderPyqReport(root) {
+    const years = PYQ_REPORT.years || [];
+    const matrix = PYQ_REPORT.subjectMatrix || [];
+    const cross = PYQ_REPORT.crossDisciplinarySummary || [];
+    const comp = PYQ_REPORT.comparisonMatrix || [];
+    const meta = PYQ_REPORT.meta || {};
+
+    const groupedBarsSvg = () => {
+      const coreRows = matrix.filter((r) => r.code !== "GA");
+      const maxM = 24;
+      const bw = 16, gap = 3, groupW = bw * 3 + gap * 2 + 24;
+      const W = 56 + coreRows.length * groupW;
+      const H = 205;
+      const baseY = 165, chartH = 128;
+      const yOf = (v) => baseY - (v / maxM) * chartH;
+      const grid = [0, 5, 10, 15, 20].map((v) =>
+        `<line x1="42" y1="${yOf(v)}" x2="${W-16}" y2="${yOf(v)}" stroke="var(--border-subtle)" stroke-dasharray="${v ? "3,3" : ""}"/>
+         <text x="36" y="${yOf(v)+4}" text-anchor="end" font-size="10" fill="var(--text-faint)">${v}M</text>`
+      ).join("");
+      const bars = coreRows.map((r, i) => {
+        const x0 = 56 + i * groupW;
+        const cols = [["y24", "var(--primary)", r.y24], ["y25", "var(--warning)", r.y25], ["y26", "var(--secondary)", r.y26]];
+        return cols.map(([, col, val], j) => {
+          const x = x0 + j * (bw + gap);
+          const bh = Math.max(2, (val / maxM) * chartH);
+          return `<rect class="svg-bar-anim" style="animation-delay:${(i*45+j*25)}ms" x="${x}" y="${baseY - bh}" width="${bw}" height="${bh}" rx="3" fill="${col}"/>
+                  <text x="${x + bw/2}" y="${baseY - bh - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">${val}</text>`;
+        }).join("") + `<text x="${x0 + (bw*3+gap*2)/2}" y="${baseY + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${r.code}</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:780px;height:auto;display:block;margin:0 auto;" role="img" aria-label="2024 to 2026 marks comparison bar chart">${grid}${bars}</svg>
+        <div class="pyq-legend" style="justify-content:center;">
+          <span><i class="pyq-swatch" style="background:var(--primary);"></i>2024 IISc (Moderate)</span>
+          <span><i class="pyq-swatch" style="background:var(--warning);"></i>2025 IITR (MSQ-Heavy)</span>
+          <span><i class="pyq-swatch" style="background:var(--secondary);"></i>2026 IITG (Hard / NAT-Heavy)</span>
+        </div>`;
+    };
+
+    const cutoffSvg = () => {
+      const W = 540, H = 178, baseY = 142, chartH = 105;
+      const xPts = [110, 270, 430];
+      const yCut = (v) => baseY - (v / 100) * chartH;
+      const linePath = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${xPts[i]},${yCut(v).toFixed(1)}`).join(" ");
+      const airPts = years.map((y) => y.air1);
+      const urPts = years.map((y) => y.urCutoff);
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto;" role="img" aria-label="AIR-1 score vs UR qualifying cutoff 2024 to 2026">
+        ${[0,25,50,75,100].map((v) => `<line x1="56" y1="${yCut(v)}" x2="490" y2="${yCut(v)}" stroke="var(--border-subtle)" stroke-dasharray="${v ? "3,3" : ""}"/><text x="48" y="${yCut(v)+4}" text-anchor="end" font-size="10" fill="var(--text-faint)">${v}</text>`).join("")}
+        <path d="${linePath(airPts)}" fill="none" stroke="var(--success)" stroke-width="2.6"/>
+        <path d="${linePath(urPts)}" fill="none" stroke="var(--error)" stroke-width="2.6"/>
+        ${years.map((y, i) => `
+          <circle cx="${xPts[i]}" cy="${yCut(y.air1)}" r="5" fill="var(--success)"/>
+          <text x="${xPts[i]}" y="${yCut(y.air1)-9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)">AIR-1: ${y.air1}</text>
+          <circle cx="${xPts[i]}" cy="${yCut(y.urCutoff)}" r="5" fill="var(--error)"/>
+          <text x="${xPts[i]}" y="${yCut(y.urCutoff)+16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--error)">UR: ${y.urCutoff}</text>
+          <text x="${xPts[i]}" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${y.year} (${(y.appeared/1000).toFixed(1)}k)</text>
+        `).join("")}
+      </svg>`;
+    };
+
+    const typeStackSvg = () => {
+      const rows = [
+        ...years.map((y) => ({ lbl: `${y.year} Official (85M)`, mcq: y.coreTypes.MCQ[1], msq: y.coreTypes.MSQ[1], nat: y.coreTypes.NAT[1] })),
+        { lbl: "2027 Flagship (85M)", mcq: 34, msq: 22, nat: 29 }
+      ];
+      const W = 540, rowH = 34, startX = 152, barW = 340;
+      const svgRows = rows.map((r, i) => {
+        const y = 18 + i * rowH;
+        const tot = r.mcq + r.msq + r.nat;
+        const w1 = (r.mcq / tot) * barW, w2 = (r.msq / tot) * barW, w3 = (r.nat / tot) * barW;
+        return `<text x="142" y="${y + 15}" text-anchor="end" font-size="11" font-weight="600" fill="var(--text)">${r.lbl}</text>
+          <rect x="${startX}" y="${y}" width="${w1.toFixed(1)}" height="21" rx="3" fill="var(--primary)"/>
+          <rect x="${(startX+w1).toFixed(1)}" y="${y}" width="${w2.toFixed(1)}" height="21" fill="var(--warning)"/>
+          <rect x="${(startX+w1+w2).toFixed(1)}" y="${y}" width="${w3.toFixed(1)}" height="21" rx="3" fill="var(--success)"/>
+          <text x="${startX+w1/2}" y="${y+14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${r.mcq}M</text>
+          <text x="${startX+w1+w2/2}" y="${y+14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${r.msq}M</text>
+          <text x="${startX+w1+w2+w3/2}" y="${y+14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${r.nat}M</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 ${W} ${26 + rows.length * rowH}" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto;" role="img" aria-label="Core MCQ MSQ NAT mark share stacked bars">${svgRows}</svg>
+        <div class="pyq-legend" style="justify-content:center;">
+          <span><i class="pyq-swatch" style="background:var(--primary);"></i>MCQ (negative marking)</span>
+          <span><i class="pyq-swatch" style="background:var(--warning);"></i>MSQ (0 neg)</span>
+          <span><i class="pyq-swatch" style="background:var(--success);"></i>NAT (0 neg)</span>
+        </div>`;
+    };
+
+    const renderYearDetail = (y) => {
+      const hCls = y.hardnessScore < 7.2 ? "h-mod" : y.hardnessScore < 8.5 ? "h-mid" : "h-hard";
+      const hCol = y.hardnessScore < 7.2 ? "var(--success)" : y.hardnessScore < 8.5 ? "var(--warning)" : "var(--error)";
+      return `
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:22px;">GATE DA ${y.year} — ${escHtml(y.institute)}</h2>
+              <div class="page-sub">Topper: <strong>${escHtml(y.topper)}</strong> (${y.air1.toFixed(2)}/100) · Appeared: <strong>${y.appeared.toLocaleString()}</strong></div>
+            </div>
+            <span class="hardness-badge ${hCls}">${escHtml(y.hardnessLabel)} · ${y.hardnessScore}/10</span>
+          </div>
+          <div class="hardness-meter"><div class="hardness-meter-fill" style="width:${y.hardnessScore * 10}%;background:${hCol};"></div></div>
+          <div class="kpi-grid" style="margin-top:14px;">
+            <div class="kpi-card"><div class="kpi-label">UR Cutoff</div><div class="kpi-val">${y.urCutoff}</div><div class="kpi-note">OBC ${y.obcCutoff} · SC/ST ${y.scCutoff}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Big-4 Share</div><div class="kpi-val">${y.big4Pct}%</div><div class="kpi-note">${y.big4Marks} / 85M core</div></div>
+            <div class="kpi-card"><div class="kpi-label">Zero-Penalty</div><div class="kpi-val">${y.zeroPenaltyPct}%</div><div class="kpi-note">MSQ + NAT core marks</div></div>
+            <div class="kpi-card"><div class="kpi-label">Core Mix</div><div class="kpi-val" style="font-size:15px;">${y.coreTypes.MCQ[0]}/${y.coreTypes.MSQ[0]}/${y.coreTypes.NAT[0]}</div><div class="kpi-note">MCQ / MSQ / NAT Qs</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cross-Topic</div><div class="kpi-val">${y.crossDiscMarks}M</div><div class="kpi-note">multi-subject links</div></div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:14px;"><table class="data-table">
+            <thead><tr><th>Section</th><th>Marks</th><th>Questions</th><th>% of Paper</th></tr></thead>
+            <tbody>${["PS","PDSA","ML","DBMS","LA","AI","CO","GA"].map((c) => `<tr><td><strong>${c}</strong></td><td class="tabular">${y.secMarks[c]}M</td><td class="tabular">${y.secQs[c]} Qs</td><td class="tabular">${y.secMarks[c]}%</td></tr>`).join("")}</tbody>
+          </table></div>
+          <ul style="font-size:13.5px;line-height:1.62;margin:0 0 10px;padding-left:20px;">${y.highlights.map((h) => `<li>${escHtml(h)}</li>`).join("")}</ul>
+          <div class="career-box" style="margin-bottom:0;"><h4>AIR-1 Takeaway from ${y.year}</h4><p>${escHtml(y.takeaway)}</p></div>
+        </div>`;
+    };
+
+    let tabBody = "";
+    if (pyqTab === "overview") {
+      tabBody = `
+        <div class="pyq-year-grid">
+          ${years.map((y) => {
+            const hCls = y.hardnessScore < 7.2 ? "h-mod" : y.hardnessScore < 8.5 ? "h-mid" : "h-hard";
+            const hCol = y.hardnessScore < 7.2 ? "var(--success)" : y.hardnessScore < 8.5 ? "var(--warning)" : "var(--error)";
+            return `<div class="bench-card" style="border-top:3px solid ${hCol};cursor:pointer;" data-pyqjump="y${y.year}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-family:var(--font-display);font-size:16.5px;">${y.year} · ${escHtml(y.institute)}</strong>
+                <span class="hardness-badge ${hCls}">${y.hardnessScore}/10</span>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:${hCol};margin-top:4px;">${escHtml(y.hardnessLabel)}</div>
+              <div class="hardness-meter"><div class="hardness-meter-fill" style="width:${y.hardnessScore * 10}%;background:${hCol};"></div></div>
+              <div style="font-size:12.4px;color:var(--text-muted);margin-top:6px;">
+                UR Cutoff: <strong>${y.urCutoff}</strong> · AIR-1: <strong>${y.air1}</strong> · Big-4: <strong>${y.big4Pct}%</strong><br/>
+                Appeared: <strong>${y.appeared.toLocaleString()}</strong> · Zero-Penalty: <strong>${y.zeroPenaltyPct}%</strong>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="pyq-chart-card">
+          <h3 style="font-size:16.5px;margin-bottom:10px;">3-Year Core Subject Marks Shift (2024 → 2025 → 2026)</h3>
+          ${groupedBarsSvg()}
+        </div>
+        <div class="mock-grid">
+          <div class="pyq-chart-card" style="margin-bottom:0;">
+            <h3 style="font-size:16px;margin-bottom:10px;">AIR-1 Score vs UR Qualifying Cutoff</h3>
+            ${cutoffSvg()}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">UR cutoff fell <strong>−10.7 marks</strong> (37.1 → 26.4) while candidates rose <strong>+76.6%</strong> (39.2k → 69.2k).</div>
+          </div>
+          <div class="pyq-chart-card" style="margin-bottom:0;">
+            <h3 style="font-size:16px;margin-bottom:10px;">Core Question-Type Share (85M)</h3>
+            ${typeStackSvg()}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Zero-penalty MSQ+NAT reached <strong>60.0% (51/85M)</strong> in 2026 — skipping NATs destroys rank!</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="font-size:17px;margin-bottom:10px;">Complete 3-Year Official Weightage &amp; Type Matrix (195 Official Qs)</h3>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Sec</th><th>2024</th><th>2025</th><th>2026</th><th>3-Yr Total</th><th>Avg / Yr</th><th>Core %</th><th>MCQ (Q/M)</th><th>MSQ (Q/M)</th><th>NAT (Q/M)</th><th>Trend</th></tr></thead>
+            <tbody>${matrix.map((r) => `<tr>
+              <td><strong>${r.code}</strong></td>
+              <td class="tabular">${r.y24}M (${r.q24}Q)</td>
+              <td class="tabular">${r.y25}M (${r.q25}Q)</td>
+              <td class="tabular">${r.y26}M (${r.q26}Q)</td>
+              <td class="tabular"><strong>${r.totalM}M</strong></td>
+              <td class="tabular">${r.avgM.toFixed(1)}M</td>
+              <td class="tabular">${r.corePct ? r.corePct.toFixed(1) + "%" : "Fixed"}</td>
+              <td class="tabular">${r.mcq[0]}Q/${r.mcq[1]}M</td>
+              <td class="tabular">${r.msq[0]}Q/${r.msq[1]}M</td>
+              <td class="tabular">${r.nat[0]}Q/${r.nat[1]}M</td>
+              <td style="font-size:12px;">${escHtml(r.trend)}</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="font-size:16.5px;margin-bottom:8px;">Cross-Disciplinary Questions Trend (16 Qs / 24 Marks Total)</h3>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Year</th><th>Count</th><th>Marks</th><th>Representative Combinations</th></tr></thead>
+            <tbody>${cross.map((c) => `<tr><td class="tabular"><strong>${c.year}</strong></td><td class="tabular">${c.qs} Qs</td><td class="tabular">${c.marks}M</td><td>${escHtml(c.examples)}</td></tr>`).join("")}</tbody>
+          </table></div>
+        </div>`;
+    } else if (pyqTab === "y2024" || pyqTab === "y2025" || pyqTab === "y2026") {
+      const yObj = years.find((y) => `y${y.year}` === pyqTab) || years[0];
+      tabBody = renderYearDetail(yObj);
+    } else {
+      tabBody = `
+        <div class="card" style="margin-bottom:16px;">
+          <h2 style="font-size:20px;margin-bottom:6px;">Honest Comparison: Official PYQs vs GATE DA 2027 Studio Questions</h2>
+          <div class="page-sub" style="margin-bottom:12px;">Use each bank for what it actually excels at — never mistake speed drills for full multi-concept IIT novel wording!</div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Question Source</th><th>Volume</th><th>Question Style</th><th>Type Mix</th><th>Difficulty</th><th>Best Use</th><th>Honest Gap</th></tr></thead>
+            <tbody>${comp.map((c) => `<tr>
+              <td><strong>${escHtml(c.bank)}</strong></td>
+              <td class="chip-mono">${escHtml(c.count)}</td>
+              <td style="font-size:12.4px;">${escHtml(c.style)}</td>
+              <td style="font-size:12px;">${escHtml(c.typeMix)}</td>
+              <td class="chip-mono" style="font-size:11.5px;">${escHtml(c.difficulty)}</td>
+              <td style="font-size:12.4px;">${escHtml(c.bestUse)}</td>
+              <td style="font-size:12.2px;color:var(--secondary);">${escHtml(c.honestGap)}</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+          <div class="career-box" style="margin-top:14px;margin-bottom:0;">
+            <h4>Recommended AIR-1 Hybrid Workflow</h4>
+            <p>1. Learn intuition in <strong>Visual Atlas (103 topics)</strong> + <strong>Visual Lab (44 sims)</strong> → 2. Build muscle memory in <strong>10K Solver Drills &amp; GA 550 Qs</strong> → 3. Sharpen trap radar on <strong>800 Editorial Qs + Official 2024–2026 PDFs</strong> → 4. Test real stamina across <strong>Flagship + Sets A–E</strong> in the Live Exam Center!</p>
+          </div>
+        </div>`;
+    }
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>2024–2026 Official PYQ Hardness Report</h1>
+          <div class="page-sub">Data from 195 official questions (IISc 2024 · IITR 2025 · IITG 2026) · Transparent Difficulty Ratings · Our Qs vs PYQs</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="pyqGoLiveBtn">Attempt Live Exam Center →</button>
+          <button class="btn btn-sm" id="pyqPrintBtn">Print Report</button>
+        </div>
+      </div>
+      <div class="atlas-tabs">
+        ${[
+          ["overview", "Overview & Charts"],
+          ["y2024", "2024 IISc (6.8/10)"],
+          ["y2025", "2025 IITR (8.1/10)"],
+          ["y2026", "2026 IITG (8.9/10)"],
+          ["compare", "Our Qs vs PYQs"]
+        ].map(([k, lbl]) => `<button class="atlas-tab ${pyqTab === k ? "active" : ""}" data-pyqtab="${k}">${lbl}</button>`).join("")}
+      </div>
+      ${tabBody}
+      <div class="disclaimer-note">${escHtml(meta.caveat || "")}</div>
+    `;
+
+    $("#pyqGoLiveBtn").addEventListener("click", () => navigate("predicted"));
+    $("#pyqPrintBtn").addEventListener("click", () => window.print());
+    $$("[data-pyqtab]", root).forEach((b) => b.addEventListener("click", () => { pyqTab = b.dataset.pyqtab; render(); }));
+    $$("[data-pyqjump]", root).forEach((el) => el.addEventListener("click", () => { pyqTab = el.dataset.pyqjump; render(); window.scrollTo(0, 0); }));
+  }
+
+  // ========================================================================
+  // VIEW 1G (v6): INTERACTIVE VISUAL LAB GALLERY (44 LIVE SIMULATORS!)
+  // ========================================================================
+  function renderVisualLab(root) {
+    const catalog = (window.GATE_VISUALS && window.GATE_VISUALS.catalog) || [];
+    const sq = vizSearch.trim().toLowerCase();
+    const shown = catalog.filter(([kind, sec, lbl]) => {
+      if (vizCat !== "ALL" && sec !== vizCat) return false;
+      if (sq && !`${kind} ${sec} ${lbl}`.toLowerCase().includes(sq)) return false;
+      return true;
+    });
+    const newCnt = catalog.filter((x) => x[2].includes("(NEW)")).length;
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>Interactive Visual Lab (${catalog.length} Live Simulators)</h1>
+          <div class="page-sub">Drag sliders, toggle geometry, play step-by-step animations across all 8 GATE DA sections · <strong>${newCnt} brand-new v6 simulators!</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="search" class="input" id="vizSearchInp" placeholder="Search visuals (e.g., roc, pipe, cube)..." value="${escHtml(vizSearch)}" style="width:230px;" />
+          <button class="btn btn-sm" id="vizExpandAllBtn">Expand Shown</button>
+          <button class="btn btn-sm" id="vizCollapseAllBtn">Collapse All</button>
+        </div>
+      </div>
+      <div class="cat-pills">
+        ${["ALL", ...ATLAS_ORDER].map((c) => {
+          const cnt = c === "ALL" ? catalog.length : catalog.filter((x) => x[1] === c).length;
+          return `<button class="cat-pill ${vizCat === c ? "active" : ""}" data-vizcat="${c}">${c} (${cnt})</button>`;
+        }).join("")}
+      </div>
+      <div class="viz-gallery-grid">
+        ${shown.map(([kind, sec, lbl]) => {
+          const isOpen = !!vizOpenMap[kind];
+          const isNew = lbl.includes("(NEW)");
+          const cleanLbl = lbl.replace(" (NEW)", "");
+          return `
+            <div class="viz-gal-card ${isNew ? "is-new" : ""}">
+              <div class="viz-gal-head">
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="chip chip-primary chip-mono" style="font-size:10px;">${sec}</span>
+                  ${isNew ? `<span class="chip chip-secondary" style="font-size:10px;">NEW v6</span>` : ""}
+                </div>
+                <button class="btn btn-sm ${isOpen ? "btn-primary" : ""}" data-viztog="${kind}">${isOpen ? "Hide Sim" : "Launch Sim"}</button>
+              </div>
+              <h3>${escHtml(cleanLbl)}</h3>
+              ${isOpen ? `<div id="vlab-${kind}"></div>` : `<div style="font-size:12px;color:var(--text-faint);">Click <strong>Launch Sim</strong> to mount interactive SVG live inline.</div>`}
+            </div>`;
+        }).join("")}
+      </div>
+    `;
+
+    if (window.GATE_VISUALS) {
+      for (const [kind] of shown) {
+        if (vizOpenMap[kind]) {
+          const el = $(`#vlab-${kind}`, root);
+          if (el) window.GATE_VISUALS.mount(el, { kind });
+        }
+      }
+    }
+
+    $$("[data-vizcat]", root).forEach((b) => b.addEventListener("click", () => { vizCat = b.dataset.vizcat; render(); }));
+    $("#vizSearchInp").addEventListener("input", (e) => {
+      vizSearch = e.target.value; const pos = e.target.selectionStart; render();
+      const inp = $("#vizSearchInp"); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    });
+    $$("[data-viztog]", root).forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.viztog; vizOpenMap[k] = !vizOpenMap[k]; render();
+    }));
+    $("#vizExpandAllBtn").addEventListener("click", () => {
+      shown.forEach(([k]) => { vizOpenMap[k] = true; });
+      render();
+    });
+    $("#vizCollapseAllBtn").addEventListener("click", () => { vizOpenMap = {}; render(); });
+  }
+
+  // ========================================================================
+  // v6: CTRL+K COMMAND PALETTE, SCROLL PROGRESS & BACK-TO-TOP
+  // ========================================================================
+  function updateReadProgress() {
+    const bar = $("#readProgress");
+    const topBtn = $("#backToTop");
+    const y = Number(window.scrollY || 0);
+    if (topBtn) topBtn.hidden = y < 420;
+    if (!bar) return;
+    const h = (document.documentElement.scrollHeight || 1) - (window.innerHeight || 0);
+    const pct = h > 20 ? Math.min(100, Math.max(0, (y / h) * 100)) : 0;
+    bar.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  function buildCmdIndex(query) {
+    const q = (query || "").trim().toLowerCase();
+    const views = [
+      ["dashboard", "Study Dashboard", "View · KPIs & mastery overview"],
+      ["pyq_report", "PYQ Hardness Report (2024–2026)", "View · Charts, cutoffs & PYQ comparison"],
+      ["visual_lab", "Interactive Visual Lab (44 Sims)", "View · Live animations & sliders"],
+      ["atlas", "Visual Concept Atlas (103 Topics)", "View · Analogies, Tanglish & concept graph"],
+      ["revision", "1-Minute Revision Cards", "View · Printable formula grid"],
+      ["ga_lab", "GA Master Lab (18 FS · 52P · 550Q)", "View · General Aptitude hub"],
+      ["formulas", "Master Formula Sheet", "View · Printable desk reference"],
+      ["notes", "Notes & Playbook (22)", "View · 5-block theory reader"],
+      ["practice", "Practice Arena (10,000 Qs)", "View · Filtered MCQ/MSQ/NAT bank"],
+      ["predicted", "Live Exam Center (6 Sets + 1K)", "View · TCS-iON real exam simulator"],
+      ["mock", "Custom Mock & Analytics", "View · Subtopic heatmap & mistakes"],
+      ["roadmap", "AIR-1 Roadmap & Resources", "View · 51-day sprint, NCERT, 48 links"],
+    ].map(([id, title, sub]) => ({ kind: "view", id, title, sub }));
+    const topics = ATLAS_TOPICS.map((t) => ({ kind: "topic", id: t.id, title: `${t.code} · ${t.title}`, sub: `Atlas Topic · ${t.tagline}` }));
+    const pats = (GA_MASTER.patterns || []).map((p) => ({ kind: "ga", id: p.id, title: `GA · ${p.title}`, sub: `Pattern · ${p.formula}` }));
+    const vizs = ((window.GATE_VISUALS || {}).catalog || []).map(([k, s, l]) => ({ kind: "viz", id: k, sec: s, title: `Sim · ${l.replace(" (NEW)", "")}`, sub: `Visualizer (${s})` }));
+    const all = [...views, ...topics, ...pats, ...vizs];
+    const hits = !q ? [...views, ...vizs.slice(0, 8), ...topics.slice(0, 8)] : all.filter((it) => `${it.title} ${it.sub} ${it.id}`.toLowerCase().includes(q));
+    return hits.slice(0, 28);
+  }
+
+  function renderCmdResults() {
+    const resEl = $("#cmdResults");
+    if (!resEl) return;
+    if (!cmdItems.length) {
+      resEl.innerHTML = `<div class="empty-state" style="padding:20px;font-size:12.5px;">No matching views, topics, GA patterns, or simulators.</div>`;
+      return;
+    }
+    resEl.innerHTML = cmdItems.map((it, idx) => `
+      <button class="cmd-item ${idx === cmdActiveIdx ? "active" : ""}" type="button" data-cidx="${idx}">
+        <div style="min-width:0;">
+          <strong>${escHtml(it.title)}</strong>
+          <span class="cmd-item-sub">${escHtml(it.sub)}</span>
+        </div>
+        <span class="chip chip-neutral" style="font-size:10px;">${it.kind.toUpperCase()}</span>
+      </button>`).join("");
+    $$("[data-cidx]", resEl).forEach((b) => b.addEventListener("click", () => runCmdItem(cmdItems[Number(b.dataset.cidx)])));
+  }
+
+  function runCmdItem(it) {
+    if (!it) return;
+    closeCmdPalette();
+    if (it.kind === "view") navigate(it.id);
+    else if (it.kind === "topic") navigate("atlas", { topicId: it.id, tab: "tutor" });
+    else if (it.kind === "ga") { gaLabTab = "patterns"; gaPatCat = "ALL"; gaPatSearch = ""; gaOpenViz[it.id] = true; navigate("ga_lab"); }
+    else if (it.kind === "viz") { vizCat = "ALL"; vizSearch = ""; vizOpenMap[it.id] = true; navigate("visual_lab"); }
+  }
+
+  function openCmdPalette() {
+    const m = $("#cmdPalette");
+    if (!m) return;
+    m.hidden = false;
+    const inp = $("#cmdInput");
+    if (inp) { inp.value = ""; cmdActiveIdx = 0; cmdItems = buildCmdIndex(""); renderCmdResults(); inp.focus(); }
+  }
+  function closeCmdPalette() {
+    const m = $("#cmdPalette");
+    if (m) m.hidden = true;
   }
 
   // ========================================================================
@@ -3337,6 +3791,25 @@
     const hb = $("#healthCheckBtn");
     if (hb) hb.addEventListener("click", () => { if (window.GATE_MONITOR) window.GATE_MONITOR.openHealthModal(); });
 
+    // v6 Command Palette, Reading Progress & Back-to-Top
+    const cmdOpen = $("#cmdOpenBtn"), mobCmd = $("#mobileSearchBtn"), cmdClose = $("#cmdCloseBtn"), cmdBg = $("#cmdPalette"), cmdInp = $("#cmdInput");
+    if (cmdOpen) cmdOpen.addEventListener("click", openCmdPalette);
+    if (mobCmd) mobCmd.addEventListener("click", openCmdPalette);
+    if (cmdClose) cmdClose.addEventListener("click", closeCmdPalette);
+    if (cmdBg) cmdBg.addEventListener("click", (e) => { if (e.target === cmdBg) closeCmdPalette(); });
+    if (cmdInp) {
+      cmdInp.addEventListener("input", (e) => { cmdItems = buildCmdIndex(e.target.value); cmdActiveIdx = 0; renderCmdResults(); });
+      cmdInp.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); cmdActiveIdx = Math.min(cmdItems.length - 1, cmdActiveIdx + 1); renderCmdResults(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); cmdActiveIdx = Math.max(0, cmdActiveIdx - 1); renderCmdResults(); }
+        else if (e.key === "Enter") { e.preventDefault(); runCmdItem(cmdItems[cmdActiveIdx]); }
+        else if (e.key === "Escape") closeCmdPalette();
+      });
+    }
+    const bt = $("#backToTop");
+    if (bt) bt.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    if (window.addEventListener) window.addEventListener("scroll", updateReadProgress, { passive: true });
+
     const cw = $("#calcWidget"), ci = $("#calcInput"), co = $("#calcOut");
     $("#calcToggle").addEventListener("click", () => { cw.hidden = !cw.hidden; if (!cw.hidden) ci.focus(); });
     $("#calcClose").addEventListener("click", () => { cw.hidden = true; });
@@ -3362,6 +3835,13 @@
     }, 1000);
 
     document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const m = $("#cmdPalette");
+        if (m && m.hidden) openCmdPalette(); else closeCmdPalette();
+        return;
+      }
+      if (e.key === "Escape") { closeCmdPalette(); return; }
       if (currentView !== "practice") return;
       const tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
