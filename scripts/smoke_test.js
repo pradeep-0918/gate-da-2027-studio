@@ -141,4 +141,12 @@ for (let k = 0; k < 5; k++) {
   }
 }
 console.log('5 Disjoint 65Q/100M Live Papers verified:', seen.size, 'unique Qs (0 overlap!)');
+// Regression guard: ensure [hidden] always wins over display:flex modals (fixes v6 cmdPalette auto-open bug)
+const cssSrc = fs.readFileSync(path.join(root, 'assets/styles.css'), 'utf8');
+if (!/\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/.test(cssSrc)) {
+  console.error('CSS REGRESSION: missing [hidden] { display: none !important; } rule in assets/styles.css');
+  process.exit(1);
+}
+console.log('CSS [hidden] guard OK');
+
 console.log('ALL SMOKE TESTS PASSED 100%!');
