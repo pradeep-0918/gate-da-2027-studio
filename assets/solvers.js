@@ -320,10 +320,10 @@
       <text x="517" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--on-secondary-tint)">FP: ${(fp*10000).toFixed(1)} (${(fp*100).toFixed(2)}%)</text>
       <rect x="445" y="176" width="144" height="32" rx="7" fill="var(--surface-low)" stroke="var(--border)"/>
       <text x="517" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">TN: ${(tn*10000).toFixed(1)} (${(tn*100).toFixed(2)}%)</text>
-      <text x="372" y="34" font-size="9.5" font-weight="700" fill="var(--success)">Sens ${(sens*100).toFixed(0)}%</text>
-      <text x="372" y="84" font-size="9.5" fill="var(--error)">FNR ${(fnr*100).toFixed(0)}%</text>
-      <text x="372" y="142" font-size="9.5" font-weight="700" fill="var(--secondary)">FPR ${(fpr*100).toFixed(0)}%</text>
-      <text x="372" y="192" font-size="9.5" fill="var(--text-faint)">Spec ${(spec*100).toFixed(0)}%</text>
+      <text x="366" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--success)" stroke="var(--surface-lowest)" stroke-width="3" paint-order="stroke">Sens ${(sens*100).toFixed(0)}%</text>
+      <text x="366" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--error)" stroke="var(--surface-lowest)" stroke-width="3" paint-order="stroke">FNR ${(fnr*100).toFixed(0)}%</text>
+      <text x="366" y="135" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--secondary)" stroke="var(--surface-lowest)" stroke-width="3" paint-order="stroke">FPR ${(fpr*100).toFixed(0)}%</text>
+      <text x="366" y="198" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-faint)" stroke="var(--surface-lowest)" stroke-width="3" paint-order="stroke">Spec ${(spec*100).toFixed(0)}%</text>
     </svg>`;
     return { prev, sens, spec, fpr, fnr, tp, fp, fn, tn, pPos, pNeg, ppv, npv, lrPlus, priorOdds, postOdds, ppv2, svg };
   }

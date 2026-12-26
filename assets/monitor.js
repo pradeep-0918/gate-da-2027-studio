@@ -149,7 +149,7 @@
       <div class="modal-card" role="dialog" aria-label="Site Health & Diagnostics">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v12)</h3>
+            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v12.1)</h3>
             <div style="font-size:12px;color:var(--text-muted);">${passCnt}/${checks.length} checks healthy · Started ${escapeLite(startedAt.slice(0,19).replace("T"," "))} UTC</div>
           </div>
           <button class="btn btn-sm" id="hmClose">Close</button>

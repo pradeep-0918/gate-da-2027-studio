@@ -2114,3 +2114,21 @@ html.dark .sim-pro-badge { background: #ADC8F5; color: #0D2542; }
   .srs-card { padding: 16px 14px; }
   .srs-grade-row .btn { flex: 1 1 45%; justify-content: center; }
 }
+
+/* v12.1 Visual QA Hotfixes: Mobile Grid Containment, Cloze Pointer-Safety & Top Button */
+.cloze-pill > * { pointer-events: none; }
+.notes-layout > *, .arena-layout > *, .reader-card, .reader-inner, .q-card, .viz-box, .playbook-block, .c100-card {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.reader-card pre, .playbook-block pre { max-width: 100%; overflow-x: auto; }
+.reader-card table, .playbook-block table { max-width: 100%; }
+details.proof-acc[open] .proof-tog-lbl::after { content: " (open)"; }
+@media (max-width: 900px) {
+  .notes-layout, .arena-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .reader-card table, .playbook-block table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .back-to-top {
+    left: auto !important; right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    opacity: 0.92; padding: 6px 11px;
+  }
+}

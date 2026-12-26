@@ -122,7 +122,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=12`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=12.1`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -310,7 +310,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=12`;
+      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=12.1`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -365,7 +365,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=12";
+      sc.src = "data/predicted_1000.js?v=12.1";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -893,7 +893,7 @@
     const drv = V11.derivations && V11.derivations[id];
     const drvHtml = drv ? `
       <details class="proof-acc depth-deep" id="sec-proof">
-        <summary>📐 ${escHtml(drv.title)} <span class="chip chip-neutral" style="font-size:10px;">Tap Step-by-Step Proof</span></summary>
+        <summary>📐 ${renderInline(drv.title)} <span class="chip chip-neutral proof-tog-lbl" style="font-size:10px;">Tap Proof ▾</span></summary>
         <div class="proof-body">
           ${drv.steps.map(([st, tx]) => `<div class="proof-step"><strong>${escHtml(st)}</strong><div>${renderInline(tx)}</div></div>`).join("")}
           <div class="sol-trick" style="margin-top:8px;"><strong>Key Takeaway:</strong> ${renderInline(drv.takeaway)}</div>
@@ -928,11 +928,6 @@
     }));
     const cb = $("#clozeToggleBtn", root);
     if (cb) cb.addEventListener("click", () => { state.clozeMode = !state.clozeMode; saveState(); render(); });
-    $$(".cloze-pill", root).forEach((p) => {
-      const flip = () => p.classList.toggle("revealed");
-      p.addEventListener("click", flip);
-      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
-    });
     const pcb = $("#printCramBtn", root);
     if (pcb) pcb.addEventListener("click", () => {
       document.body.classList.add("print-cram");
@@ -1017,7 +1012,7 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v11)</h1>
+          <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v12.1)</h1>
           <div class="page-sub">Plug in your own numbers (FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree, ML Metrics/Ridge/Lasso, Normal/CI/Poisson) · 10 Showdowns · 5 Flowcharts</div>
         </div>
       </div>
@@ -4820,7 +4815,10 @@
     if (window.addEventListener) window.addEventListener("scroll", updateReadProgress, { passive: true });
 
     const cw = $("#calcWidget"), ci = $("#calcInput"), co = $("#calcOut");
-    $("#calcToggle").addEventListener("click", () => { cw.hidden = !cw.hidden; if (!cw.hidden) ci.focus(); });
+    $("#calcToggle").addEventListener("click", () => {
+      cw.hidden = !cw.hidden;
+      if (!cw.hidden) { closeDrawer(); ci.focus(); }
+    });
     $("#calcClose").addEventListener("click", () => { cw.hidden = true; });
     const evalCalc = () => {
       if (!ci.value.trim()) { co.textContent = "0"; return; }
@@ -4843,7 +4841,13 @@
       }
     }, 1000);
 
+    document.addEventListener("click", (e) => {
+      const pill = e.target && e.target.closest && e.target.closest(".cloze-pill");
+      if (pill) { pill.classList.toggle("revealed"); return; }
+    });
     document.addEventListener("keydown", (e) => {
+      const pill = e.target && e.target.closest && e.target.closest(".cloze-pill");
+      if (pill && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pill.classList.toggle("revealed"); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         const m = $("#cmdPalette");
