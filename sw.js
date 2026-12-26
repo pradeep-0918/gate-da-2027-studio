@@ -3,25 +3,25 @@
    Strategy: Network-First for same-origin HTML/JS/CSS (fresh deploys win!)
              with automatic cache fallback for offline commutes.
    ========================================================================== */
-const CACHE_NAME = "gate-da-2027-v12-1";
+const CACHE_NAME = "gate-da-2027-v12-2";
 const CORE_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./assets/styles.css?v=12.1",
-  "./assets/monitor.js?v=12.1",
-  "./data/bundles/atlas_all.js?v=12.1",
-  "./data/bundles/atlas_deep_all.js?v=12.1",
-  "./data/bundles/atlas_v5_all.js?v=12.1",
-  "./data/bundles/atlas_v6_all.js?v=12.1",
-  "./data/v11_tools.js?v=12.1",
-  "./data/v12_coverage.js?v=12.1",
-  "./assets/visuals.js?v=12.1",
-  "./assets/sim_v8.js?v=12.1",
-  "./assets/sim_v9.js?v=12.1",
-  "./assets/flowcharts.js?v=12.1",
-  "./assets/solvers.js?v=12.1",
-  "./assets/app.js?v=12.1",
+  "./assets/styles.css?v=12.2",
+  "./assets/monitor.js?v=12.2",
+  "./data/bundles/atlas_all.js?v=12.2",
+  "./data/bundles/atlas_deep_all.js?v=12.2",
+  "./data/bundles/atlas_v5_all.js?v=12.2",
+  "./data/bundles/atlas_v6_all.js?v=12.2",
+  "./data/v11_tools.js?v=12.2",
+  "./data/v12_coverage.js?v=12.2",
+  "./assets/visuals.js?v=12.2",
+  "./assets/sim_v8.js?v=12.2",
+  "./assets/sim_v9.js?v=12.2",
+  "./assets/flowcharts.js?v=12.2",
+  "./assets/solvers.js?v=12.2",
+  "./assets/app.js?v=12.2",
 ];
 
 self.addEventListener("install", (event) => {

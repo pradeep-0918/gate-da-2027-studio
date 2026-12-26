@@ -122,7 +122,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=12.1`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=12.2`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -310,7 +310,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=12.1`;
+      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=12.2`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -365,7 +365,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=12.1";
+      sc.src = "data/predicted_1000.js?v=12.2";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -1012,9 +1012,10 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v12.1)</h1>
+          <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v12.2)</h1>
           <div class="page-sub">Plug in your own numbers (FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree, ML Metrics/Ridge/Lasso, Normal/CI/Poisson) · 10 Showdowns · 5 Flowcharts</div>
         </div>
+        <button type="button" class="btn btn-sm" id="copySolverLinkBtn" title="Copy direct share link to this tab">Copy Link</button>
       </div>
       <div class="atlas-tabs">
         <button type="button" class="atlas-tab ${solverHubTab==="solvers"?"active":""}" data-shab="solvers">1. Mini-Solvers (6)</button>
@@ -1026,6 +1027,13 @@
     $$("[data-shab]", root).forEach((b) => b.addEventListener("click", () => { solverHubTab = b.dataset.shab; render(); }));
     $$("[data-cmpsec]", root).forEach((b) => b.addEventListener("click", () => { solverCmpSec = b.dataset.cmpsec; render(); }));
     $$("[data-jumptopic]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.jumptopic, tab: "tutor" })));
+    const csl = $("#copySolverLinkBtn", root);
+    if (csl) csl.addEventListener("click", () => {
+      const url = (window.location && window.location.origin ? window.location.origin + window.location.pathname : "") + buildCurrentHash();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => { csl.textContent = "Copied ✓"; setTimeout(() => { csl.textContent = "Copy Link"; }, 1400); }).catch(() => {});
+      }
+    });
     if (solverHubTab === "solvers" && window.GATE_SOLVERS) {
       const mountBox = $("#solverMountBox", root);
       const rerenderSolver = (st, focusId) => {
@@ -1642,7 +1650,7 @@
       <div class="page-head">
         <div>
           <h1>Visual Concept Atlas (103 Syllabus Topics)</h1>
-          <div class="page-sub">1-to-1 coverage of official GATE 2027 DA &amp; GA PDFs · Everyday Analogies &amp; Concept Graph · 44 Interactive Visuals · 1,200+ Examples · 1,030 Topic Qs</div>
+          <div class="page-sub">1-to-1 coverage of official GATE 2027 DA &amp; GA PDFs · Everyday Analogies &amp; Concept Graph · 70 Interactive Visuals (26 PRO) · 1,200+ Examples · 1,030 Core + 10,300 Extra Solved Qs</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="jumpRevModeBtn">1-Min Revision Grid</button>
@@ -2683,7 +2691,7 @@
           </table></div>
           <div class="career-box" style="margin-top:14px;margin-bottom:0;">
             <h4>Recommended AIR-1 Hybrid Workflow</h4>
-            <p>1. Learn intuition in <strong>Visual Atlas (103 topics)</strong> + <strong>Visual Lab (44 sims)</strong> → 2. Build muscle memory in <strong>10K Solver Drills &amp; GA 550 Qs</strong> → 3. Sharpen trap radar on <strong>800 Editorial Qs + Official 2024–2026 PDFs</strong> → 4. Test real stamina across <strong>Flagship + Sets A–E</strong> in the Live Exam Center!</p>
+            <p>1. Learn intuition in <strong>Visual Atlas (103 topics)</strong> + <strong>Visual Lab (70 sims)</strong> → 2. Build muscle memory in <strong>10K + 10.3K Drills &amp; GA 550 Qs</strong> → 3. Sharpen trap radar on <strong>800 Editorial Qs + Official 2024–2026 PDFs</strong> → 4. Test real stamina across <strong>Flagship + Sets A–E</strong> in the Live Exam Center!</p>
           </div>
         </div>`;
     }
@@ -4882,7 +4890,23 @@
     window.addEventListener("load", () => typesetMath($("#mainView")));
     window.addEventListener("hashchange", () => { if (window.location) applyHash(window.location.hash); });
     if (window.location && window.location.protocol && window.location.protocol.startsWith("http") && navigator && navigator.serviceWorker && typeof navigator.serviceWorker.register === "function") {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").then((reg) => {
+        if (!reg || !reg.addEventListener) return;
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller && !document.getElementById("swUpdateToast")) {
+              const t = document.createElement("div");
+              t.id = "swUpdateToast"; t.className = "sw-toast";
+              t.innerHTML = `<span>New update ready</span><button type="button" class="btn btn-sm btn-primary" id="swRefreshBtn">Refresh</button>`;
+              document.body.appendChild(t);
+              const rb = document.getElementById("swRefreshBtn");
+              if (rb) rb.addEventListener("click", () => location.reload());
+            }
+          });
+        });
+      }).catch(() => {});
     }
     if (!applyHash(window.location && window.location.hash)) render();
   }
