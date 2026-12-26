@@ -186,4 +186,21 @@ if (fdRes.highest !== '3NF (fails BCNF)' || bpRes.pInt !== 273 || Math.round(mxR
 }
 console.log(`v11 Solvers math OK: FD=${fdRes.highest} | B+ p=${bpRes.pInt}, m=${bpRes.mLeaf} | 2x2 det=${mxRes.det} | Bayes PPV=${(byRes.ppv*100).toFixed(1)}%`);
 
+// v11.1 PWA, Deep-Link, KaTeX Cloze & Report Q guards
+const mf = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+if (!mf.name || !mf.start_url || !swSrc.includes('CACHE_NAME')) {
+  console.error('v11.1 PWA CHECK FAILED');
+  process.exit(1);
+}
+if (!appSrc.includes('cloze-math') || !appSrc.includes('applyHash') || !appSrc.includes('reportQUrl') || !html.includes('rel="manifest"')) {
+  console.error('v11.1 FEATURE GUARD FAILED: missing cloze-math, applyHash, reportQUrl, or manifest link');
+  process.exit(1);
+}
+if (html.includes('32 patterns') || html.includes('135 extra')) {
+  console.error('v11.1 STALE COPY GUARD FAILED in index.html');
+  process.exit(1);
+}
+console.log('v11.1 PWA, KaTeX Cloze, Deep-Links, Report Q & fresh copy guards OK!');
+
 console.log('ALL SMOKE TESTS PASSED 100%!');

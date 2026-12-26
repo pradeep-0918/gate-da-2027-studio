@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GATE DA 2027 Studio v11 — Mini-Solvers, Concept Showdowns, 3-Depth Cloze Notes &amp; 10,300 Solved Q&amp;As</title>
-  <meta name="description" content="Free open-source GATE DA (Data Science &amp; AI) 2027 preparation hub: Official 2024–2026 PYQ Hardness Report, 70 animated visualizers (26 PRO), 103 syllabus topics with 10,300 extra solved Q&amp;As (100 per concept), Tanglish &amp; concept graph, Live Exam Center, GA Master Lab (18 FS, 52 patterns, 550 Qs), and 10,000 verified MCQ/MSQ/NAT questions — fully mobile responsive." />
+  <title>GATE DA 2027 Studio v11.1 — Mini-Solvers, Showdowns, KaTeX Cloze Notes, Deep-Links &amp; Offline PWA</title>
+  <meta name="description" content="Free open-source GATE DA (Data Science &amp; AI) 2027 prep hub: 4 Mini-Solvers, 10 Concept Showdowns, 5 Decision Flowcharts, 70 animated visualizers (26 PRO), 103 syllabus topics with 10,300 extra solved Q&amp;As, 3-Depth &amp; KaTeX Cloze Notes, Live Exam Center, GA Master Lab (18 FS, 52 patterns, 550 Qs), 10,000 verified Qs &amp; offline PWA." />
+  <meta name="theme-color" content="#022448" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="keywords" content="GATE DA, GATE DA 2027, Data Science and AI, GATE DA preparation, GATE DA practice questions, GATE DA notes, GATE DA mock test, GATE DA formula sheet, GATE General Aptitude, GATE DA Tanglish, IIT Madras GATE DA 2027" />
   <meta name="author" content="pradeep-0918" />
   <meta name="robots" content="index, follow" />
@@ -15,8 +18,8 @@
   <!-- Open Graph / Social Sharing Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="GATE DA 2027 Studio" />
-  <meta property="og:title" content="GATE DA 2027 Studio v10 — 10,300 Concept Solved Q&amp;As, 70 Labs &amp; Mobile Ready" />
-  <meta property="og:description" content="Master all 103 GATE DA 2027 syllabus topics with 100 solved predictable Q&amp;As per concept (10,300 extra), 70 animated visualizers, Tanglish &amp; analogy graph, PYQ Hardness Report, GA Master Lab, Live Exam Center, and 10,000 verified questions." />
+  <meta property="og:title" content="GATE DA 2027 Studio v11.1 — Mini-Solvers, 10,300 Concept Q&amp;As, 70 Labs &amp; Offline PWA" />
+  <meta property="og:description" content="Master all 103 GATE DA 2027 topics with 4 mini-solvers, 10 showdowns, 5 flowcharts, KaTeX Cloze notes, 10,300 extra solved Q&amp;As, 70 animated visualizers, GA Master Lab (18 FS, 52 patterns, 550 Qs), Live Exam Center &amp; 10,000 verified Qs." />
   <meta property="og:url" content="https://pradeep-0918.github.io/gate-da-2027-studio/" />
   <meta property="og:image" content="https://pradeep-0918.github.io/gate-da-2027-studio/assets/og-preview.png" />
   <meta property="og:image:width" content="1200" />
@@ -25,8 +28,8 @@
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="GATE DA 2027 Studio — Free 10K Questions, Visual Notes &amp; Predicted Paper" />
-  <meta name="twitter:description" content="Open-source GATE Data Science &amp; AI 2027 study hub: 103 visual topics, Tanglish mode, GA Master Lab, 10,000 verified Qs &amp; 65Q Predicted Mock." />
+  <meta name="twitter:title" content="GATE DA 2027 Studio v11.1 — Free 21K+ Qs, Mini-Solvers &amp; Pro Notes" />
+  <meta name="twitter:description" content="Open-source GATE DA 2027 hub: 4 mini-solvers, 10 showdowns, 5 flowcharts, 103 visual topics + Tanglish, GA Master Lab (550 Qs), 70 labs &amp; offline PWA." />
   <meta name="twitter:image" content="https://pradeep-0918.github.io/gate-da-2027-studio/assets/og-preview.png" />
 
   <!-- Structured Data (JSON-LD) for Google Search -->
@@ -64,7 +67,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="assets/styles.css?v=11" />
+  <link rel="stylesheet" href="assets/styles.css?v=11.1" />
 </head>
 <body>
   <!-- Reading Progress Bar (scroll-linked on Atlas / Notes / PYQ Report) -->
@@ -92,7 +95,7 @@
           <div class="brand-mark">DA</div>
           <div>
             <div class="brand-title">GATE DA 2027</div>
-            <div class="brand-sub">Solvers &amp; Pro Notes v11</div>
+            <div class="brand-sub">PWA &amp; Pro Tools v11.1</div>
           </div>
         </div>
         <button class="cmd-trigger" id="cmdOpenBtn" type="button" title="Jump to any topic, pattern, visualizer, or view (Ctrl+K)">
@@ -208,7 +211,9 @@
           <li><strong>Database Management and Warehousing</strong> — 14 visual topics, SQL, B+ trees, OLAP, 1,250 questions</li>
           <li><strong>Machine Learning</strong> — 16 visual topics, Lasso/Ridge, SVM, PCA, MLP, 1,250 questions</li>
           <li><strong>Artificial Intelligence</strong> — 8 visual topics, A*, alpha-beta pruning, d-separation, 1,250 questions</li>
-          <li><strong>General Aptitude Master Lab</strong> — 11 formula sheet sections, 32 patterns &amp; variations, 135 extra MCQ/MSQ/NAT questions, plus 1,250 GA bank questions</li>
+          <li><strong>General Aptitude Master Lab</strong> — 18 formula sheet sections, 52 patterns &amp; variations, 550 extra MCQ/MSQ/NAT questions, plus 1,250 GA bank questions</li>
+          <li><strong>Mini-Solvers, Showdowns &amp; Flowcharts</strong> — FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree, 10 confusable concept showdowns &amp; 5 SVG decision flowcharts</li>
+          <li><strong>Extra Concept Drills &amp; Visual Labs</strong> — 10,300 extra solved Q&amp;As (103×100), 70 animated visualizers (26 PRO), 1,000 predictable pool &amp; 6 disjoint 65Q/100M Live Papers</li>
           <li><strong>Predicted GATE DA 2027 Paper</strong> — 65 questions, 100 marks, 180-minute TCS-iON-style mock test</li>
         </ul>
         <p>Source code: <a href="https://github.com/pradeep-0918/gate-da-2027-studio">github.com/pradeep-0918/gate-da-2027-studio</a></p>
@@ -272,57 +277,57 @@
     </div>
   </div>
 
-  <!-- Fast Core Bundles (10K bank, 1K predictable pool & 10.3K concept packs lazy-load dynamically; ?v=11 busts stale cache!) -->
-  <script src="assets/monitor.js?v=11"></script>
-  <script src="data/questions_all.js?v=11"></script>
-  <script src="data/notes_all.js?v=11"></script>
-  <script src="data/atlas/ps.js?v=11"></script>
-  <script src="data/atlas/la.js?v=11"></script>
-  <script src="data/atlas/co.js?v=11"></script>
-  <script src="data/atlas/pdsa.js?v=11"></script>
-  <script src="data/atlas/dbms.js?v=11"></script>
-  <script src="data/atlas/ml.js?v=11"></script>
-  <script src="data/atlas/ai.js?v=11"></script>
-  <script src="data/atlas/ga.js?v=11"></script>
-  <script src="data/atlas_deep/ps.js?v=11"></script>
-  <script src="data/atlas_deep/la.js?v=11"></script>
-  <script src="data/atlas_deep/co.js?v=11"></script>
-  <script src="data/atlas_deep/pdsa.js?v=11"></script>
-  <script src="data/atlas_deep/dbms.js?v=11"></script>
-  <script src="data/atlas_deep/ml.js?v=11"></script>
-  <script src="data/atlas_deep/ai.js?v=11"></script>
-  <script src="data/atlas_deep/ga.js?v=11"></script>
-  <script src="data/atlas_deep_v5/ps.js?v=11"></script>
-  <script src="data/atlas_deep_v5/la.js?v=11"></script>
-  <script src="data/atlas_deep_v5/co.js?v=11"></script>
-  <script src="data/atlas_deep_v5/pdsa.js?v=11"></script>
-  <script src="data/atlas_deep_v5/dbms.js?v=11"></script>
-  <script src="data/atlas_deep_v5/ml.js?v=11"></script>
-  <script src="data/atlas_deep_v5/ai.js?v=11"></script>
-  <script src="data/atlas_deep_v5/ga.js?v=11"></script>
-  <script src="data/atlas_v6/ps.js?v=11"></script>
-  <script src="data/atlas_v6/la.js?v=11"></script>
-  <script src="data/atlas_v6/co.js?v=11"></script>
-  <script src="data/atlas_v6/pdsa.js?v=11"></script>
-  <script src="data/atlas_v6/dbms.js?v=11"></script>
-  <script src="data/atlas_v6/ml.js?v=11"></script>
-  <script src="data/atlas_v6/ai.js?v=11"></script>
-  <script src="data/atlas_v6/ga.js?v=11"></script>
-  <script src="data/ga_master.js?v=11"></script>
-  <script src="data/concept_questions.js?v=11"></script>
-  <script src="data/predicted_2027.js?v=11"></script>
-  <script src="data/pyq_report.js?v=11"></script>
-  <script src="data/playlists.js?v=11"></script>
-  <script src="data/formula_sheets.js?v=11"></script>
-  <script src="data/sim_examples.js?v=11"></script>
-  <script src="data/topic_sims.js?v=11"></script>
-  <script src="data/v11_tools.js?v=11"></script>
-  <script src="data/resources.js?v=11"></script>
-  <script src="assets/visuals.js?v=11"></script>
-  <script src="assets/sim_v8.js?v=11"></script>
-  <script src="assets/sim_v9.js?v=11"></script>
-  <script src="assets/flowcharts.js?v=11"></script>
-  <script src="assets/solvers.js?v=11"></script>
-  <script src="assets/app.js?v=11"></script>
+  <!-- Fast Core Bundles (10K bank, 1K predictable pool & 10.3K concept packs lazy-load dynamically; ?v=11.1 busts stale cache!) -->
+  <script src="assets/monitor.js?v=11.1"></script>
+  <script src="data/questions_all.js?v=11.1"></script>
+  <script src="data/notes_all.js?v=11.1"></script>
+  <script src="data/atlas/ps.js?v=11.1"></script>
+  <script src="data/atlas/la.js?v=11.1"></script>
+  <script src="data/atlas/co.js?v=11.1"></script>
+  <script src="data/atlas/pdsa.js?v=11.1"></script>
+  <script src="data/atlas/dbms.js?v=11.1"></script>
+  <script src="data/atlas/ml.js?v=11.1"></script>
+  <script src="data/atlas/ai.js?v=11.1"></script>
+  <script src="data/atlas/ga.js?v=11.1"></script>
+  <script src="data/atlas_deep/ps.js?v=11.1"></script>
+  <script src="data/atlas_deep/la.js?v=11.1"></script>
+  <script src="data/atlas_deep/co.js?v=11.1"></script>
+  <script src="data/atlas_deep/pdsa.js?v=11.1"></script>
+  <script src="data/atlas_deep/dbms.js?v=11.1"></script>
+  <script src="data/atlas_deep/ml.js?v=11.1"></script>
+  <script src="data/atlas_deep/ai.js?v=11.1"></script>
+  <script src="data/atlas_deep/ga.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/ps.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/la.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/co.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/pdsa.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/dbms.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/ml.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/ai.js?v=11.1"></script>
+  <script src="data/atlas_deep_v5/ga.js?v=11.1"></script>
+  <script src="data/atlas_v6/ps.js?v=11.1"></script>
+  <script src="data/atlas_v6/la.js?v=11.1"></script>
+  <script src="data/atlas_v6/co.js?v=11.1"></script>
+  <script src="data/atlas_v6/pdsa.js?v=11.1"></script>
+  <script src="data/atlas_v6/dbms.js?v=11.1"></script>
+  <script src="data/atlas_v6/ml.js?v=11.1"></script>
+  <script src="data/atlas_v6/ai.js?v=11.1"></script>
+  <script src="data/atlas_v6/ga.js?v=11.1"></script>
+  <script src="data/ga_master.js?v=11.1"></script>
+  <script src="data/concept_questions.js?v=11.1"></script>
+  <script src="data/predicted_2027.js?v=11.1"></script>
+  <script src="data/pyq_report.js?v=11.1"></script>
+  <script src="data/playlists.js?v=11.1"></script>
+  <script src="data/formula_sheets.js?v=11.1"></script>
+  <script src="data/sim_examples.js?v=11.1"></script>
+  <script src="data/topic_sims.js?v=11.1"></script>
+  <script src="data/v11_tools.js?v=11.1"></script>
+  <script src="data/resources.js?v=11.1"></script>
+  <script src="assets/visuals.js?v=11.1"></script>
+  <script src="assets/sim_v8.js?v=11.1"></script>
+  <script src="assets/sim_v9.js?v=11.1"></script>
+  <script src="assets/flowcharts.js?v=11.1"></script>
+  <script src="assets/solvers.js?v=11.1"></script>
+  <script src="assets/app.js?v=11.1"></script>
 </body>
 </html>

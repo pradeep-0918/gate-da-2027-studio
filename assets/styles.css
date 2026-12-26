@@ -2061,3 +2061,16 @@ html.dark .sim-pro-badge { background: #ADC8F5; color: #0D2542; }
   body.print-cram .reader-card { padding: 8px !important; }
   body.print-cram .margin-note-box { border-style: solid !important; }
 }
+
+/* v11.1 KaTeX Cloze & Report Q Link Polish */
+.cloze-pill.cloze-block { display: inline-flex; padding: 4px 12px; margin: 4px 0; }
+.cloze-pill.cloze-math.revealed .katex { font-size: 1em; }
+.report-q-link {
+  font-size: 11px; font-weight: 600; color: var(--text-faint);
+  text-decoration: none; padding: 3px 7px; border-radius: var(--radius-sm);
+  border: 1px solid transparent; transition: all var(--ease-state); white-space: nowrap;
+}
+.report-q-link:hover {
+  color: var(--error); border-color: var(--error); background: var(--error-container);
+}
+@media print { .report-q-link { display: none !important; } }

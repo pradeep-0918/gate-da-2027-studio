@@ -122,7 +122,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=10`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=11.1`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -303,7 +303,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=10`;
+      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=11.1`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -358,7 +358,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=10";
+      sc.src = "data/predicted_1000.js?v=11.1";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -672,6 +672,60 @@
     if (currentIdx >= filteredQs.length) currentIdx = 0;
   }
 
+  const VALID_VIEWS = new Set(["dashboard", "pyq_report", "visual_lab", "solvers", "atlas", "revision", "ga_lab", "formulas", "notes", "practice", "predicted", "mock", "roadmap"]);
+  let skipHashSync = false;
+
+  function buildCurrentHash() {
+    if (currentView === "atlas") return `#atlas/${encodeURIComponent(state.lastAtlasId || "ps-bayes")}/${atlasTab}`;
+    if (currentView === "notes") return `#notes/${encodeURIComponent(state.lastNoteId || "ps-bayes")}`;
+    if (currentView === "solvers") return solverHubTab === "solvers" ? `#solvers/${solverState.kind}` : `#solvers/${solverHubTab}`;
+    if (currentView === "ga_lab") return `#ga_lab/${gaLabTab}`;
+    return `#${currentView}`;
+  }
+
+  function syncHash() {
+    if (skipHashSync) return;
+    try {
+      const target = buildCurrentHash();
+      if (window.location && window.location.hash !== target && window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", target);
+      }
+    } catch {}
+  }
+
+  function applyHash(rawHash) {
+    const clean = String(rawHash || "").replace(/^#/, "").trim();
+    if (!clean) return false;
+    const parts = clean.split("/").map((p) => decodeURIComponent(p));
+    const v = parts[0];
+    if (!VALID_VIEWS.has(v)) return false;
+    if (v === "atlas" && parts[1] && ATLAS_BY_ID.has(parts[1])) {
+      state.lastAtlasId = parts[1];
+      if (parts[2] && ["tutor", "examples", "angles", "quiz"].includes(parts[2])) atlasTab = parts[2];
+    } else if (v === "notes" && parts[1]) {
+      state.lastNoteId = parts[1];
+    } else if (v === "solvers" && parts[1]) {
+      if (["fd", "bplus", "matrix", "bayes"].includes(parts[1])) { solverHubTab = "solvers"; solverState.kind = parts[1]; }
+      else if (["compare", "flowcharts"].includes(parts[1])) { solverHubTab = parts[1]; }
+    } else if (v === "visual_lab" && parts[1]) {
+      vizCat = "ALL"; vizSearch = ""; vizOpenMap[parts[1]] = true;
+    } else if (v === "ga_lab" && parts[1] && ["formulas", "patterns", "drill", "visuals"].includes(parts[1])) {
+      gaLabTab = parts[1];
+    }
+    skipHashSync = true;
+    navigate(v);
+    skipHashSync = false;
+    return true;
+  }
+
+  function reportQUrl(q, ctxLabel) {
+    const qid = (q && q.id) || "UNKNOWN";
+    const promptShort = String((q && (q.prompt || q.q)) || "").replace(/\s+/g, " ").slice(0, 140);
+    const title = `[Question Issue] ${qid} (${ctxLabel || currentView})`;
+    const body = `**Question ID:** \`${qid}\`\n**Section / View:** ${ctxLabel || currentView}\n**URL:** ${buildCurrentHash()}\n**Prompt excerpt:** ${promptShort}\n\n**What needs fixing?** (typo / wrong key / unclear explanation / formatting)\n- `;
+    return `https://github.com/pradeep-0918/gate-da-2027-studio/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
   function render() {
     const main = $("#mainView");
     if (currentView === "dashboard") renderDashboard(main);
@@ -694,6 +748,7 @@
     }
     typesetMath(main);
     updateReadProgress();
+    syncHash();
   }
 
   // ========================================================================
@@ -719,9 +774,13 @@
 
   function clozeHtml(html) {
     if (!state.clozeMode || !html) return html;
-    return String(html).replace(/<code class="inline-code">([^<]{1,64})<\/code>/g, (_, inner) =>
+    let out = String(html).replace(/<code class="inline-code">([^<]{1,64})<\/code>/g, (_, inner) =>
       `<span class="cloze-pill" role="button" tabindex="0" title="Tap to reveal"><span class="cloze-q">?</span><span class="cloze-a">${inner}</span></span>`
     );
+    out = out.replace(/<span class="(math-inline|math-display)">([\s\S]*?)<\/span>/g, (_, cls, inner) =>
+      `<span class="cloze-pill cloze-math ${cls === "math-display" ? "cloze-block" : ""}" role="button" tabindex="0" title="Tap to reveal formula"><span class="cloze-q">${cls === "math-display" ? "[ ? Reveal Formula ]" : "?"}</span><span class="cloze-a"><span class="${cls}">${inner}</span></span></span>`
+    );
+    return out;
   }
 
   function renderV11Toolbar(id, code, tocItems) {
@@ -745,6 +804,7 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm ${state.clozeMode?"btn-primary":""}" id="clozeToggleBtn">${state.clozeMode ? "Recall Mode: ON" : "Active Recall [?]"}</button>
+            <button type="button" class="btn btn-sm" id="copyDeepLinkBtn" title="Copy direct share link">Copy Link</button>
             <button type="button" class="btn btn-sm" id="printCramBtn">Print Cram Card</button>
           </div>
         </div>
@@ -805,6 +865,13 @@
       window.addEventListener("afterprint", cleanup);
       window.print();
       setTimeout(() => document.body.classList.remove("print-cram"), 800);
+    });
+    const clb = $("#copyDeepLinkBtn", root);
+    if (clb) clb.addEventListener("click", () => {
+      const url = (window.location && window.location.origin ? window.location.origin + window.location.pathname : "") + buildCurrentHash();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => { clb.textContent = "Copied ✓"; setTimeout(() => { clb.textContent = "Copy Link"; }, 1400); }).catch(() => {});
+      }
     });
     $$("[data-toc]", root).forEach((b) => b.addEventListener("click", () => {
       const el = document.getElementById(b.dataset.toc);
@@ -965,8 +1032,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v11)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>4 Mini-Solvers</strong> · <strong>10 Concept Showdowns</strong> · <strong>5 Flowcharts</strong> · <strong>3-Depth &amp; Cloze Notes</strong> · <strong>3-Step Hints</strong> · <strong>+10,300 Solved Drills</strong> · <strong>70 Live Labs</strong></div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v11.1)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>4 Mini-Solvers</strong> · <strong>10 Showdowns</strong> · <strong>5 Flowcharts</strong> · <strong>KaTeX Cloze &amp; 3-Depth Notes</strong> · <strong>Deep-Links &amp; Offline PWA</strong> · <strong>+10,300 Solved Drills</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -1354,7 +1421,7 @@
                   <span class="chip chip-tertiary chip-mono">${q.m}M</span>
                   <span class="chip chip-neutral">${escHtml(q.ang)}</span>
                 </div>
-                ${att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<div style="display:flex;gap:5px;"><button class="btn btn-sm" data-cqhint="${q.id}">Hint ${(cqHintStep[q.id]||0)}/3</button><button class="btn btn-sm btn-primary" data-cqchk="${q.id}">Check</button></div>`}
+                ${att ? `<div style="display:flex;gap:5px;align-items:center;"><span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span><a class="report-q-link" href="${escHtml(reportQUrl(q, "Atlas " + active.id))}" target="_blank" rel="noopener noreferrer" title="Report issue on GitHub">Report</a></div>` : `<div style="display:flex;gap:5px;align-items:center;"><button class="btn btn-sm" data-cqhint="${q.id}">Hint ${(cqHintStep[q.id]||0)}/3</button><button class="btn btn-sm btn-primary" data-cqchk="${q.id}">Check</button><a class="report-q-link" href="${escHtml(reportQUrl(q, "Atlas " + active.id))}" target="_blank" rel="noopener noreferrer" title="Report issue on GitHub">Report</a></div>`}
               </div>
               <div class="q-prompt" style="margin-bottom:8px;font-size:14px;">${renderRich(q.q)}</div>
               ${ansHtml}
@@ -1473,8 +1540,8 @@
                         <span class="chip chip-neutral">${escHtml(q.ang)}</span>
                       </div>
                       ${isStudy
-                        ? (c100ShowAll ? `<span class="chip chip-success chip-mono">Ans: ${escHtml(fmtAnswerKey(q))}</span>` : `<span class="chip chip-neutral chip-mono">Solved</span>`)
-                        : (att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<button type="button" class="btn btn-sm btn-primary" data-c100chk="${q.id}">Check</button>`)}
+                        ? `<div style="display:flex;gap:6px;align-items:center;">${c100ShowAll ? `<span class="chip chip-success chip-mono">Ans: ${escHtml(fmtAnswerKey(q))}</span>` : `<span class="chip chip-neutral chip-mono">Solved</span>`}<a class="report-q-link" href="${escHtml(reportQUrl(q, "C100 " + active.id))}" target="_blank" rel="noopener noreferrer" title="Report issue on GitHub">Report</a></div>`
+                        : `<div style="display:flex;gap:6px;align-items:center;">${att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<button type="button" class="btn btn-sm btn-primary" data-c100chk="${q.id}">Check</button>`}<a class="report-q-link" href="${escHtml(reportQUrl(q, "C100 " + active.id))}" target="_blank" rel="noopener noreferrer" title="Report issue on GitHub">Report</a></div>`}
                     </div>
                     <div class="q-prompt" style="margin-bottom:6px;font-size:13.8px;">${renderRich(q.q)}</div>
                     ${bodyHtml}
@@ -3080,6 +3147,7 @@
                 : `<button class="btn btn-primary" id="checkBtn">Check Answer</button><button class="btn" id="clearAnsBtn">Clear</button>`}
               <button class="btn btn-sm ${hintStep > 0 ? "active-toggle" : ""}" id="hintBtn">${hintStep === 0 ? "Hint Ladder (0/3)" : (hintStep < 3 ? `Next Hint (${hintStep}/3)` : "Hide Hints (3/3)")}</button>
               ${noteMatch ? `<button class="btn btn-sm btn-ghost" id="jumpNoteFromQ">Concept Notes ↗</button>` : ""}
+              <a class="report-q-link" href="${escHtml(reportQUrl(q, "Practice " + q.code))}" target="_blank" rel="noopener noreferrer" title="Report typo or wrong answer on GitHub">⚑ Report Q</a>
             </div>
             <div class="q-actions-group">
               <button class="btn btn-sm" id="prevQBtn" ${currentIdx === 0 ? "disabled" : ""}>← Prev</button>
@@ -4643,7 +4711,11 @@
     });
 
     window.addEventListener("load", () => typesetMath($("#mainView")));
-    render();
+    window.addEventListener("hashchange", () => { if (window.location) applyHash(window.location.hash); });
+    if (window.location && window.location.protocol && window.location.protocol.startsWith("http") && navigator && navigator.serviceWorker && typeof navigator.serviceWorker.register === "function") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    if (!applyHash(window.location && window.location.hash)) render();
   }
 
   init();

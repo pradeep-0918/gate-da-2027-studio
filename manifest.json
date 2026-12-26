@@ -1,0 +1,27 @@
+{
+  "name": "GATE DA 2027 Studio",
+  "short_name": "GATE DA 2027",
+  "description": "Free open-source GATE Data Science & AI 2027 prep hub: 103 visual topics, Tanglish mode, 70 animated labs, 4 mini-solvers, 21K+ practice Qs, and TCS-iON mock tests.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F4F6",
+  "theme_color": "#022448",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23022448'/%3E%3Ctext x='96' y='122' text-anchor='middle' font-family='Georgia,serif' font-size='84' font-weight='700' fill='%23ffffff'%3EDA%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23022448'/%3E%3Ctext x='256' y='324' text-anchor='middle' font-family='Georgia,serif' font-size='220' font-weight='700' fill='%23ffffff'%3EDA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
