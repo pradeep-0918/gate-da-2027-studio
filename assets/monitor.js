@@ -127,8 +127,8 @@
       ["Interactive Visualizers", ((w.GATE_VISUALS || {}).kinds || []).length + " kinds", "expected ≥70", ((w.GATE_VISUALS || {}).kinds || []).length >= 70],
       ["Side-by-Side Sim Examples", simExCnt + " pairs", "expected ≥36", simExCnt >= 36],
       ["Topic → PRO Sim Mapping", topicSimCnt + " / 103 topics", "expected 103", topicSimCnt === 103],
-      ["v11 Mini-Solvers & Showdowns", `${typeof w.GATE_SOLVERS === "object" ? 4 : 0} solvers · ${(v11.comparators||[]).length} cmp · ${fcs.length} FC`, "4 / 10 / 5", typeof w.GATE_SOLVERS === "object" && (v11.comparators||[]).length === 10 && fcs.length === 5],
-      ["v11 Proofs & Micro Checks", `${Object.keys(v11.derivations||{}).length} proofs · ${Object.keys(v11.microChecks||{}).length} checks`, "8 / 18", Object.keys(v11.derivations||{}).length === 8 && Object.keys(v11.microChecks||{}).length === 18],
+      ["v11 Mini-Solvers & Showdowns", `${typeof w.GATE_SOLVERS === "object" && typeof w.GATE_SOLVERS.solveML === "function" ? 6 : 4} solvers · ${(v11.comparators||[]).length} cmp · ${fcs.length} FC`, "6 / 10 / 5", typeof w.GATE_SOLVERS === "object" && typeof w.GATE_SOLVERS.solveML === "function" && typeof w.GATE_SOLVERS.solveStats === "function" && (v11.comparators||[]).length === 10 && fcs.length === 5],
+      ["v12 Proofs & Micro Checks", `${Object.keys(v11.derivations||{}).length} proofs · ${Object.keys(v11.microChecks||{}).length}/103 checks`, "24 / 103", Object.keys(v11.derivations||{}).length === 24 && Object.keys(v11.microChecks||{}).length === 103],
       ["PWA & Hash Deep-Linking", (typeof navigator !== "undefined" && navigator.serviceWorker) ? "SW Ready + #hash routing" : "Offline fallback / #hash ready", "manifest + sw.js", true],
       ["Curated Resources", (((w.GATE_RESOURCES || {}).links) || []).length + " links", "expected ≥48", (((w.GATE_RESOURCES || {}).links) || []).length >= 48],
       ["KaTeX Math Renderer", typeof w.renderMathInElement === "function" ? "Loaded (CDN)" : "Offline fallback active", "graceful fallback", true],
@@ -149,7 +149,7 @@
       <div class="modal-card" role="dialog" aria-label="Site Health & Diagnostics">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
           <div>
-            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v11.1)</h3>
+            <h3 style="font-size:19px;">Site Health &amp; Live Diagnostics (v12)</h3>
             <div style="font-size:12px;color:var(--text-muted);">${passCnt}/${checks.length} checks healthy · Started ${escapeLite(startedAt.slice(0,19).replace("T"," "))} UTC</div>
           </div>
           <button class="btn btn-sm" id="hmClose">Close</button>

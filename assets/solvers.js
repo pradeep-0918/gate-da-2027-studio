@@ -4,6 +4,8 @@
    2. B+ Tree & Disk Block I/O Calculator
    3. 2×2 & 3×3 Matrix Inspector (Det, Rank, Eigen, SVD/κ₂, LU, Definiteness)
    4. Bayes Confusion Tree, Odds & Sequential Test Solver (+ Live SVG Tree)
+   5. ML Confusion Matrix + 1D Ridge / Lasso Solver
+   6. PS Normal z-Score, CI & Poisson Calculator
    100% Client-Side · Zero eval() · Theme-Aware
    ========================================================================== */
 (function () {
@@ -326,6 +328,61 @@
     return { prev, sens, spec, fpr, fnr, tp, fp, fn, tn, pPos, pNeg, ppv, npv, lrPlus, priorOdds, postOdds, ppv2, svg };
   }
 
+  // ------------------------------------------------------------------------
+  // 5. ML CONFUSION MATRIX + 1D RIDGE / LASSO SOLVER
+  // ------------------------------------------------------------------------
+  function solveML(inp) {
+    const tp = Math.max(0, Math.floor(Number(inp.tp) || 0));
+    const fp = Math.max(0, Math.floor(Number(inp.fp) || 0));
+    const fn = Math.max(0, Math.floor(Number(inp.fn) || 0));
+    const tn = Math.max(0, Math.floor(Number(inp.tn) || 0));
+    const w = Number.isFinite(Number(inp.w)) ? Number(inp.w) : 3.0;
+    const lam = Math.max(0, Number(inp.lam) || 0.8);
+    const total = Math.max(1, tp + fp + fn + tn);
+    const acc = (tp + tn) / total;
+    const prec = tp + fp > 0 ? tp / (tp + fp) : 0;
+    const rec = tp + fn > 0 ? tp / (tp + fn) : 0;
+    const spec = tn + fp > 0 ? tn / (tn + fp) : 0;
+    const fpr = 1 - spec;
+    const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+    const balAcc = 0.5 * (rec + spec);
+    const mccDen = Math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn));
+    const mcc = mccDen > 0 ? (tp * tn - fp * fn) / mccDen : 0;
+    const wRidge = w / (1 + lam);
+    const wLasso = Math.sign(w) * Math.max(0, Math.abs(w) - lam);
+    return { tp, fp, fn, tn, total, acc, prec, rec, spec, fpr, f1, balAcc, mcc, w, lam, wRidge, wLasso };
+  }
+
+  // ------------------------------------------------------------------------
+  // 6. PS NORMAL z-SCORE, CONFIDENCE INTERVAL & POISSON SOLVER
+  // ------------------------------------------------------------------------
+  function erf(x) {
+    const s = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function normCdf(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+  function solveStats(inp) {
+    const mu = Number.isFinite(Number(inp.mu)) ? Number(inp.mu) : 50;
+    const sd = Math.max(0.001, Number(inp.sd) || 10);
+    const x = Number.isFinite(Number(inp.x)) ? Number(inp.x) : 65;
+    const n = Math.max(1, Math.floor(Number(inp.n) || 25));
+    const lam = Math.max(0.01, Number(inp.lam) || 2.5);
+    const conf = Number(inp.conf) || 95;
+    const zTable = { 90: 1.6449, 95: 1.96, 98: 2.3263, 99: 2.5758 };
+    const zCrit = zTable[conf] || 1.96;
+    const z = (x - mu) / sd;
+    const cdf = normCdf(z);
+    const tail = 1 - cdf;
+    const sym = normCdf(Math.abs(z)) - normCdf(-Math.abs(z));
+    const se = sd / Math.sqrt(n);
+    const me = zCrit * se;
+    const p0 = Math.exp(-lam), p1 = lam * p0, pGe1 = 1 - p0;
+    return { mu, sd, x, n, lam, conf, zCrit, z, cdf, tail, sym, se, me, lo: x - me, hi: x + me, width: 2 * me, p0, p1, pGe1 };
+  }
+
   const fmtMat = (M) => `<table class="mat-mini"><tbody>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x, 3)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 
   function mount(container, state, onChange) {
@@ -422,6 +479,68 @@
             </div>
             <div style="margin-top:8px;"><strong>Definiteness:</strong> ${esc(r.defStr)} ${r.sigs.length ? `· <strong>Singular Values σ:</strong> [${r.sigs.map((x) => fmt(x, 3)).join(", ")}]` : ""} · <strong>Symmetric:</strong> ${r.sym ? "Yes ✓" : "No"}</div>
           </div>`}`;
+    } else if (kind === "ml") {
+      const ml = s.ml || { tp: 40, fp: 10, fn: 8, tn: 42, w: 3.0, lam: 1.2 };
+      const r = solveML(ml);
+      body = `
+        <div class="solver-presets">
+          <span>Presets:</span>
+          <button type="button" class="cat-pill" data-preset="ml1">Balanced Classifier</button>
+          <button type="button" class="cat-pill" data-preset="ml2">Rare Fraud (Imbalanced)</button>
+          <button type="button" class="cat-pill" data-preset="ml3">Lasso Zero-Out</button>
+        </div>
+        <div class="solver-form">
+          <label>TP (Actual +, Pred +)<input type="number" class="input" id="svMlTp" value="${r.tp}" /></label>
+          <label>FP (Actual −, Pred +)<input type="number" class="input" id="svMlFp" value="${r.fp}" /></label>
+          <label>FN (Actual +, Pred −)<input type="number" class="input" id="svMlFn" value="${r.fn}" /></label>
+          <label>TN (Actual −, Pred −)<input type="number" class="input" id="svMlTn" value="${r.tn}" /></label>
+          <label>1D OLS weight w_OLS<input type="number" step="0.1" class="input" id="svMlW" value="${r.w}" /></label>
+          <label>Penalty λ (≥ 0)<input type="number" step="0.1" class="input" id="svMlLam" value="${r.lam}" /></label>
+        </div>
+        <div class="solver-kpi-row">
+          <div class="solver-kpi"><span>Precision / Recall</span><strong>${(r.prec*100).toFixed(1)}% / ${(r.rec*100).toFixed(1)}%</strong></div>
+          <div class="solver-kpi"><span>F₁ Score / Accuracy</span><strong>${fmt(r.f1, 4)} / ${(r.acc*100).toFixed(1)}%</strong></div>
+          <div class="solver-kpi"><span>Specificity / FPR</span><strong>${(r.spec*100).toFixed(1)}% / ${(r.fpr*100).toFixed(1)}%</strong></div>
+          <div class="solver-kpi"><span>Ridge w* / Lasso w*</span><strong>${fmt(r.wRidge, 3)} / ${fmt(r.wLasso, 3)}</strong></div>
+        </div>
+        <div class="solver-trace">
+          <table class="mat-mini" style="margin-bottom:8px;">
+            <thead><tr><th></th><th>Pred +</th><th>Pred −</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Actual +</strong></td><td style="background:var(--success-container);">TP = ${r.tp}</td><td style="background:var(--error-container);">FN = ${r.fn}</td></tr>
+              <tr><td><strong>Actual −</strong></td><td style="background:var(--secondary-tint);">FP = ${r.fp}</td><td style="background:var(--success-container);">TN = ${r.tn}</td></tr>
+            </tbody>
+          </table>
+          <div><strong>Balanced Acc:</strong> ${(r.balAcc*100).toFixed(2)}% · <strong>MCC:</strong> ${fmt(r.mcc, 4)} · <strong>1D Formulas:</strong> Ridge <code>${r.w}/(1+${r.lam}) = ${fmt(r.wRidge, 3)}</code> · Lasso <code>sign(${r.w})·max(|${r.w}|−${r.lam}, 0) = ${fmt(r.wLasso, 3)}</code></div>
+        </div>`;
+    } else if (kind === "stats") {
+      const st = s.stats || { mu: 50, sd: 10, x: 65, n: 25, lam: 2.5, conf: 95 };
+      const r = solveStats(st);
+      body = `
+        <div class="solver-presets">
+          <span>Presets:</span>
+          <button type="button" class="cat-pill" data-preset="st1">Standard Z (μ=50, σ=10)</button>
+          <button type="button" class="cat-pill" data-preset="st2">99% CI (n=100)</button>
+          <button type="button" class="cat-pill" data-preset="st3">Rare Poisson (λ=0.8)</button>
+        </div>
+        <div class="solver-form">
+          <label>Mean μ<input type="number" step="0.5" class="input" id="svStMu" value="${r.mu}" /></label>
+          <label>Std Dev σ (&gt; 0)<input type="number" step="0.5" class="input" id="svStSd" value="${r.sd}" /></label>
+          <label>Observed x / x̄<input type="number" step="0.5" class="input" id="svStX" value="${r.x}" /></label>
+          <label>Sample Size n<input type="number" class="input" id="svStN" value="${r.n}" /></label>
+          <label>Poisson Rate λ<input type="number" step="0.1" class="input" id="svStLam" value="${r.lam}" /></label>
+          <label>CI Level (%)<select class="input" id="svStConf">${[90,95,98,99].map((c) => `<option value="${c}" ${r.conf===c?"selected":""}>${c}% (z=${{90:1.645,95:1.96,98:2.326,99:2.576}[c]})</option>`).join("")}</select></label>
+        </div>
+        <div class="solver-kpi-row">
+          <div class="solver-kpi"><span>z = (x − μ) / σ</span><strong>${fmt(r.z, 3)}</strong></div>
+          <div class="solver-kpi"><span>Φ(z) / Upper Tail</span><strong>${fmt(r.cdf, 4)} / ${fmt(r.tail, 4)}</strong></div>
+          <div class="solver-kpi"><span>SE / Margin of Error</span><strong>${fmt(r.se, 3)} / ±${fmt(r.me, 3)}</strong></div>
+          <div class="solver-kpi"><span>Pois P(0) / P(≥1)</span><strong>${fmt(r.p0, 4)} / ${fmt(r.pGe1, 4)}</strong></div>
+        </div>
+        <div class="solver-trace">
+          <div><strong>${r.conf}% CI around ${r.x}:</strong> <code>[${fmt(r.lo, 3)}, ${fmt(r.hi, 3)}]</code> · <strong>Total Width:</strong> <code>${fmt(r.width, 3)}</code> (= 2 × ME) · <strong>4× Rule:</strong> halving SE requires <code>n = ${4*r.n}</code>.</div>
+          <div style="margin-top:5px;"><strong>Symmetric Band:</strong> <code>P(|Z| ≤ ${fmt(Math.abs(r.z), 2)}) = ${fmt(r.sym, 4)}</code> · <strong>Poisson:</strong> <code>P(X=1) = ${fmt(r.p1, 4)}</code>, <code>Mean = Var = ${r.lam}</code>.</div>
+        </div>`;
     } else {
       const by = s.bayes || { prev: 0.05, sens: 0.92, spec: 0.90 };
       const r = solveBayes(by);
@@ -451,7 +570,7 @@
 
     container.innerHTML = `
       <div class="solver-tabs">
-        ${[["fd", "FD / BCNF Checker"], ["bplus", "B+ Tree & Disk"], ["matrix", "2×2 / 3×3 Matrix"], ["bayes", "Bayes Tree & Odds"]]
+        ${[["fd", "FD / BCNF Checker"], ["bplus", "B+ Tree & Disk"], ["matrix", "2×2 / 3×3 Matrix"], ["bayes", "Bayes Tree & Odds"], ["ml", "ML Metrics & Ridge/Lasso"], ["stats", "Normal / CI / Poisson"]]
           .map(([k, lb]) => `<button type="button" class="atlas-tab ${kind===k?"active":""}" data-svkind="${k}">${lb}</button>`).join("")}
       </div>
       <div class="solver-card">${body}</div>`;
@@ -473,6 +592,12 @@
       else if (p === "by1") state.bayes = { prev: 0.01, sens: 0.99, spec: 0.99 };
       else if (p === "by2") state.bayes = { prev: 0.05, sens: 0.92, spec: 0.90 };
       else if (p === "by3") state.bayes = { prev: 0.30, sens: 0.85, spec: 0.80 };
+      else if (p === "ml1") state.ml = { tp: 40, fp: 10, fn: 8, tn: 42, w: 3.0, lam: 1.2 };
+      else if (p === "ml2") state.ml = { tp: 9, fp: 11, fn: 1, tn: 979, w: 4.0, lam: 0.5 };
+      else if (p === "ml3") state.ml = { tp: 25, fp: 5, fn: 5, tn: 65, w: 1.4, lam: 2.0 };
+      else if (p === "st1") state.stats = { mu: 50, sd: 10, x: 65, n: 25, lam: 2.5, conf: 95 };
+      else if (p === "st2") state.stats = { mu: 100, sd: 15, x: 112, n: 100, lam: 4.0, conf: 99 };
+      else if (p === "st3") state.stats = { mu: 0, sd: 1, x: 1.96, n: 16, lam: 0.8, conf: 90 };
       onChange(state);
     };
     container.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
@@ -497,6 +622,16 @@
         onChange(state);
       });
       bind("#svMxVals", (v) => { state.matrix = Object.assign({}, state.matrix, { vals: v }); });
+    } else if (kind === "ml") {
+      [["Tp","tp"],["Fp","fp"],["Fn","fn"],["Tn","tn"],["W","w"],["Lam","lam"]].forEach(([idS, key]) => {
+        bind("#svMl" + idS, (v) => { state.ml = Object.assign({}, state.ml, { [key]: Number(v) }); });
+      });
+    } else if (kind === "stats") {
+      [["Mu","mu"],["Sd","sd"],["X","x"],["N","n"],["Lam","lam"]].forEach(([idS, key]) => {
+        bind("#svSt" + idS, (v) => { state.stats = Object.assign({}, state.stats, { [key]: Number(v) }); });
+      });
+      const cf = container.querySelector("#svStConf");
+      if (cf) cf.addEventListener("change", () => { state.stats = Object.assign({}, state.stats, { conf: Number(cf.value) }); onChange(state); });
     } else {
       const patchBayes = () => {
         const rr = solveBayes(state.bayes);
@@ -520,5 +655,5 @@
     }
   }
 
-  window.GATE_SOLVERS = { mount, solveFD, solveBPlus, solveMatrix, solveBayes };
+  window.GATE_SOLVERS = { mount, solveFD, solveBPlus, solveMatrix, solveBayes, solveML, solveStats };
 })();

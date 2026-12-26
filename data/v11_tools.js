@@ -211,6 +211,150 @@ window.GATE_V11_DATA = {
       ],
       takeaway: "Maximizing `2/||w||` is identical to minimizing convex quadratic `½||w||²` subject to `yᵢ(wᵀxᵢ+b) ≥ 1`."
     },
+    "ps-normal": {
+      title: "Derivation: Standardizing Normal `Z = (X − μ) / σ`",
+      steps: [
+        ["Step 1 · Shift & scale", "Write `X = μ + σZ` where `Z ~ N(0, 1)`."],
+        ["Step 2 · Probability event", "`P(X ≤ x) = P(μ + σZ ≤ x) = P(Z ≤ (x − μ)/σ) = Φ((x − μ)/σ)`."],
+        ["Step 3 · Symmetry rule", "`Φ(−z) = 1 − Φ(z)` so `P(|Z| ≤ z) = 2Φ(z) − 1`."],
+      ],
+      takeaway: "Remember `Var(X ± Y) = σ_X² + σ_Y²` for independent RVs — variances always ADD!"
+    },
+    "ps-clt": {
+      title: "Derivation: Standard Error `SE(X̄) = σ / √n`",
+      steps: [
+        ["Step 1 · Variance of sample sum", "For i.i.d. `Xᵢ`, `Var(Σ Xᵢ) = Σ Var(Xᵢ) = nσ²`."],
+        ["Step 2 · Pull out `1/n`", "`Var(X̄) = Var((1/n)Σ Xᵢ) = (1/n²)(nσ²) = σ² / n`."],
+        ["Step 3 · Take square root", "`SE(X̄) = √(σ²/n) = σ / √n`."],
+      ],
+      takeaway: "To halve SE or CI width, you must quadruple `n` (`4×` sample size rule)!"
+    },
+    "ps-ci": {
+      title: "Derivation: Two-Sided Confidence Interval Width",
+      steps: [
+        ["Step 1 · Pivot inequality", "`P(−z_{α/2} ≤ (X̄ − μ)/(σ/√n) ≤ z_{α/2}) = 1 − α`."],
+        ["Step 2 · Isolate `μ`", "`X̄ − z_{α/2}·SE ≤ μ ≤ X̄ + z_{α/2}·SE`."],
+        ["Step 3 · Compute span", "`Width = High − Low = 2·z_{α/2}·σ / √n = 2·ME`."],
+      ],
+      takeaway: "Always check whether the exam asks for **Margin of Error** (`ME`) or **Total Width** (`2·ME`)."
+    },
+    "la-eigen": {
+      title: "Derivation: Spectral Polynomial Mapping `p(A)v = p(λ)v`",
+      steps: [
+        ["Step 1 · Base eigen equation", "`Av = λv`."],
+        ["Step 2 · Repeated multiply", "`A²v = A(λv) = λ²v`, by induction `Aᵏv = λᵏv`."],
+        ["Step 3 · Linear combine", "For any polynomial `p`, `p(A)v = p(λ)v` ⇒ `det(p(A)) = Π p(λᵢ)`."],
+      ],
+      takeaway: "Never multiply out `A² + 2A` — just plug eigenvalues directly into `p(λ)`!"
+    },
+    "la-projection": {
+      title: "Derivation: Orthogonal Projection Matrix `P = A(AᵀA)⁻¹Aᵀ`",
+      steps: [
+        ["Step 1 · Orthogonality condition", "Residual `b − Ax̂` is orthogonal to `Col(A)` ⇒ `Aᵀ(b − Ax̂) = 0`."],
+        ["Step 2 · Solve normal eq", "`x̂ = (AᵀA)⁻¹Aᵀb` ⇒ `p = Ax̂ = A(AᵀA)⁻¹Aᵀ b = Pb`."],
+        ["Step 3 · Key identities", "`Pᵀ = P` (symmetric) and `P² = P` (idempotent) ⇒ `tr(P) = rank(P) = dim(Col A)`."],
+      ],
+      takeaway: "Projection eigenvalues are strictly `1`s (on subspace) and `0`s (on orthogonal complement)!"
+    },
+    "la-quad-forms": {
+      title: "Derivation: 2×2 Sylvester Positive-Definite Criterion",
+      steps: [
+        ["Step 1 · Symmetrize form", "`ax² + 2bxy + cy² = [x y] [[a, b], [b, c]] [x y]ᵀ`."],
+        ["Step 2 · Complete the square", "`a(x + (b/a)y)² + (c − b²/a)y²`."],
+        ["Step 3 · Force strictly positive", "Need `a > 0` AND `c − b²/a > 0 ⇔ ac − b² = det(A) > 0`."],
+      ],
+      takeaway: "Always HALVE the `xy` coefficient before putting it into the symmetric matrix!"
+    },
+    "co-single-var": {
+      title: "Derivation: Sigmoid Derivative `σ'(z) = σ(z)(1 − σ(z))`",
+      steps: [
+        ["Step 1 · Write as power", "`σ(z) = (1 + e^{−z})⁻¹`."],
+        ["Step 2 · Chain rule", "`σ'(z) = −(1 + e^{−z})⁻²·(−e^{−z}) = e^{−z}/(1+e^{−z})²`."],
+        ["Step 3 · Factor into `σ`", "`[1/(1+e^{−z})]·[e^{−z}/(1+e^{−z})] = σ(z)·(1 − σ(z))`."],
+      ],
+      takeaway: "Peaks at `0.25` when `z = 0` — stacking many sigmoids shrinks gradients (`0.25^L` vanishing!)."
+    },
+    "co-taylor": {
+      title: "Derivation: Maclaurin Coefficient `aₙ = f⁽ⁿ⁾(0) / n!`",
+      steps: [
+        ["Step 1 · Assume power series", "`f(x) = a₀ + a₁x + a₂x² + ... + aₙxⁿ + ...`."],
+        ["Step 2 · Differentiate `n` times", "Every lower term vanishes; `xⁿ` differentiates to `n!·aₙ` at `x = 0`."],
+        ["Step 3 · Solve for `aₙ`", "`aₙ = f⁽ⁿ⁾(0) / n!` (note `ln(1+x)` cancels `(n−1)! / n! = 1/n`)."],
+      ],
+      takeaway: "`eˣ` divides by `n!`, while `ln(1+x)` divides by `n` (with alternating signs)!"
+    },
+    "pdsa-trees": {
+      title: "Derivation: Full Binary Tree `L = I + 1`",
+      steps: [
+        ["Step 1 · Count edges via nodes", "Any tree with `N = I + L` nodes has exact `N − 1 = I + L − 1` edges."],
+        ["Step 2 · Count edges via children", "Every internal node spawns `2` children (leaves spawn `0`) ⇒ `Edges = 2I`."],
+        ["Step 3 · Equate both", "`2I = I + L − 1 ⇒ L = I + 1 ⇒ Total = 2I + 1`."],
+      ],
+      takeaway: "General `k`-ary full tree proof works identically: `kI = I + L − 1 ⇒ L = (k−1)I + 1`!"
+    },
+    "pdsa-merge": {
+      title: "Derivation: Merge Sort `O(n log n)` via Recursion Tree",
+      steps: [
+        ["Step 1 · Recurrence", "`T(n) = 2T(n/2) + (n − 1)`."],
+        ["Step 2 · Work per level", "Level `i` has `2ⁱ` subarrays of size `n/2ⁱ` ⇒ `~n` work at every level."],
+        ["Step 3 · Sum `log₂ n` levels", "`Total ≈ n·log₂ n` (same in best, average, and worst cases!)."],
+      ],
+      takeaway: "Merging two sorted lists of sizes `m, n` takes at most `m + n − 1` comparisons."
+    },
+    "dbms-relmodel": {
+      title: "Derivation: Counting Superkeys with 2 Disjoint CKs",
+      steps: [
+        ["Step 1 · Single CK of size `k`", "Other `n − k` attrs can be in/out freely ⇒ `2^{n−k}` superkeys."],
+        ["Step 2 · Two disjoint 1-attr CKs `A, B`", "`|SK(A)| = 2^{n−1}` and `|SK(B)| = 2^{n−1}`."],
+        ["Step 3 · Inclusion–Exclusion", "`|SK(A) ∪ SK(B)| = 2^{n−1} + 2^{n−1} − 2^{n−2} = 3·2^{n−2}`."],
+      ],
+      takeaway: "Never just add `|SK(K₁)| + |SK(K₂)|` — always subtract supersets containing `K₁ ∪ K₂`!"
+    },
+    "dbms-indexing": {
+      title: "Derivation: B+ Tree Internal Order vs Leaf Capacity",
+      steps: [
+        ["Step 1 · Internal node budget", "`p` block ptrs + `(p−1)` keys ≤ `B` ⇒ `p(P+K) − K ≤ B ⇒ p = ⌊(B+K)/(P+K)⌋`."],
+        ["Step 2 · Leaf node budget", "`m` `(key, rec-ptr)` pairs + `1` sibling ptr ≤ `B` ⇒ `m = ⌊(B−P)/(K+R)⌋`."],
+        ["Step 3 · Spot the distractor", "Internal nodes contain NO record pointers `R`!"],
+      ],
+      takeaway: "Add `+K` in the internal numerator; subtract `−P` once in the leaf numerator!"
+    },
+    "ml-bv": {
+      title: "Derivation: Bias–Variance–Noise MSE Decomposition",
+      steps: [
+        ["Step 1 · True noisy label", "`y = f(x) + ε` with `E[ε] = 0`, `Var(ε) = σ²`."],
+        ["Step 2 · Add & subtract `E[f̂(x)]`", "`E[(y − f̂)²] = E[(f − E[f̂])²] + E[(E[f̂] − f̂)²] + E[ε²]`."],
+        ["Step 3 · Cross terms vanish", "`MSE = Bias² + Variance + σ²`."],
+      ],
+      takeaway: "Even an oracle model hits `σ²` irreducible noise; always square **Bias**, not Variance!"
+    },
+    "ml-pca": {
+      title: "Derivation: PCA Variance Maximization → Eigenvector",
+      steps: [
+        ["Step 1 · Projected variance", "For unit vector `u` (`uᵀu=1`), `Var(Xu) = uᵀΣu`."],
+        ["Step 2 · Lagrangian", "`L(u, λ) = uᵀΣu − λ(uᵀu − 1)`."],
+        ["Step 3 · Set `∇_u L = 0`", "`2Σu − 2λu = 0 ⇒ Σu = λu`; max variance = largest eigenvalue `λ₁`!"],
+      ],
+      takeaway: "Explained Variance Ratio of top-`k` PCs = `(λ₁ + ... + λ_k) / trace(Σ)`."
+    },
+    "ai-informed": {
+      title: "Derivation: Consistent Heuristic ⇒ Optimal A* Graph Search",
+      steps: [
+        ["Step 1 · Consistency inequality", "`h(u) ≤ c(u, v) + h(v)` for every edge `(u, v)`."],
+        ["Step 2 · Prove `f(n)` non-decreasing", "`f(v) = g(u) + c(u,v) + h(v) ≥ g(u) + h(u) = f(u)`."],
+        ["Step 3 · Consequence", "First time A* pops any node `n`, `g(n) = g*(n)` is guaranteed optimal (no re-open!)."],
+      ],
+      takeaway: "Consistent ⇒ Admissible (set `h(goal)=0` and telescope), NOT the reverse!"
+    },
+    "ga-arith": {
+      title: "Derivation: 2-Year `CI − SI = P(r/100)²`",
+      steps: [
+        ["Step 1 · Expand 2-yr CI", "`CI = P(1 + R)² − P = 2PR + PR²` where `R = r/100`."],
+        ["Step 2 · Subtract 2-yr SI", "`SI = 2PR` cancels completely!"],
+        ["Step 3 · Leftover term", "`CI − SI = PR² = P(r/100)²` (interest earned on Year-1 interest!)."],
+      ],
+      takeaway: "For 3 years: `CI − SI = P·R²·(3 + R)` — saves 45 seconds of `(1+R)³` arithmetic!"
+    },
   },
 
   // 18 Inline 1-Tap Micro Checks ("Stop & Verify" inside reading flow)

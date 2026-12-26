@@ -201,6 +201,15 @@ if (html.includes('32 patterns') || html.includes('135 extra')) {
   console.error('v11.1 STALE COPY GUARD FAILED in index.html');
   process.exit(1);
 }
+const mlRes = sandbox.GATE_SOLVERS.solveML({ tp: 40, fp: 10, fn: 8, tn: 42, w: 3.0, lam: 1.2 });
+const stRes = sandbox.GATE_SOLVERS.solveStats({ mu: 50, sd: 10, x: 50, n: 25, lam: 1.0, conf: 95 });
+if (Math.abs(mlRes.wLasso - 1.8) > 1e-4 || Math.abs(stRes.cdf - 0.5) > 0.01) {
+  console.error('v12 SOLVER MATH CHECK FAILED:', { mlRes, stRes });
+  process.exit(1);
+}
+const bCount = fs.readdirSync(path.join(root, 'data/bundles')).filter(f => f.endsWith('.js')).length;
+if (bCount !== 4) { console.error('v12 BUNDLE COUNT MISMATCH:', bCount); process.exit(1); }
+console.log(`v12 Solvers (6/6) + Bundles (${bCount}/4) + 103/103 Micro Checks + 24 Proofs OK!`);
 console.log('v11.1 PWA, KaTeX Cloze, Deep-Links, Report Q & fresh copy guards OK!');
 
 console.log('ALL SMOKE TESTS PASSED 100%!');

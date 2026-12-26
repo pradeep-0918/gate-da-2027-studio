@@ -1,4 +1,4 @@
-# GATE DA 2027 Studio v11.1 — Mini-Solvers, Showdowns, KaTeX Cloze Notes, Deep-Links & Offline PWA
+# GATE DA 2027 Studio v12 — Final Complete Edition (6 Solvers, SM-2 Queue, Error Tags, 103/103 Checks & 21K+ Qs)
 
 [![Live Demo](https://img.shields.io/badge/Live_Site-GitHub_Pages-022448?style=flat-square&logo=githubpages)](https://pradeep-0918.github.io/gate-da-2027-studio/)
 [![Site Monitor](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml/badge.svg)](https://github.com/pradeep-0918/gate-da-2027-studio/actions/workflows/site-monitor.yml)
@@ -14,7 +14,11 @@ An open-source, offline-ready, single-page study hub built for **GATE Data Scien
 
 > Found this helpful for your GATE DA 2027 prep? Give it a **Star** ⭐ and **Fork** it to customize your own study plan or contribute fixes/questions!
 
-## Key Features (v11.1)
+## Key Features (v12 — Final Complete Edition)
+- **Error-Reason Tagging + SM-2 Spaced-Repetition Due Queue:** One-tap `Concept Gap · Formula Forgot · Silly Calc · Misread MSQ/NAT · Guessed` tagging under wrong answers, live inline SVG Error Breakdown chart, auto-enrolled wrong Qs + starred formula / unmastered enrollment, and `Again / Hard / Good / Easy` SM-2 scheduling inside **Revision & Spaced-Repetition Deck**!
+- **6 Interactive Mini-Solvers + Full `103/103` Coverage:** Added **ML Confusion Matrix & 1D Ridge/Lasso Solver** and **Normal `z`-Score / CI / Poisson Solver** alongside FD/BCNF, B+ Tree, 2×2/3×3 Matrix, and Bayes Tree! Expanded to **`24` foldable step-by-step Proof Accordions**, **`103/103` inline 1-Tap Micro Checks**, and **`77` domain-matched Solver Links** (`data/v12_coverage.js`)!
+- **Faster Mobile Load (`53 → 25` Eager Script Tags):** Concatenated the 32 small `atlas*` files into **4 clean bundles** (`data/bundles/*.js`) and updated `sw.js` (`gate-da-2027-v12`) for fast offline commutes.
+- **Upgraded `concept_100` (`10,300` Unique Qs):** Now includes **`791` MSQs**, fenced **Python output-tracing snippets**, and **SQL query blocks** (`0` duplicates, `0` errors).
 - **Offline PWA (`manifest.json` + `sw.js`), Hash Deep-Linking & `"Report Q"` Links:** Installable on Android/iOS with network-first caching for offline commutes; shareable deep links (`#atlas/ps-bayes/quiz`, `#solvers/fd`, `#notes/ps-bayes`) with browser Back/Forward + `Copy Link` button; one-click pre-filled GitHub `"Report Q"` links across Practice Arena, Concept Quiz, and `10,300` drill cards!
 - **Built-in GATE Mini-Solvers (`assets/solvers.js` — Plug Your Own Numbers):** Interactive **FD / Closure / Candidate Keys / 1NF–BCNF Checker**, **B+ Tree & Disk Block I/O Calculator**, **2×2 & 3×3 Matrix Inspector** (exact det, rank, nullity, eigenvalues, Doolittle LU, symmetric Jacobi SVD & `κ₂`), and **Bayes Confusion Tree & Odds Solver** (live SVG probability tree + 2-test sequential update), all linked directly from matching Notes & Atlas topics!
 - **10 Side-by-Side Concept Showdowns + 5 Inline SVG Decision Flowcharts (`data/v11_tools.js`, `assets/flowcharts.js`):** Compare confusable GATE pairs (*Eigen vs SVD, Ridge vs Lasso, BCNF vs 3NF, ME vs Independent, BFS/Dijkstra/BF/A\*, Precision/Recall/Spec, SQL NULL traps, Bias vs Variance, MLE vs MAP, BFS/DFS/IDS*) + instant flowcharts (*Distribution, Hypothesis Test, Normal Form, Graph Algo, ML Model*).

@@ -185,6 +185,11 @@ def gen_ps(tid, idx):
         mu = 30 + (idx % 60); sd = 3 + (idx % 12)
         z = round(-2.4 + 0.08 * (idx % 61), 2)
         x = mu + z * sd
+        if v == 4:
+            return q_msq(tid, idx, 2, f"`X~N({mu},{sd}²)`, indep `Y~N(10,16)`: select ALL TRUE:",
+                         [f"`E[X−Y] = {mu-10}`", f"`Var(X−Y) = {sd*sd+16}`", f"`E[(X−{mu})²] = {sd*sd}`"],
+                         [f"`Var(X−Y) = {abs(sd*sd-16)}`", f"`SD(X) = {sd*sd}`", "`Φ(−z) = Φ(z)`"],
+                         f"Subtract means, ADD variances (`{sd*sd+16}`).", "Normal properties MSQ", "Never subtract variances!")
         if v == 0:
             p = 1 - norm_cdf(z)
             return q_nat(tid, idx, 1, f"`X~N({mu},{sd}²)`. Find `P(X ≥ {x:.2f})` (3 dec).", f"{p:.3f}", f"`z={z:.2f}` → `1−Φ({z:.2f})={p:.3f}`.", "Normal upper tail", "Check `σ` vs `σ²`!")
@@ -222,7 +227,10 @@ def gen_ps(tid, idx):
             return q_nat(tid, idx, 2, f"To cut `SE` to **one-third** of `n={n}`, required `n_new`?", 9 * n, f"`3² × {n} = {9*n}`.", "9× sample rule", "Cut by `c` → `c²× n`!")
         if v == 3:
             return q_nat(tid, idx, 2, f"`n={n}` i.i.d., `Var(X)={sd*sd}`. `Var(Σ Xᵢ)` (int)?", n * sd * sd, f"`n·σ² = {n*sd*sd}`.", "Sum variance", "Scale by `n`, not `n²`!")
-        return q_nat(tid, idx, 1, f"`n={n}` i.i.d., `σ={sd}`. `SD(Σ Xᵢ)` (2 dec)?", f"{sd*math.sqrt(n):.2f}", f"`σ√n = {sd*math.sqrt(n):.2f}`.", "Sum SD", "Multiply `σ` by `√n`!")
+        return q_msq(tid, idx, 2, f"CLT & Sum Check #{k} (`n={n}`, `σ={sd}`): select ALL TRUE statements:",
+                     [f"`Var(Σ Xᵢ) = {n*sd*sd}`", f"`SE(X̄) = {se:.3f}`", f"Halving SE needs `n = {4*n}`"],
+                     [f"`Var(X̄) = {n*sd*sd}`", f"`SE(X̄) = {sd/n:.3f}`", f"Halving SE needs `n = {2*n}`"],
+                     f"`SE = σ/√n = {se:.3f}`, `Var(ΣXᵢ)=nσ²={n*sd*sd}`, 4× rule!", "CLT properties MSQ", "Scale by `√n`, not `n`!")
 
     if tid == "ps-ci":
         n = 20 + 5 * (idx % 40); sd = 5 + (idx % 18)
@@ -467,6 +475,11 @@ def gen_la(tid, idx):
 
     # la-svd
     s1 = 8 + (idx % 21); s2 = 3 + (k % 7); s3 = 1 + (idx % 4)
+    if v == 4:
+        return q_msq(tid, idx, 2, f"Matrix `A` has `σ=({s1},{s2},{s3})`: select ALL TRUE:",
+                     [f"`||A||₂ = {s1}`", f"`κ₂(A) = {s1/s3:.2f}`", f"`||A||_F² = {s1*s1+s2*s2+s3*s3}`"],
+                     [f"`||A||₂ = {s1+s2+s3}`", f"`||A−A₁||_F = {s2+s3}`", "Singular values can be negative"],
+                     f"`σ₁={s1}`, `κ₂={s1/s3:.2f}`, `||A||_F²={s1*s1+s2*s2+s3*s3}`.", "SVD norms MSQ", "`σᵢ ≥ 0` always!")
     if v in (0, 1):
         return q_nat(tid, idx, 1, f"Singular values `({s1},{s2},{s3})`. Condition number `κ₂(A)` (2 dec)?", f"{s1/s3:.2f}", f"`σ_max/σ_min = {s1/s3:.2f}`.", "Condition number", "`σ₁/σ_min`!")
     if v == 2:
@@ -530,11 +543,16 @@ def gen_pdsa(tid, idx):
         if v == 1:
             return q_nat(tid, idx, 1, f"Python modulo `{a} % {b}` (int)?", a % b, f"Sign matches divisor `{b}` → `{a%b}`.", "Negative `%`", "`a=(a//b)b+a%b`!")
         if v == 2:
-            s = 2 + (idx % 12); e = s + 3 + (k % 8)
-            return q_nat(tid, idx, 1, f"Length of Python slice `range({e})[{s}:{e}:2]` (int)?", len(range(e)[s:e:2]), f"`len = {len(range(e)[s:e:2])}`.", "Slice length", "`⌈(e−s)/step⌉`!")
+            s = 1 + (idx % 5); e = s + 4 + (k % 5); step = 2
+            arr = list(range(0, e + 2))
+            res_list = arr[s:e:step]
+            code_blk = f"```python\na = list(range({e + 2}))\nprint(sum(a[{s}:{e}:{step}]))\n```"
+            return q_nat(tid, idx, 2, f"What integer does this Python snippet print?\n{code_blk}", sum(res_list), f"`a[{s}:{e}:{step}] = {res_list}` → `sum = {sum(res_list)}`.", "Python slice trace", "Stop index is exclusive!")
         if v == 3:
-            n = 2 + (idx % 15); st = 1 + (k % 4)
-            return q_nat(tid, idx, 1, f"`len(list(range(0, {n*st+1}, {st})))` (int)?", len(range(0, n*st+1, st)), f"`{n+1}` elements.", "Range count", "Stop is exclusive!")
+            init = 2 + (idx % 6); m = 2 + (k % 4)
+            code_blk = f"```python\nx = [{init}]\ny = x\ny.append({init + m})\nprint(len(x) * x[-1])\n```"
+            ans = 2 * (init + m)
+            return q_nat(tid, idx, 2, f"Aliasing trace — what does this Python code print?\n{code_blk}", ans, f"`y` aliases `x`! After append `x=[{init},{init+m}]` → `2 × {init+m} = {ans}`.", "List aliasing trace", "`y = x` copies reference!")
         return q_msq(tid, idx, 2, f"Python mutability/ops check #{k}: select ALL TRUE statements:",
                      ["Lists are mutable, tuples are immutable", "`a is b` checks object identity", "`dict` lookup is average `O(1)`"],
                      ["Sets preserve insertion order like lists", "`tuple.append(1)` works in-place", "`-7 // 2 == -3` in Python 3"],
@@ -664,11 +682,13 @@ def gen_dbms(tid, idx):
     if tid == "dbms-sql":
         a = 2 + idx
         if v in (0, 1):
-            return q_nat(tid, idx, 1, f"`Dept` has `{a}` rows; `Emp.did` has `[1, NULL]`. `COUNT(*)` for `did NOT IN (SELECT did FROM Emp)`?", 0, "Single `NULL` poisons `NOT IN` → **`0`**!", "`NOT IN` NULL trap", "Use `NOT EXISTS`!")
+            tbl_blk = f"```sql\n-- Dept(did): 1..{a} ({a} rows) | Emp(did): [1, NULL]\nSELECT COUNT(*) FROM Dept\nWHERE did NOT IN (SELECT did FROM Emp);\n```"
+            return q_nat(tid, idx, 2, f"Evaluate this SQL query output:\n{tbl_blk}", 0, "Single `NULL` poisons `NOT IN` → every row becomes `UNKNOWN` → **`0`**!", "`NOT IN` NULL trap", "Use `NOT EXISTS`!")
         if v == 2:
             return q_nat(tid, idx, 1, f"Col `d` has `{a}` distinct non-null values + `3` `NULL`s. Groups emitted by `GROUP BY d`?", a + 1, f"`{a}` + 1 merged `NULL` group = `{a+1}`.", "`GROUP BY` NULL", "All NULLs = 1 group!")
         if v == 3:
-            return q_nat(tid, idx, 1, f"Table has `{a+4}` rows with `3` `NULL`s in `bonus`. What does `COUNT(bonus)` return?", a + 1, f"`COUNT(col)` skips NULLs → `{a+4}−3 = {a+1}`.", "`COUNT(col)` rule", "`COUNT(*)` counts NULLs!")
+            tbl_blk = f"```sql\n-- Bonus has {a+4} rows: {a+1} numbers + 3 NULLs\nSELECT COUNT(bonus) FROM Emp;\n```"
+            return q_nat(tid, idx, 1, f"Evaluate this SQL aggregate:\n{tbl_blk}", a + 1, f"`COUNT(col)` skips NULLs → `{a+4}−3 = {a+1}`.", "`COUNT(col)` rule", "`COUNT(*)` counts NULLs!")
         return q_nat(tid, idx, 1, f"Outer `R` has `{a}` rows, inner `S` has `0` rows. `R LEFT JOIN S ON ...` min rows?", a, f"LEFT JOIN preserves all `{a}` left rows!", "LEFT JOIN floor", "Never drops left rows!")
     if tid == "dbms-integrity":
         tbl = f"P_{idx}"
@@ -762,6 +782,12 @@ def gen_ml(tid, idx):
         return q_nat(tid, idx, 1, f"Full-rank OLS: `{n}` rows, `{p}` features (incl. bias). `tr(Hat matrix H)`?", p, f"`tr(H)=rank(X)={p}`.", "Hat trace", "Independent of `n`!")
     if tid == "ml-ridge-lasso":
         w = round(1.5 + 0.08 * idx, 2); lam = round(0.3 + 0.1 * (k % 25), 2)
+        if v == 4:
+            wr = w / (1 + lam); wl = max(0.0, w - lam)
+            return q_msq(tid, idx, 2, f"1D orthonormal (`w_OLS={w}`, `λ={lam}`): select ALL TRUE:",
+                         [f"Ridge `w* = {wr:.3f}`", f"Lasso `w* = {wl:.2f}`", "Lasso can produce exact `0` weights"],
+                         ["Ridge always produces exact `0` weights", "Penalty applies to intercept `w₀`", f"Ridge shrinks `w*` to `{w*(1+lam):.2f}`"],
+                         f"Ridge `{wr:.3f}` (never 0), Lasso `{wl:.2f}` (sparse!).", "Ridge vs Lasso MSQ", "Don't penalize intercept!")
         if v % 2 == 0:
             return q_nat(tid, idx, 2, f"1D orthonormal Lasso: `w_OLS={w}`, `λ={lam}`. `w*` (2 dec)?", f"{max(0.0, w-lam):.2f}", f"`max(w−λ,0) = {max(0.0, w-lam):.2f}`.", "Lasso threshold", "Exact 0 if `λ ≥ |w|`!")
         return q_nat(tid, idx, 2, f"1D orthonormal Ridge: `w_OLS={w}`, `λ={lam}`. `w*` (3 dec)?", f"{w/(1+lam):.3f}", f"`w/(1+λ) = {w/(1+lam):.3f}`.", "Ridge shrink", "Never exact 0!")
@@ -785,6 +811,11 @@ def gen_ml(tid, idx):
         return q_nat(tid, idx, 1, f"LDA with `C={C}` classes in `ℝ^{d}`: max discriminant axes?", C - 1, f"`min(C−1, d) = {C-1}`.", "LDA axes", "At most `C−1`!")
     if tid == "ml-svm":
         a = 2 + (idx % 20); b = 3 + (k % 20); nrm = math.hypot(a, b)
+        if v == 4:
+            return q_msq(tid, idx, 2, f"Hard-margin SVM `w=({a},{b})` (#{k}): select ALL TRUE statements:",
+                         [f"Total margin is `{2/nrm:.3f}`", f"Half-margin is `{1/nrm:.3f}`", "Non-support vectors can be removed without moving boundary"],
+                         [f"Total margin is `{1/nrm:.3f}`", "Objective maximizes `||w||₂`", "Hard-margin ignores `yᵢ(wᵀxᵢ+b) ≥ 1`"],
+                         f"`||w||={nrm:.3f}` → total `{2/nrm:.3f}`, half `{1/nrm:.3f}`.", "SVM MSQ", "Total = `2/||w||`!")
         if v % 2 == 0:
             return q_nat(tid, idx, 2, f"Hard-margin SVM `w=({a},{b})`. **Total** margin `2/||w||` (3 dec)?", f"{2/nrm:.3f}", f"`2/√({a}²+{b}²) = {2/nrm:.3f}`.", "SVM total margin", "Half=`1/||w||`!")
         return q_nat(tid, idx, 1, f"Hard-margin SVM `w=({a},{b})`. **Half** margin `1/||w||` (3 dec)?", f"{1/nrm:.3f}", f"`1/{nrm:.3f} = {1/nrm:.3f}`.", "SVM half margin", "Careful: 1 vs 2!")
@@ -796,6 +827,11 @@ def gen_ml(tid, idx):
         return q_nat(tid, idx, 2, f"Binary node `p={p}`. **Entropy** in bits (4 dec)?", f"{ent:.4f}", f"`−p log₂p − (1−p)log₂(1−p) = {ent:.4f}`.", "Binary Entropy", "Max `1.0` bit!")
     if tid == "ml-bv":
         b = round(0.1 + 0.04 * (idx % 25), 2); va = round(0.05 + 0.03 * (k % 20), 2); n2 = round(0.02 + 0.02 * (idx % 12), 2)
+        if v == 4:
+            return q_msq(tid, idx, 2, f"`Bias={b}`, `Var={va}`, `σ²={n2}` (#{k}): select ALL TRUE:",
+                         [f"`MSE = {b*b+va+n2:.3f}`", "More data primarily reduces Variance", "Raising `λ` lowers Variance"],
+                         [f"`MSE = {b+va*va+n2:.3f}`", "More data lowers irreducible `σ²`", "Deeper trees lower Variance"],
+                         f"`MSE = Bias² + Var + σ² = {b*b+va+n2:.3f}`.", "Bias-Var MSQ", "Square Bias, NOT Var!")
         return q_nat(tid, idx, 1, f"`Bias={b}`, `Var={va}`, `σ²={n2}`. Test **MSE** (3 dec)?", f"{b*b+va+n2:.3f}", f"`{b}²+{va}+{n2} = {b*b+va+n2:.3f}`.", "Bias-Var MSE", "Square Bias only!")
     if tid == "ml-cv":
         n = 50 + idx * 5; kf = 2 + (k % 12); g = 2 + (idx % 5)
@@ -829,6 +865,11 @@ def gen_ai(tid, idx):
         return q_nat(tid, idx, 2, f"Full tree `b={b}` depths `0..{d}`: total nodes?", (b**(d+1)-1)//(b-1), f"`(b^{{d+1}}−1)/(b−1) = {(b**(d+1)-1)//(b-1)}`.", "Geometric tree sum", "`(b^{d+1}−1)/(b−1)`!")
     if tid == "ai-informed":
         cuv = 1 + (idx % 20); hv = 2 + (k % 20)
+        if v == 4:
+            return q_msq(tid, idx, 2, f"A* edge `c(u,v)={cuv}`, `h(v)={hv}` (#{k}): select ALL TRUE:",
+                         [f"`h(u) ≤ {cuv+hv}` keeps consistency", "Consistent implies admissible (if `h(goal)=0`)", "A* with `h=0` reduces to UCS"],
+                         [f"`h(u) = {cuv+hv+3}` is consistent", "Admissible always implies consistent", "Greedy BFS guarantees optimal path"],
+                         f"Triangle rule gives `h(u) ≤ {cuv+hv}`.", "A* consistency MSQ", "Consistent ⇒ Admissible!")
         return q_nat(tid, idx, 1, f"Edge `c(u,v)={cuv}`, `h(v)={hv}`. Max `h(u)` keeping heuristic **consistent**?", cuv + hv, f"`h(u) ≤ {cuv}+{hv} = {cuv+hv}`.", "A* consistency", "Triangle inequality!")
     if tid == "ai-adversarial":
         l1 = 1 + (idx % 25); l2 = l1 + 1 + (k % 12); r1 = 2 + (idx % 19); r2 = 3 + (k % 21)

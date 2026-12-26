@@ -122,7 +122,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/bank/${code.toLowerCase()}.js?v=11.1`;
+      sc.src = `data/bank/${code.toLowerCase()}.js?v=12`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -202,7 +202,10 @@
     noteDepth: "deep",
     clozeMode: false,
     personalNotes: {},
-    microAnswers: {}
+    microAnswers: {},
+    // v12 Error-Reason Tags & SM-2 Spaced-Repetition Queue
+    errorTags: {},
+    srs: {}
   });
 
   function loadState() {
@@ -244,7 +247,11 @@
     bplus: { B: 4096, P: 6, K: 9, R: 8, N: 100000, Rec: 128 },
     matrix: { size: 2, vals: "4,1,2,3" },
     bayes: { prev: 0.05, sens: 0.92, spec: 0.90 },
+    ml: { tp: 40, fp: 10, fn: 8, tn: 42, w: 3.0, lam: 1.2 },
+    stats: { mu: 50, sd: 10, x: 65, n: 25, lam: 2.5, conf: 95 },
   };
+  let revTab = "all"; // all | due | errors
+  let srsShowAns = false;
   let draftAns = null;
   let noteSearch = "";
   let resCat = "All";
@@ -303,7 +310,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=11.1`;
+      sc.src = `data/concept_100/${code.toLowerCase()}.js?v=12`;
       sc.async = true;
       sc.onload = ingest;
       sc.onerror = () => {
@@ -358,7 +365,7 @@
       };
       if (Array.isArray(window.GATE_PREDICTED_1000) && window.GATE_PREDICTED_1000.length) { done(); return; }
       const sc = document.createElement("script");
-      sc.src = "data/predicted_1000.js?v=11.1";
+      sc.src = "data/predicted_1000.js?v=12";
       sc.async = true;
       sc.onload = done;
       sc.onerror = () => { pred1kPromise = null; resolve(false); };
@@ -557,7 +564,10 @@
     const vb = $("#navVizBadge");
     if (vb) vb.textContent = `${((window.GATE_VISUALS || {}).catalog || []).length || 70}`;
     const rvb = $("#navRevBadge");
-    if (rvb) rvb.textContent = `${ATLAS_TOPICS.length}`;
+    if (rvb) {
+      const dueNow = Object.values(state.srs || {}).filter((c) => c && c.dueTs <= Date.now()).length;
+      rvb.textContent = dueNow ? `${dueNow} due` : `${ATLAS_TOPICS.length}`;
+    }
     const gab = $("#navGaBadge");
     if (gab) {
       const doneGx = Object.keys(state.gaxAttempts || {}).length;
@@ -705,7 +715,7 @@
     } else if (v === "notes" && parts[1]) {
       state.lastNoteId = parts[1];
     } else if (v === "solvers" && parts[1]) {
-      if (["fd", "bplus", "matrix", "bayes"].includes(parts[1])) { solverHubTab = "solvers"; solverState.kind = parts[1]; }
+      if (["fd", "bplus", "matrix", "bayes", "ml", "stats"].includes(parts[1])) { solverHubTab = "solvers"; solverState.kind = parts[1]; }
       else if (["compare", "flowcharts"].includes(parts[1])) { solverHubTab = parts[1]; }
     } else if (v === "visual_lab" && parts[1]) {
       vizCat = "ALL"; vizSearch = ""; vizOpenMap[parts[1]] = true;
@@ -749,6 +759,71 @@
     typesetMath(main);
     updateReadProgress();
     syncHash();
+  }
+
+  // ========================================================================
+  // v12 ERROR-REASON TAGGING & SM-2 SPACED-REPETITION ENGINE
+  // ========================================================================
+  const ERR_REASONS = [
+    ["concept", "Concept Gap"],
+    ["formula", "Formula Forgot"],
+    ["silly", "Silly Calc"],
+    ["misread", "Misread MSQ/NAT"],
+    ["guess", "Guessed"],
+  ];
+
+  function enrollSRS(key, label, sub, view, opts) {
+    if (!state.srs) state.srs = {};
+    if (!state.srs[key]) {
+      state.srs[key] = { key, label: String(label).slice(0, 120), sub: String(sub || "").slice(0, 260), interval: 0, ease: 2.5, reps: 0, dueTs: Date.now(), lastTs: 0, view: view || "atlas", opts: opts || {} };
+    } else {
+      state.srs[key].dueTs = Date.now();
+    }
+  }
+
+  function reviewSRS(key, q) {
+    const c = state.srs && state.srs[key];
+    if (!c) return;
+    const DAY = 86400000;
+    if (q === 1) {
+      c.reps = 0; c.interval = 0; c.ease = Math.max(1.3, c.ease - 0.2);
+      c.dueTs = Date.now() + 10 * 60000; // 10 min retry
+    } else if (q === 2) {
+      c.interval = Math.max(1, Math.round((c.interval || 1) * 1.2));
+      c.ease = Math.max(1.3, c.ease - 0.14);
+      c.dueTs = Date.now() + c.interval * DAY;
+    } else if (q === 3) {
+      if (c.reps === 0) c.interval = 1;
+      else if (c.reps === 1) c.interval = 3;
+      else c.interval = Math.max(4, Math.round(c.interval * c.ease));
+      c.reps++;
+      c.dueTs = Date.now() + c.interval * DAY;
+    } else {
+      c.interval = c.reps === 0 ? 4 : Math.max(6, Math.round(c.interval * c.ease * 1.3));
+      c.reps++; c.ease = Math.min(3.2, c.ease + 0.15);
+      c.dueTs = Date.now() + c.interval * DAY;
+    }
+    c.lastTs = Date.now();
+    srsShowAns = false;
+    saveState();
+  }
+
+  function renderErrorTagRow(qid) {
+    const cur = (state.errorTags && state.errorTags[qid]) || "";
+    return `<div class="err-tag-row">
+      <span class="err-tag-lbl">Why missed?</span>
+      ${ERR_REASONS.map(([k, lb]) => `<button type="button" class="err-tag-btn ${cur===k?"active":""}" data-errtag="${escHtml(qid)}|${k}">${lb}</button>`).join("")}
+    </div>`;
+  }
+
+  function bindErrorTagBtns(root) {
+    $$("[data-errtag]", root).forEach((b) => b.addEventListener("click", () => {
+      const [qid, reason] = b.dataset.errtag.split("|");
+      if (!state.errorTags) state.errorTags = {};
+      if (state.errorTags[qid] === reason) delete state.errorTags[qid];
+      else state.errorTags[qid] = reason;
+      saveState(); render();
+    }));
   }
 
   // ========================================================================
@@ -943,11 +1018,11 @@
       <div class="page-head">
         <div>
           <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v11)</h1>
-          <div class="page-sub">Plug in your own numbers (FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree) · 10 Confusable Concept Showdowns · 5 Decision Flowcharts</div>
+          <div class="page-sub">Plug in your own numbers (FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree, ML Metrics/Ridge/Lasso, Normal/CI/Poisson) · 10 Showdowns · 5 Flowcharts</div>
         </div>
       </div>
       <div class="atlas-tabs">
-        <button type="button" class="atlas-tab ${solverHubTab==="solvers"?"active":""}" data-shab="solvers">1. Mini-Solvers (4)</button>
+        <button type="button" class="atlas-tab ${solverHubTab==="solvers"?"active":""}" data-shab="solvers">1. Mini-Solvers (6)</button>
         <button type="button" class="atlas-tab ${solverHubTab==="compare"?"active":""}" data-shab="compare">2. Concept Showdowns (10)</button>
         <button type="button" class="atlas-tab ${solverHubTab==="flowcharts"?"active":""}" data-shab="flowcharts">3. Decision Flowcharts (5)</button>
       </div>
@@ -1032,8 +1107,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v11.1)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>4 Mini-Solvers</strong> · <strong>10 Showdowns</strong> · <strong>5 Flowcharts</strong> · <strong>KaTeX Cloze &amp; 3-Depth Notes</strong> · <strong>Deep-Links &amp; Offline PWA</strong> · <strong>+10,300 Solved Drills</strong></div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v12)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>6 Mini-Solvers</strong> · <strong>103/103 Micro Checks &amp; 24 Proofs</strong> · <strong>Error Tags &amp; SM-2 Due Queue</strong> · <strong>KaTeX Cloze</strong> · <strong>Offline PWA</strong> · <strong>+10,300 Solved Drills</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -1429,6 +1504,7 @@
               ${att ? `<div class="sol-drawer" style="margin-top:8px;padding:10px 12px;">
                 <div><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> &nbsp;|&nbsp; ${renderRich(q.sol)}</div>
                 ${q.tr ? `<div class="sol-trick" style="margin-top:6px;"><strong>Trick:</strong> ${renderInline(q.tr)}</div>` : ""}
+                ${!att.correct ? renderErrorTagRow(q.id) : ""}
               </div>` : ""}
             </div>`;
         }).join("")}
@@ -1549,6 +1625,7 @@
                       <div class="c100-sol-box">
                         <div><strong>Answer Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> &nbsp;|&nbsp; ${renderRich(q.sol)}</div>
                         ${q.tr ? `<div class="sol-trick" style="margin-top:5px;"><strong>Shortcut:</strong> ${renderInline(q.tr)}</div>` : ""}
+                        ${att && !att.correct ? renderErrorTagRow(q.id) : ""}
                       </div>` : ""}
                   </article>`;
               }).join("") : `<div class="card empty-state">No drills match your current filter/search.</div>`}
@@ -1736,8 +1813,10 @@
       if (!res.attempted) { alert("Select an option or enter a numeric value first."); return; }
       if (!state.cqAttempts) state.cqAttempts = {};
       state.cqAttempts[qid] = { userAns: val, correct: res.correct, ts: Date.now() };
+      if (!res.correct) enrollSRS("q:" + qid, `${active.code} Quiz · ${qObj.ang || active.title}`, qObj.q, "atlas", { topicId: active.id, tab: "quiz" });
       saveState(); render();
     }));
+    bindErrorTagBtns(root);
 
     // v10 Concept 100-Q Solved/Quiz handlers
     const c100Retry = $("#c100RetryLoadBtn");
@@ -1808,6 +1887,7 @@
       if (!res.attempted) { alert("Select an option or enter a numeric value first."); return; }
       if (!state.c100Attempts) state.c100Attempts = {};
       state.c100Attempts[qid] = { userAns: val, correct: res.correct, ts: Date.now() };
+      if (!res.correct) enrollSRS("q:" + qid, `${active.code} Drill · ${qObj.ang || active.title}`, qObj.q, "atlas", { topicId: active.id, tab: "quiz" });
       saveState(); render();
     }));
   }
@@ -1824,27 +1904,64 @@
       return true;
     });
     const masteredCnt = Object.values(state.atlasMastered || {}).filter(Boolean).length;
+    const allSrs = Object.values(state.srs || {}).filter(Boolean);
+    const dueCards = allSrs.filter((c) => c.dueTs <= Date.now()).sort((a, b) => a.dueTs - b.dueTs);
+    const tagEntries = Object.entries(state.errorTags || {});
+    const tagCounts = ERR_REASONS.map(([k, lb]) => [k, lb, tagEntries.filter(([, r]) => r === k).length]);
+    const maxTag = Math.max(1, ...tagCounts.map((r) => r[2]));
 
-    root.innerHTML = `
-      <div class="page-head">
-        <div>
-          <h1>1-Minute Revision Cards (${list.length} / ${ATLAS_TOPICS.length})</h1>
-          <div class="page-sub">Rapid exam-week formula &amp; trap recall across every single GATE 2027 syllabus topic · ${masteredCnt}/${ATLAS_TOPICS.length} mastered</div>
+    let tabBody = "";
+    if (revTab === "due") {
+      const top = dueCards[0];
+      tabBody = `
+        <div class="srs-toolbar">
+          <span><strong>${dueCards.length}</strong> due now · <strong>${allSrs.length}</strong> total cards in SM-2 deck</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" id="enrollStarredBtn">+ Enroll Starred Formulas</button>
+            <button type="button" class="btn btn-sm" id="enrollWeakBtn">+ Enroll Next 5 Unmastered</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="search" class="input" id="revSearchInp" placeholder="Filter formulas..." value="${escHtml(revSearch)}" style="width:200px;" />
-          <label class="btn btn-sm" style="cursor:pointer;">
-            <input type="checkbox" id="revPendChk" ${revOnlyPending ? "checked" : ""} style="accent-color:var(--primary);" />
-            <span>Unmastered Only</span>
-          </label>
-          <button class="btn btn-sm" id="printRevBtn">Print Cheat-Sheet</button>
+        ${top ? `
+          <div class="srs-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="chip chip-primary chip-mono">SM-2 Due · Reps: ${top.reps}</span>
+              <span class="chip chip-neutral chip-mono">Ease: ${top.ease.toFixed(2)} · Prev: ${top.interval}d</span>
+            </div>
+            <h3 style="font-size:19px;margin:10px 0 8px;">${escHtml(top.label)}</h3>
+            ${srsShowAns
+              ? `<div class="srs-ans-box">${renderRich(top.sub || "Review full concept notes & key traps.")}</div>
+                 <div class="srs-grade-row">
+                   <button type="button" class="btn btn-sm chip-error" data-srsg="${escHtml(top.key)}|1">Again (10m)</button>
+                   <button type="button" class="btn btn-sm chip-warning" data-srsg="${escHtml(top.key)}|2">Hard (${Math.max(1, Math.round((top.interval||1)*1.2))}d)</button>
+                   <button type="button" class="btn btn-sm chip-success" data-srsg="${escHtml(top.key)}|3">Good (${top.reps===0?1:(top.reps===1?3:Math.max(4,Math.round(top.interval*top.ease)))}d)</button>
+                   <button type="button" class="btn btn-sm btn-primary" data-srsg="${escHtml(top.key)}|4">Easy (${top.reps===0?4:Math.max(6,Math.round(top.interval*top.ease*1.3))}d)</button>
+                 </div>`
+              : `<button type="button" class="btn btn-primary" id="srsRevealBtn" style="margin-top:8px;">Show Answer / Recall Check</button>`}
+            <div style="margin-top:12px;"><button type="button" class="btn btn-sm" id="srsJumpSrcBtn">Open Source Topic / Q ↗</button></div>
+          </div>` : `<div class="card empty-state"><h3>All caught up! 🎉</h3><p style="margin-top:6px;">Wrong answers enroll automatically — or enroll starred formulas / unmastered topics above.</p></div>`}`;
+    } else if (revTab === "errors") {
+      const totalWrong = Object.values(state.attempts || {}).filter((a) => a && a.checked && !a.correct).length + Object.values(state.cqAttempts || {}).filter((a) => a && !a.correct).length + Object.values(state.c100Attempts || {}).filter((a) => a && !a.correct).length;
+      tabBody = `
+        <div class="card" style="margin-bottom:14px;">
+          <h3 style="font-size:17px;margin-bottom:4px;">Where Marks Actually Leak</h3>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;"><strong>${tagEntries.length}</strong> tagged mistakes of <strong>${totalWrong}</strong> total wrong attempts (tag wrong answers right below any solution drawer!).</div>
+          <svg viewBox="0 0 560 175" class="fc-svg" xmlns="http://www.w3.org/2000/svg">
+            ${tagCounts.map(([, lb, cnt], idx) => {
+              const y = 14 + idx * 31;
+              const bw = Math.round((cnt / maxTag) * 310);
+              return `<text x="6" y="${y + 16}" font-size="12" font-weight="600" fill="var(--text)">${lb}</text>
+                <rect x="148" y="${y}" width="310" height="22" rx="6" fill="var(--surface-mid)"/>
+                <rect x="148" y="${y}" width="${cnt ? Math.max(10, bw) : 0}" height="22" rx="6" fill="${idx===0?'var(--error)':(idx===2?'var(--warning)':'var(--primary)')}"/>
+                <text x="470" y="${y + 16}" font-size="12" font-weight="700" fill="var(--text)">${cnt}</text>`;
+            }).join("")}
+          </svg>
         </div>
-      </div>
-
+        ${tagEntries.length ? `<div class="card"><h4 style="margin-bottom:8px;">Recently Tagged Questions (${tagEntries.length})</h4><div style="display:flex;gap:6px;flex-wrap:wrap;">${tagEntries.slice(0, 40).map(([qid, r]) => `<span class="chip chip-neutral chip-mono">${escHtml(qid)} · ${escHtml(r)}</span>`).join("")}</div></div>` : `<div class="card empty-state">No mistakes tagged yet — get a question wrong and tap <code>Why missed?</code> to track patterns!</div>`}`;
+    } else {
+      tabBody = `
       <div class="cat-pills">
         ${["ALL", ...ATLAS_ORDER].map((c) => `<button class="cat-pill ${revCat === c ? "active" : ""}" data-revcat="${c}">${c}</button>`).join("")}
       </div>
-
       <div class="rev-grid">
         ${list.map((t) => {
           const done = !!(state.atlasMastered && state.atlasMastered[t.id]);
@@ -1869,13 +1986,34 @@
               </div>
             </div>`;
         }).join("")}
+      </div>`;
+    }
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>Revision &amp; Spaced-Repetition Deck (v12)</h1>
+          <div class="page-sub">${dueCards.length} due today · ${tagEntries.length} mistakes tagged · ${masteredCnt}/${ATLAS_TOPICS.length} topics mastered</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          ${revTab === "all" ? `<input type="search" class="input" id="revSearchInp" placeholder="Filter formulas..." value="${escHtml(revSearch)}" style="width:200px;" /><label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="revPendChk" ${revOnlyPending ? "checked" : ""} style="accent-color:var(--primary);" /><span>Unmastered Only</span></label>` : ""}
+          <button class="btn btn-sm" id="printRevBtn">Print Cheat-Sheet</button>
+        </div>
       </div>
+      <div class="atlas-tabs">
+        <button type="button" class="atlas-tab ${revTab==="all"?"active":""}" data-rvtab="all">1. All ${ATLAS_TOPICS.length} Cards</button>
+        <button type="button" class="atlas-tab ${revTab==="due"?"active":""}" data-rvtab="due">2. Daily Due Queue (${dueCards.length})</button>
+        <button type="button" class="atlas-tab ${revTab==="errors"?"active":""}" data-rvtab="errors">3. Error Breakdown (${tagEntries.length})</button>
+      </div>
+      ${tabBody}
     `;
 
+    $$("[data-rvtab]", root).forEach((b) => b.addEventListener("click", () => { revTab = b.dataset.rvtab; srsShowAns = false; render(); }));
     $$("[data-revcat]", root).forEach((b) => b.addEventListener("click", () => { revCat = b.dataset.revcat; render(); }));
-    $("#revPendChk").addEventListener("change", (e) => { revOnlyPending = e.target.checked; render(); });
+    const rp = $("#revPendChk"); if (rp) rp.addEventListener("change", (e) => { revOnlyPending = e.target.checked; render(); });
     $("#printRevBtn").addEventListener("click", () => window.print());
-    $("#revSearchInp").addEventListener("input", (e) => {
+    const rsi = $("#revSearchInp");
+    if (rsi) rsi.addEventListener("input", (e) => {
       revSearch = e.target.value;
       const pos = e.target.selectionStart;
       render();
@@ -1888,6 +2026,29 @@
       saveState(); render();
     }));
     $$("[data-ropen]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.ropen, tab: b.dataset.rtab })));
+    const esb = $("#enrollStarredBtn");
+    if (esb) esb.addEventListener("click", () => {
+      Object.entries(state.formulaStars || {}).filter(([, v]) => v).forEach(([tid]) => {
+        const t = ATLAS_BY_ID.get(tid); const d = ATLAS_DEEP[tid] || {};
+        if (t) enrollSRS("formula:" + tid, `${t.code} Formula · ${t.title}`, d.formulaCard || (t.quickRev || []).join(" · "), "atlas", { topicId: tid, tab: "tutor" });
+      });
+      saveState(); render();
+    });
+    const ewb = $("#enrollWeakBtn");
+    if (ewb) ewb.addEventListener("click", () => {
+      ATLAS_TOPICS.filter((t) => !(state.atlasMastered && state.atlasMastered[t.id])).slice(0, 5).forEach((t) => {
+        const d = ATLAS_DEEP[t.id] || {};
+        enrollSRS("topic:" + t.id, `${t.code} · ${t.title}`, d.formulaCard || (t.quickRev || []).join("\n"), "atlas", { topicId: t.id, tab: "tutor" });
+      });
+      saveState(); render();
+    });
+    const srb = $("#srsRevealBtn"); if (srb) srb.addEventListener("click", () => { srsShowAns = true; render(); });
+    $$("[data-srsg]", root).forEach((b) => b.addEventListener("click", () => {
+      const [key, q] = b.dataset.srsg.split("|");
+      reviewSRS(key, Number(q)); render();
+    }));
+    const sjs = $("#srsJumpSrcBtn");
+    if (sjs && dueCards[0]) sjs.addEventListener("click", () => navigate(dueCards[0].view || "atlas", dueCards[0].opts || {}));
   }
 
   // ========================================================================
@@ -2049,6 +2210,7 @@
               ${att ? `<div class="sol-drawer" style="margin-top:8px;padding:10px 12px;">
                 <div><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> &nbsp;|&nbsp; ${renderRich(q.sol)}</div>
                 ${q.tr ? `<div class="sol-trick" style="margin-top:6px;"><strong>Trick:</strong> ${renderInline(q.tr)}</div>` : ""}
+                ${!att.correct ? renderErrorTagRow(q.id) : ""}
               </div>` : ""}
             </div>`;
         }).join("")}
@@ -2707,7 +2869,7 @@
     const topics = ATLAS_TOPICS.map((t) => ({ kind: "topic", id: t.id, title: `${t.code} · ${t.title}`, sub: `Atlas Topic · ${t.tagline}` }));
     const pats = (GA_MASTER.patterns || []).map((p) => ({ kind: "ga", id: p.id, title: `GA · ${p.title}`, sub: `Pattern · ${p.formula}` }));
     const vizs = ((window.GATE_VISUALS || {}).catalog || []).map(([k, s, l]) => ({ kind: "viz", id: k, sec: s, title: `Sim · ${l.replace(" (NEW)", "")}`, sub: `Visualizer (${s})` }));
-    const svs = [["fd","FD / BCNF Checker"],["bplus","B+ Tree & Disk Block"],["matrix","2×2 / 3×3 Matrix Inspector"],["bayes","Bayes Confusion Tree"]].map(([id, lb]) => ({ kind: "solver", id, title: `Solver · ${lb}`, sub: "Mini-Solver (plug your own numbers)" }));
+    const svs = [["fd","FD / BCNF Checker"],["bplus","B+ Tree & Disk Block"],["matrix","2×2 / 3×3 Matrix Inspector"],["bayes","Bayes Confusion Tree"],["ml","ML Confusion & Ridge/Lasso"],["stats","Normal / CI / Poisson"]].map(([id, lb]) => ({ kind: "solver", id, title: `Solver · ${lb}`, sub: "Mini-Solver (plug your own numbers)" }));
     const cmps = (V11.comparators || []).map((c) => ({ kind: "cmp", id: c.id, sec: c.sec, title: `Compare · ${c.title}`, sub: `Concept Showdown (${c.sec})` }));
     const fcs = ((FLOWCHARTS && FLOWCHARTS.list) || []).map((fc) => ({ kind: "fc", id: fc.id, title: `Flowchart · ${fc.title}`, sub: `Decision Tree (${fc.sec})` }));
     const all = [...views, ...svs, ...cmps, ...fcs, ...topics, ...pats, ...vizs];
@@ -3166,6 +3328,7 @@
               <div><strong>Step-by-Step Solution:</strong> ${renderRich(q.solution)}</div>
               <div style="margin-top:8px;font-size:13px;color:var(--text-muted);"><strong>Pattern Angle:</strong> ${renderInline(q.pattern_angle)}</div>
               <div class="sol-trick"><strong>Hidden Technique / Shortcut:</strong> ${renderInline(q.hidden_trick)}</div>
+              ${!att.correct ? renderErrorTagRow(q.id) : ""}
             </div>
           ` : ""}
 
@@ -3243,6 +3406,7 @@
     if (retryOne) retryOne.addEventListener("click", () => { delete state.attempts[q.id]; draftAns = null; saveState(); render(); });
 
     $("#hintBtn").addEventListener("click", () => { hintStep = (hintStep + 1) % 4; render(); });
+    bindErrorTagBtns(root);
     $("#qBmBtn").addEventListener("click", () => { state.bookmarks[q.id] = !state.bookmarks[q.id]; saveState(); render(); });
     $("#qFlagBtn").addEventListener("click", () => { state.flags[q.id] = !state.flags[q.id]; saveState(); render(); });
     if (noteMatch) $("#jumpNoteFromQ").addEventListener("click", () => navigate("notes", { noteId: noteMatch.id }));
@@ -3326,6 +3490,7 @@
     const res = gradeQuestion(q, val);
     if (!res.attempted) { alert(q.type === "NAT" ? "Enter a numeric answer first." : "Select an option first."); return; }
     state.attempts[q.id] = { userAns: val, correct: res.correct, checked: true, ts: Date.now() };
+    if (!res.correct) enrollSRS("q:" + q.id, `${q.id} · ${q.subtopic}`, q.prompt, "practice", { filter: { section: q.section }, qid: q.id });
     draftAns = null;
     saveState(); render();
   }
