@@ -80,14 +80,14 @@ for (const k of sandbox.GATE_VISUALS.kinds) {
 console.log('Visualizers:', (sandbox.GATE_VISUALS.kinds.length - vizBad.length) + '/' + sandbox.GATE_VISUALS.kinds.length, 'OK');
 if (vizBad.length) { console.error('BAD VISUALIZERS:', vizBad); process.exit(1); }
 
-// Verify zero eval() outside comments in app.js & monitor.js
-for (const f of ['assets/app.js', 'assets/monitor.js', 'assets/visuals.js']) {
+// Verify zero eval() outside comments in app.js, monitor.js, visuals.js, solvers.js
+for (const f of ['assets/app.js', 'assets/monitor.js', 'assets/visuals.js', 'assets/solvers.js', 'assets/flowcharts.js']) {
   const noC = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   if (/\beval\s*\(/.test(noC)) { console.error('ERROR: eval() in', f); process.exit(1); }
 }
 
-// Render every single view inside app.js (12 views in v6!)
-const navBtns = ['dashboard', 'pyq_report', 'visual_lab', 'atlas', 'revision', 'ga_lab', 'formulas', 'notes', 'practice', 'predicted', 'mock', 'roadmap'].map(v => {
+// Render every single view inside app.js (13 views in v11!)
+const navBtns = ['dashboard', 'pyq_report', 'visual_lab', 'solvers', 'atlas', 'revision', 'ga_lab', 'formulas', 'notes', 'practice', 'predicted', 'mock', 'roadmap'].map(v => {
   const b = mkNode('button'); b.dataset.view = v; return b;
 });
 const langBtns = ['en', 'tanglish', 'both'].map(l => {
@@ -174,5 +174,16 @@ if (c100Topics !== 103 || c100Total !== 10300) {
   process.exit(1);
 }
 console.log(`CSS [hidden] & v10 Mobile/C100 guard OK (${c100Topics} topics, ${c100Total.toLocaleString()} Qs)`);
+
+// Verify v11 Solvers mathematical accuracy!
+const fdRes = sandbox.GATE_SOLVERS.solveFD({ attrs: 'C,S,Z', fds: 'CS->Z, Z->C', closureOf: 'CS' });
+const bpRes = sandbox.GATE_SOLVERS.solveBPlus({ B: 4096, P: 6, K: 9, R: 8, N: 100000, Rec: 128 });
+const mxRes = sandbox.GATE_SOLVERS.solveMatrix(2, '4,1,2,3');
+const byRes = sandbox.GATE_SOLVERS.solveBayes({ prev: 0.01, sens: 0.99, spec: 0.99 });
+if (fdRes.highest !== '3NF (fails BCNF)' || bpRes.pInt !== 273 || Math.round(mxRes.det) !== 10 || Math.abs(byRes.ppv - 0.5) > 0.01) {
+  console.error('v11 SOLVER MATH CHECK FAILED:', { fd: fdRes.highest, pInt: bpRes.pInt, det: mxRes.det, ppv: byRes.ppv });
+  process.exit(1);
+}
+console.log(`v11 Solvers math OK: FD=${fdRes.highest} | B+ p=${bpRes.pInt}, m=${bpRes.mLeaf} | 2x2 det=${mxRes.det} | Bayes PPV=${(byRes.ppv*100).toFixed(1)}%`);
 
 console.log('ALL SMOKE TESTS PASSED 100%!');

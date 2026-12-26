@@ -23,6 +23,8 @@
   const SIM_EXAMPLES = window.GATE_SIM_EXAMPLES || {};
   const TOPIC_SIMS = window.GATE_TOPIC_SIMS || {};
   const GA_MASTER = window.GATE_GA_MASTER || { formulaSheet: [], patterns: [], extraQuestions: [] };
+  const V11 = window.GATE_V11_DATA || { comparators: [], derivations: {}, microChecks: {}, solverLinks: {}, roiMeta: {}, flowchartFor: () => "" };
+  const FLOWCHARTS = window.GATE_FLOWCHARTS || null;
   const ATLAS_ORDER = ["PS", "LA", "CO", "PDSA", "DBMS", "ML", "AI", "GA"];
   const ATLAS_TOPICS = ATLAS_ORDER.flatMap((c) => ATLAS_PARTS[c] || []);
   const ATLAS_BY_ID = new Map(ATLAS_TOPICS.map((t) => [t.id, t]));
@@ -195,7 +197,12 @@
     // v7 Formula sheet stars
     formulaStars: {},
     // v10 Concept 100-Q Solved/Quiz progress
-    c100Attempts: {}
+    c100Attempts: {},
+    // v11 Notes Depth, Cloze Active Recall, Personal Margin Notes & Micro Checks
+    noteDepth: "deep",
+    clozeMode: false,
+    personalNotes: {},
+    microAnswers: {}
   });
 
   function loadState() {
@@ -227,7 +234,17 @@
   let currentIdx = 0;
   let palPage = 0;
   const PAL_SIZE = 50;
-  let showHint = false;
+  let hintStep = 0; // v11 3-step progressive hint ladder (0..3)
+  let cqHintStep = {};
+  let solverHubTab = "solvers"; // solvers | compare | flowcharts
+  let solverCmpSec = "ALL";
+  let solverState = {
+    kind: "fd",
+    fd: { attrs: "A,B,C,D", fds: "A->B, B->C, C->D", closureOf: "A" },
+    bplus: { B: 4096, P: 6, K: 9, R: 8, N: 100000, Rec: 128 },
+    matrix: { size: 2, vals: "4,1,2,3" },
+    bayes: { prev: 0.05, sens: 0.92, spec: 0.90 },
+  };
   let draftAns = null;
   let noteSearch = "";
   let resCat = "All";
@@ -592,7 +609,7 @@
           section: "ALL", subtopic: "ALL", type: "ALL", marks: "ALL",
           difficulty: "ALL", status: "ALL", origin: "ALL", search: ""
         }, opts.filter);
-        currentIdx = 0; palPage = 0; draftAns = null; showHint = false;
+        currentIdx = 0; palPage = 0; draftAns = null; hintStep = 0;
       }
       const secMeta = NAME_TO_META[state.filters.section];
       if (secMeta && !loadedCodes.has(secMeta.code)) {
@@ -660,6 +677,7 @@
     if (currentView === "dashboard") renderDashboard(main);
     else if (currentView === "pyq_report") renderPyqReport(main);
     else if (currentView === "visual_lab") renderVisualLab(main);
+    else if (currentView === "solvers") renderSolversHub(main);
     else if (currentView === "atlas") renderAtlas(main);
     else if (currentView === "revision") renderRevision(main);
     else if (currentView === "ga_lab") renderGaLab(main);
@@ -676,6 +694,219 @@
     }
     typesetMath(main);
     updateReadProgress();
+  }
+
+  // ========================================================================
+  // v11 SHARED HELPERS: 3-Step Hint Ladder, Cloze Recall, Notes Toolbar & Extras
+  // ========================================================================
+  function buildHintLadder(q) {
+    const ang = q.pattern_angle || q.ang || q.subtopic || "Identify the exact theorem or definition tested.";
+    const rawSol = String(q.solution || q.sol || "").replace(/```[\s\S]*?```/g, "").trim();
+    const firstPart = rawSol.split(/(?:\.\s+|\n|→|⇒)/)[0] || rawSol;
+    const ansTok = String(q.answer !== undefined ? q.answer : (q.a !== undefined ? q.a : "")).trim();
+    let setup = firstPart.replace(/\s*=\s*-?\d+(?:\.\d+)?%?\s*$/, " = ___").slice(0, 140);
+    if (ansTok && ansTok.length >= 2 && (q.type === "NAT" || q.t === "NAT")) {
+      setup = setup.split(ansTok).join("___");
+    }
+    if (!setup || setup.length < 8) setup = "Write the governing formula first, substitute given values, and check units/bounds.";
+    const tr = q.hidden_trick || q.tr || "Double-check signs, edge cases, and whether the prompt asks for 1M/2M exact rounding.";
+    return [
+      { lbl: "Concept", txt: ang },
+      { lbl: "Setup", txt: setup + (firstPart.length > 140 ? "..." : "") },
+      { lbl: "Trap / Trick", txt: tr },
+    ];
+  }
+
+  function clozeHtml(html) {
+    if (!state.clozeMode || !html) return html;
+    return String(html).replace(/<code class="inline-code">([^<]{1,64})<\/code>/g, (_, inner) =>
+      `<span class="cloze-pill" role="button" tabindex="0" title="Tap to reveal"><span class="cloze-q">?</span><span class="cloze-a">${inner}</span></span>`
+    );
+  }
+
+  function renderV11Toolbar(id, code, tocItems) {
+    const roi = (V11.roiMeta && V11.roiMeta[code]) || { label: "Core ROI", marks: "GATE 2027", mins: 5 };
+    const sl = V11.solverLinks && V11.solverLinks[id];
+    const cmpMatch = (V11.comparators || []).find((c) => (c.topics || []).includes(id) || c.sec === code);
+    const depth = state.noteDepth || "deep";
+    return `
+      <div class="v11-note-bar">
+        <div class="roi-strip">
+          <span class="chip chip-primary chip-mono">${escHtml(roi.label)}</span>
+          <span class="chip chip-neutral chip-mono">⏱ ~${roi.mins} min</span>
+          <span class="chip chip-secondary chip-mono">${escHtml(roi.marks)}</span>
+          ${sl ? `<button type="button" class="btn btn-sm btn-secondary" data-opensolver="${id}">🧮 ${escHtml(sl.label)} →</button>` : ""}
+          ${cmpMatch ? `<button type="button" class="btn btn-sm" data-opencmp="${cmpMatch.sec}">⚖ Compare: ${escHtml(cmpMatch.title.slice(0, 22))}</button>` : ""}
+        </div>
+        <div class="v11-ctrl-row">
+          <div class="depth-toggle" role="group" aria-label="Note Reading Depth">
+            ${[["quick","Quick 30s"],["exam","Exam 5m"],["deep","Deep 15m"]].map(([k, lb]) =>
+              `<button type="button" class="depth-btn ${depth===k?"active":""}" data-depth="${k}">${lb}</button>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${state.clozeMode?"btn-primary":""}" id="clozeToggleBtn">${state.clozeMode ? "Recall Mode: ON" : "Active Recall [?]"}</button>
+            <button type="button" class="btn btn-sm" id="printCramBtn">Print Cram Card</button>
+          </div>
+        </div>
+        ${tocItems.length ? `<div class="mini-toc">${tocItems.map(([tid, lbl]) => `<button type="button" class="mini-toc-btn" data-toc="${tid}">${lbl}</button>`).join("")}</div>` : ""}
+      </div>`;
+  }
+
+  function renderV11Extras(id, code) {
+    const fcId = V11.flowchartFor ? V11.flowchartFor(code, id) : "";
+    const fcHtml = (FLOWCHARTS && fcId) ? FLOWCHARTS.renderCard(fcId) : "";
+    const drv = V11.derivations && V11.derivations[id];
+    const drvHtml = drv ? `
+      <details class="proof-acc depth-deep" id="sec-proof">
+        <summary>📐 ${escHtml(drv.title)} <span class="chip chip-neutral" style="font-size:10px;">Tap Step-by-Step Proof</span></summary>
+        <div class="proof-body">
+          ${drv.steps.map(([st, tx]) => `<div class="proof-step"><strong>${escHtml(st)}</strong><div>${renderInline(tx)}</div></div>`).join("")}
+          <div class="sol-trick" style="margin-top:8px;"><strong>Key Takeaway:</strong> ${renderInline(drv.takeaway)}</div>
+        </div>
+      </details>` : "";
+    const mc = V11.microChecks && V11.microChecks[id];
+    const mcAns = state.microAnswers && state.microAnswers[id];
+    const mcHtml = mc ? `
+      <div class="micro-chk depth-exam" id="sec-micro">
+        <div class="micro-hdr"><span>⚡ Stop &amp; Verify (1-Tap Micro Check)</span>${mcAns !== undefined ? `<span class="chip ${mcAns===mc.a?"chip-success":"chip-error"}">${mcAns===mc.a?"✓ Got it":"✗ Trap!"}</span>` : ""}</div>
+        <div class="micro-q">${renderInline(mc.q)}</div>
+        <div class="micro-opts">
+          ${mc.opts.map((op, i) => `<button type="button" class="btn btn-sm ${mcAns===i?(i===mc.a?"chip-success":"chip-error"):""}" data-micro="${id}|${i}">${renderInline(op)}</button>`).join("")}
+        </div>
+        ${mcAns !== undefined ? `<div class="micro-why">${renderInline(mc.why)}</div>` : ""}
+      </div>` : "";
+    const savedNote = (state.personalNotes && state.personalNotes[id]) || "";
+    const marginHtml = `
+      <div class="margin-note-box" id="sec-mynote">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <strong style="font-size:12.5px;">📝 My Personal Shortcut / Margin Note</strong>
+          <span id="marginSaveStatus" style="font-size:10.5px;color:var(--text-faint);">Auto-saved locally · included in Export &amp; Print</span>
+        </div>
+        <textarea class="input margin-note-ta" id="marginNoteArea" data-noteid="${escHtml(id)}" rows="2" placeholder="Jot your own memory hook, Tanglish shortcut, or mistake to avoid on exam day...">${escHtml(savedNote)}</textarea>
+      </div>`;
+    return { fcHtml, drvHtml, mcHtml, marginHtml };
+  }
+
+  function bindV11Events(root, id) {
+    $$("[data-depth]", root).forEach((b) => b.addEventListener("click", () => {
+      state.noteDepth = b.dataset.depth; saveState(); render();
+    }));
+    const cb = $("#clozeToggleBtn", root);
+    if (cb) cb.addEventListener("click", () => { state.clozeMode = !state.clozeMode; saveState(); render(); });
+    $$(".cloze-pill", root).forEach((p) => {
+      const flip = () => p.classList.toggle("revealed");
+      p.addEventListener("click", flip);
+      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    });
+    const pcb = $("#printCramBtn", root);
+    if (pcb) pcb.addEventListener("click", () => {
+      document.body.classList.add("print-cram");
+      const cleanup = () => { document.body.classList.remove("print-cram"); window.removeEventListener("afterprint", cleanup); };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-cram"), 800);
+    });
+    $$("[data-toc]", root).forEach((b) => b.addEventListener("click", () => {
+      const el = document.getElementById(b.dataset.toc);
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+    $$("[data-opensolver]", root).forEach((b) => b.addEventListener("click", () => {
+      const sl = V11.solverLinks && V11.solverLinks[b.dataset.opensolver];
+      if (!sl) return;
+      solverHubTab = "solvers";
+      solverState.kind = sl.solver;
+      if (sl.preset) solverState[sl.solver] = Object.assign({}, solverState[sl.solver], sl.preset);
+      navigate("solvers");
+    }));
+    $$("[data-opencmp]", root).forEach((b) => b.addEventListener("click", () => {
+      solverHubTab = "compare"; solverCmpSec = b.dataset.opencmp || "ALL"; navigate("solvers");
+    }));
+    $$("[data-micro]", root).forEach((b) => b.addEventListener("click", () => {
+      const [mid, idx] = b.dataset.micro.split("|");
+      if (!state.microAnswers) state.microAnswers = {};
+      state.microAnswers[mid] = Number(idx);
+      saveState(); render();
+    }));
+    const ta = $("#marginNoteArea", root);
+    if (ta) ta.addEventListener("input", () => {
+      if (!state.personalNotes) state.personalNotes = {};
+      state.personalNotes[id] = ta.value;
+      saveState();
+      const st = $("#marginSaveStatus", root);
+      if (st) st.textContent = "Saved ✓";
+    });
+  }
+
+  // ========================================================================
+  // VIEW 2B: GATE MINI-SOLVERS, CONCEPT SHOWDOWNS & DECISION FLOWCHARTS (v11)
+  // ========================================================================
+  function renderSolversHub(root) {
+    const cmps = (V11.comparators || []).filter((c) => solverCmpSec === "ALL" || c.sec === solverCmpSec);
+    const fcs = (FLOWCHARTS && FLOWCHARTS.list) || [];
+    let body = "";
+    if (solverHubTab === "solvers") {
+      body = `<div id="solverMountBox"></div>`;
+    } else if (solverHubTab === "compare") {
+      const secs = ["ALL", "PS", "LA", "PDSA", "DBMS", "ML", "AI"];
+      body = `
+        <div class="cat-pills">${secs.map((s) => `<button type="button" class="cat-pill ${solverCmpSec===s?"active":""}" data-cmpsec="${s}">${s==="ALL"?"All (10)":s}</button>`).join("")}</div>
+        <div class="cmp-grid">
+          ${cmps.map((c) => `
+            <article class="cmp-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h3 style="font-size:16px;">${escHtml(c.title)}</h3>
+                <span class="chip chip-primary chip-mono">${c.sec}</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" style="font-size:12.5px;">
+                  <thead><tr><th style="width:24%;">Dimension</th><th>${escHtml(c.left)}</th><th>${escHtml(c.right)}</th></tr></thead>
+                  <tbody>${c.rows.map((r) => `<tr><td><strong>${renderInline(r[0])}</strong></td><td>${renderInline(r[1])}</td><td>${renderInline(r[2])}</td></tr>`).join("")}</tbody>
+                </table>
+              </div>
+              <div class="sol-trick" style="margin-top:8px;"><strong>Exam Trap:</strong> ${renderInline(c.trap)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                ${(c.topics || []).map((tid) => `<button type="button" class="btn btn-sm" data-jumptopic="${tid}">Open ${escHtml(tid)} ↗</button>`).join("")}
+              </div>
+            </article>`).join("")}
+        </div>`;
+    } else {
+      body = fcs.map((fc) => FLOWCHARTS.renderCard(fc.id)).join("");
+    }
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1>GATE Mini-Solvers, Showdowns &amp; Flowcharts (v11)</h1>
+          <div class="page-sub">Plug in your own numbers (FD/BCNF, B+ Tree, 2×2/3×3 Matrix, Bayes Tree) · 10 Confusable Concept Showdowns · 5 Decision Flowcharts</div>
+        </div>
+      </div>
+      <div class="atlas-tabs">
+        <button type="button" class="atlas-tab ${solverHubTab==="solvers"?"active":""}" data-shab="solvers">1. Mini-Solvers (4)</button>
+        <button type="button" class="atlas-tab ${solverHubTab==="compare"?"active":""}" data-shab="compare">2. Concept Showdowns (10)</button>
+        <button type="button" class="atlas-tab ${solverHubTab==="flowcharts"?"active":""}" data-shab="flowcharts">3. Decision Flowcharts (5)</button>
+      </div>
+      ${body}`;
+
+    $$("[data-shab]", root).forEach((b) => b.addEventListener("click", () => { solverHubTab = b.dataset.shab; render(); }));
+    $$("[data-cmpsec]", root).forEach((b) => b.addEventListener("click", () => { solverCmpSec = b.dataset.cmpsec; render(); }));
+    $$("[data-jumptopic]", root).forEach((b) => b.addEventListener("click", () => navigate("atlas", { topicId: b.dataset.jumptopic, tab: "tutor" })));
+    if (solverHubTab === "solvers" && window.GATE_SOLVERS) {
+      const mountBox = $("#solverMountBox", root);
+      const rerenderSolver = (st, focusId) => {
+        solverState = st;
+        window.GATE_SOLVERS.mount(mountBox, solverState, rerenderSolver);
+        if (focusId) {
+          const el = mountBox.querySelector(focusId);
+          if (el) {
+            el.focus();
+            if (el.setSelectionRange && el.type === "text") {
+              const len = el.value.length;
+              el.setSelectionRange(len, len);
+            }
+          }
+        }
+      };
+      window.GATE_SOLVERS.mount(mountBox, solverState, rerenderSolver);
+    }
   }
 
   // ========================================================================
@@ -734,8 +965,8 @@
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>GATE DA 2027 Studio — AIR-1 Edition (v10)</h1>
-          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>+10,300 Concept Solved Q&amp;As (103×100)</strong> · <strong>70 Live Simulators (26 PRO!)</strong> · <strong>Full Mobile Responsive</strong> · YouTube Playlists · KaTeX Sheet · <strong>10K + 1K</strong> Qs</div>
+          <h1>GATE DA 2027 Studio — AIR-1 Edition (v11)</h1>
+          <div class="page-sub">Sun, Feb 14, 2027 (IITM) · <strong>4 Mini-Solvers</strong> · <strong>10 Concept Showdowns</strong> · <strong>5 Flowcharts</strong> · <strong>3-Depth &amp; Cloze Notes</strong> · <strong>3-Step Hints</strong> · <strong>+10,300 Solved Drills</strong> · <strong>70 Live Labs</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="exportProgressBtn">Export Progress</button>
@@ -782,6 +1013,7 @@
           <div class="hero-actions">
             <button class="btn hero-btn-light" id="openPyqHeroBtn">PYQ Hardness (24–26) →</button>
             <button class="btn hero-btn-outline" id="openVizHeroBtn">Visual Lab (70 Sims)</button>
+            <button class="btn hero-btn-outline" id="openSolversHeroBtn">Mini-Solvers &amp; Compare</button>
             <button class="btn hero-btn-outline" id="openAtlasHeroBtn">Visual Atlas + Tanglish (103)</button>
             <button class="btn hero-btn-outline" id="openGaHeroBtn">GA Lab (18 FS · 550Q)</button>
             <button class="btn hero-btn-outline" id="openPredBtn">Live Exam Center (6 Sets)</button>
@@ -841,6 +1073,7 @@
     );
     $("#openPyqHeroBtn").addEventListener("click", () => navigate("pyq_report"));
     $("#openVizHeroBtn").addEventListener("click", () => navigate("visual_lab"));
+    const osv = $("#openSolversHeroBtn"); if (osv) osv.addEventListener("click", () => navigate("solvers"));
     $("#openAtlasHeroBtn").addEventListener("click", () => navigate("atlas"));
     $("#openGaHeroBtn").addEventListener("click", () => navigate("ga_lab"));
     $("#openFormulasHeroBtn").addEventListener("click", () => navigate("formulas"));
@@ -940,6 +1173,8 @@
       v6.commonMistakeFix || "Compare standard formula assumptions with edge cases before submitting!",
     ];
 
+    const activeV11 = renderV11Extras(active.id, active.code);
+    const curDepth = state.noteDepth || "deep";
     let tabBody = "";
     if (atlasTab === "tutor") {
       tabBody = `
@@ -949,21 +1184,21 @@
           <div class="study-step-pill" data-stepgo="quiz"><span class="study-step-num">3</span><span>Test ${cqs.length} Concept Qs</span></div>
         </div>
         ${v6.analogy ? `
-          <section class="analogy-box">
+          <section class="analogy-box" id="sec-tldr">
             <div class="block-hdr"><span>Everyday Visual Analogy (v6 Mental Model)</span><span class="chip chip-primary" style="font-size:10px;">Remember Forever</span></div>
-            ${lm !== "tanglish" ? `<p>${renderInline(v6.analogy)}</p>` : ""}
-            ${lm !== "en" && v6.tanglishAnalogy ? `<div class="analogy-tanglish"><strong>Tanglish Hook:</strong> ${renderInline(v6.tanglishAnalogy)}</div>` : ""}
+            ${lm !== "tanglish" ? `<p>${clozeHtml(renderInline(v6.analogy))}</p>` : ""}
+            ${lm !== "en" && v6.tanglishAnalogy ? `<div class="analogy-tanglish"><strong>Tanglish Hook:</strong> ${clozeHtml(renderInline(v6.tanglishAnalogy))}</div>` : ""}
           </section>` : ""}
         ${v6.commonMistakeFix ? `
           <div class="mistake-fix-box">
-            <strong>Mindset Flip (Exam-Hall Save):</strong> ${renderInline(v6.commonMistakeFix)}
+            <strong>Mindset Flip (Exam-Hall Save):</strong> ${clozeHtml(renderInline(v6.commonMistakeFix))}
           </div>` : ""}
         ${lm !== "en" && deep.tanglish ? `
-          <section class="tanglish-box">
+          <section class="tanglish-box depth-exam">
             <div class="block-hdr"><span>Tanglish Intuition (Simple Explanation)</span><span class="chip chip-tertiary" style="font-size:10px;">EN | Tanglish | Both</span></div>
-            <p>${renderInline(deep.tanglish)}</p>
+            <p>${clozeHtml(renderInline(deep.tanglish))}</p>
           </section>` : ""}
-        <div class="purpose-grid">
+        <div class="purpose-grid depth-exam">
           <div class="purpose-card p-why">
             <h4>Why Does This Exist? (Purpose)</h4>
             <p>${renderInline(active.purpose)}</p>
@@ -974,16 +1209,16 @@
           </div>
         </div>
         ${deep.career ? `
-          <div class="career-box">
+          <div class="career-box depth-deep">
             <h4>Career, Production &amp; Interview Impact</h4>
             <p>${renderInline(deep.career)}</p>
           </div>` : ""}
         ${lm !== "tanglish" ? `
-          <section class="playbook-block b-examples">
+          <section class="playbook-block b-examples depth-exam">
             <div class="block-hdr">Visual Intuition (Plain English First)</div>
             <p>${renderInline(active.intuition)}</p>
           </section>` : ""}
-        <div class="viz-box" id="atlasVizCard">
+        <div class="viz-box depth-exam" id="atlasVizCard">
           <div class="viz-hdr">
             <span>${curSimMeta && curSimMeta[2].includes("(PRO)") ? "★ PRO Realistic Animated Lab" : "Interactive Concept Visualizer"}</span>
             <span class="chip chip-primary chip-mono">${escHtml(active.code)} · ${mappedSims.length} lab${mappedSims.length===1?"":"s"}</span>
@@ -1000,35 +1235,39 @@
             <div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Case</strong>${escHtml(curCmp[1])}</div>
           </div>
         </div>
-        ${renderPlaylistDeck(active.code)}
+        ${activeV11.fcHtml ? `<div class="depth-exam" id="sec-chart">${activeV11.fcHtml}</div>` : ""}
+        ${activeV11.mcHtml}
+        <div class="depth-deep">${renderPlaylistDeck(active.code)}</div>
         ${(deep.deepPoints || []).length ? `
-          <section class="playbook-block b-terms">
+          <section class="playbook-block b-terms depth-deep">
             <div class="block-hdr">Deep Key Points, Proofs &amp; Subtle Distinctions</div>
-            <ul class="deep-list">${deep.deepPoints.map((dp) => `<li>${renderInline(dp)}</li>`).join("")}</ul>
+            <ul class="deep-list">${deep.deepPoints.map((dp) => `<li>${clozeHtml(renderInline(dp))}</li>`).join("")}</ul>
           </section>` : ""}
+        ${activeV11.drvHtml}
         ${(extra.extraPoints || []).length ? `
-          <section class="playbook-block b-angles">
+          <section class="playbook-block b-angles depth-deep">
             <div class="block-hdr">Advanced Exam-Hall Mastery Notes (v5)</div>
-            <ul class="deep-list">${extra.extraPoints.map((ep) => `<li>${renderInline(ep)}</li>`).join("")}</ul>
+            <ul class="deep-list">${extra.extraPoints.map((ep) => `<li>${clozeHtml(renderInline(ep))}</li>`).join("")}</ul>
           </section>` : ""}
-        <section class="playbook-block b-theory">
+        <section class="playbook-block b-theory" id="sec-theory">
           <div class="block-hdr">Complete Revision Theory &amp; Formulas</div>
-          ${renderRich(active.theory)}
+          ${clozeHtml(renderRich(active.theory))}
         </section>
         ${deep.formulaCard ? `
-          <div class="formula-card-box">
+          <div class="formula-card-box" id="sec-formula">
             <div class="formula-card-lbl">One-Line Exam Formula Card</div>
-            <div>${escHtml(deep.formulaCard)}</div>
+            <div>${clozeHtml(`<code class="inline-code">${escHtml(deep.formulaCard)}</code>`)}</div>
           </div>` : ""}
         ${(extra.checklist || []).length ? `
-          <div class="chk-list-box">
+          <div class="chk-list-box" id="sec-traps">
             <h4>Before You Submit Your Answer — Anti-Error Checklist</h4>
-            <ul>${extra.checklist.map((ck) => `<li>${renderInline(ck)}</li>`).join("")}</ul>
+            <ul>${extra.checklist.map((ck) => `<li>${clozeHtml(renderInline(ck))}</li>`).join("")}</ul>
           </div>` : ""}
         <section class="playbook-block b-tricks">
           <div class="block-hdr">1-Minute Quick Revision Card</div>
-          <ul>${(active.quickRev || []).map((r) => `<li>${renderInline(r)}</li>`).join("")}</ul>
+          <ul>${(active.quickRev || []).map((r) => `<li>${clozeHtml(renderInline(r))}</li>`).join("")}</ul>
         </section>
+        ${activeV11.marginHtml}
       `;
     } else if (atlasTab === "examples") {
       tabBody = `
@@ -1115,10 +1354,11 @@
                   <span class="chip chip-tertiary chip-mono">${q.m}M</span>
                   <span class="chip chip-neutral">${escHtml(q.ang)}</span>
                 </div>
-                ${att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<button class="btn btn-sm btn-primary" data-cqchk="${q.id}">Check</button>`}
+                ${att ? `<span class="chip ${att.correct?"chip-success":"chip-error"}">${att.correct?"✓ Correct":"✗ Wrong"}</span>` : `<div style="display:flex;gap:5px;"><button class="btn btn-sm" data-cqhint="${q.id}">Hint ${(cqHintStep[q.id]||0)}/3</button><button class="btn btn-sm btn-primary" data-cqchk="${q.id}">Check</button></div>`}
               </div>
               <div class="q-prompt" style="margin-bottom:8px;font-size:14px;">${renderRich(q.q)}</div>
               ${ansHtml}
+              ${!att && (cqHintStep[q.id]||0) > 0 ? `<div class="hint-ladder">${buildHintLadder(q).slice(0, cqHintStep[q.id]).map((h, hi) => `<div class="hint-step"><strong>Hint ${hi+1} (${h.lbl}):</strong> ${renderInline(h.txt)}</div>`).join("")}</div>` : ""}
               ${att ? `<div class="sol-drawer" style="margin-top:8px;padding:10px 12px;">
                 <div><strong>Key:</strong> <code class="inline-code">${escHtml(fmtAnswerKey(q))}</code> &nbsp;|&nbsp; ${renderRich(q.sol)}</div>
                 ${q.tr ? `<div class="sol-trick" style="margin-top:6px;"><strong>Trick:</strong> ${renderInline(q.tr)}</div>` : ""}
@@ -1280,7 +1520,7 @@
           ${outlineHtml}
         </aside>
 
-        <article class="reader-card">
+        <article class="reader-card" data-depth="${curDepth}">
           <div class="reader-inner" style="max-width:78ch;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="chip chip-primary chip-mono">${active.code}</span>
@@ -1290,6 +1530,18 @@
             <div class="atlas-syllabus-pill"><strong>Official Syllabus:</strong> "${escHtml(active.syllabusQuote)}"</div>
             <h2 class="reader-title" style="margin-top:10px;">${escHtml(active.title)}</h2>
             <p style="color:var(--text-muted);font-size:14.5px;margin:0 0 12px;">${renderInline(active.tagline)}</p>
+
+            ${atlasTab === "tutor" ? renderV11Toolbar(active.id, active.code, [
+              ...(v6.analogy ? [["sec-tldr", "TL;DR"]] : []),
+              ["atlasVizCard", "Visual Lab"],
+              ...(activeV11.fcHtml ? [["sec-chart", "Flowchart"]] : []),
+              ...(activeV11.mcHtml ? [["sec-micro", "Quick Check"]] : []),
+              ["sec-theory", "Theory"],
+              ...(deep.formulaCard ? [["sec-formula", "Formula"]] : []),
+              ...(activeV11.drvHtml ? [["sec-proof", "Proof"]] : []),
+              ...((extra.checklist||[]).length ? [["sec-traps", "Traps"]] : []),
+              ["sec-mynote", "My Note"],
+            ]) : ""}
 
             <div class="reader-toolbar" style="margin-bottom:14px;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1402,6 +1654,12 @@
     $$("[data-cqnat]", root).forEach((inp) => inp.addEventListener("input", (e) => {
       cqDraft[inp.dataset.cqnat] = e.target.value;
     }));
+    $$("[data-cqhint]", root).forEach((b) => b.addEventListener("click", () => {
+      const qid = b.dataset.cqhint;
+      cqHintStep[qid] = ((cqHintStep[qid] || 0) + 1) % 4;
+      render();
+    }));
+    bindV11Events(root, active.id);
     $$("[data-cqchk]", root).forEach((b) => b.addEventListener("click", () => {
       const qid = b.dataset.cqchk;
       const qObj = cqs.find((x) => x.id === qid);
@@ -2367,7 +2625,8 @@
     const views = [
       ["dashboard", "Study Dashboard", "View · KPIs & mastery overview"],
       ["pyq_report", "PYQ Hardness Report (2024–2026)", "View · Charts, cutoffs & PYQ comparison"],
-      ["visual_lab", "Interactive Visual Lab (44 Sims)", "View · Live animations & sliders"],
+      ["visual_lab", "Interactive Visual Lab (70 Sims)", "View · 26 PRO realistic animated labs"],
+      ["solvers", "GATE Mini-Solvers, Showdowns & Flowcharts", "View · FD/BCNF, B+ Tree, Matrix, Bayes + 10 Pairs"],
       ["atlas", "Visual Concept Atlas (103 Topics)", "View · Analogies, Tanglish & concept graph"],
       ["revision", "1-Minute Revision Cards", "View · Printable formula grid"],
       ["ga_lab", "GA Master Lab (18 FS · 52P · 550Q)", "View · General Aptitude hub"],
@@ -2381,7 +2640,10 @@
     const topics = ATLAS_TOPICS.map((t) => ({ kind: "topic", id: t.id, title: `${t.code} · ${t.title}`, sub: `Atlas Topic · ${t.tagline}` }));
     const pats = (GA_MASTER.patterns || []).map((p) => ({ kind: "ga", id: p.id, title: `GA · ${p.title}`, sub: `Pattern · ${p.formula}` }));
     const vizs = ((window.GATE_VISUALS || {}).catalog || []).map(([k, s, l]) => ({ kind: "viz", id: k, sec: s, title: `Sim · ${l.replace(" (NEW)", "")}`, sub: `Visualizer (${s})` }));
-    const all = [...views, ...topics, ...pats, ...vizs];
+    const svs = [["fd","FD / BCNF Checker"],["bplus","B+ Tree & Disk Block"],["matrix","2×2 / 3×3 Matrix Inspector"],["bayes","Bayes Confusion Tree"]].map(([id, lb]) => ({ kind: "solver", id, title: `Solver · ${lb}`, sub: "Mini-Solver (plug your own numbers)" }));
+    const cmps = (V11.comparators || []).map((c) => ({ kind: "cmp", id: c.id, sec: c.sec, title: `Compare · ${c.title}`, sub: `Concept Showdown (${c.sec})` }));
+    const fcs = ((FLOWCHARTS && FLOWCHARTS.list) || []).map((fc) => ({ kind: "fc", id: fc.id, title: `Flowchart · ${fc.title}`, sub: `Decision Tree (${fc.sec})` }));
+    const all = [...views, ...svs, ...cmps, ...fcs, ...topics, ...pats, ...vizs];
     const hits = !q ? [...views, ...vizs.slice(0, 8), ...topics.slice(0, 8)] : all.filter((it) => `${it.title} ${it.sub} ${it.id}`.toLowerCase().includes(q));
     return hits.slice(0, 28);
   }
@@ -2411,6 +2673,9 @@
     else if (it.kind === "topic") navigate("atlas", { topicId: it.id, tab: "tutor" });
     else if (it.kind === "ga") { gaLabTab = "patterns"; gaPatCat = "ALL"; gaPatSearch = ""; gaOpenViz[it.id] = true; navigate("ga_lab"); }
     else if (it.kind === "viz") { vizCat = "ALL"; vizSearch = ""; vizOpenMap[it.id] = true; navigate("visual_lab"); }
+    else if (it.kind === "solver") { solverHubTab = "solvers"; solverState.kind = it.id; navigate("solvers"); }
+    else if (it.kind === "cmp") { solverHubTab = "compare"; solverCmpSec = it.sec || "ALL"; navigate("solvers"); }
+    else if (it.kind === "fc") { solverHubTab = "flowcharts"; navigate("solvers"); }
   }
 
   function openCmdPalette() {
@@ -2464,6 +2729,8 @@
     const noteSimKind = (TOPIC_SIMS[active.id] && TOPIC_SIMS[active.id][0]) || noteSimFallback[active.code] || "";
     const noteV6 = ATLAS_V6[active.id] || {};
     const nSimOpen = !!noteOpenSim[active.id];
+    const noteV11 = renderV11Extras(active.id, active.code);
+    const noteDepth = state.noteDepth || "deep";
 
     root.innerHTML = `
       <div class="page-head">
@@ -2485,7 +2752,7 @@
           ${outlineHtml}
         </aside>
 
-        <article class="reader-card">
+        <article class="reader-card" data-depth="${noteDepth}">
           <div class="reader-inner">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="chip chip-primary chip-mono">${active.code}</span>
@@ -2496,6 +2763,16 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${active.tags.map((t) => `<span class="chip chip-tertiary">${escHtml(t)}</span>`).join("")}
             </div>
+            ${renderV11Toolbar(active.id, active.code, [
+              ...(noteV6.analogy ? [["sec-ntldr", "TL;DR"]] : []),
+              ...(noteV11.fcHtml ? [["sec-chart", "Flowchart"]] : []),
+              ...(noteV11.mcHtml ? [["sec-micro", "Quick Check"]] : []),
+              ["sec-ntheory", "Theory"],
+              ["sec-nexamples", "Examples"],
+              ...(noteV11.drvHtml ? [["sec-proof", "Proof"]] : []),
+              ["sec-nangles", "Angles & Tricks"],
+              ["sec-mynote", "My Note"],
+            ])}
 
             <div class="reader-toolbar">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -2511,28 +2788,31 @@
               <button class="btn btn-sm btn-primary" id="practiceConceptBtn">Drill ${active.code} (1,250 Qs) →</button>
             </div>
 
-            ${noteV6.analogy ? `<div class="note-tldr-strip"><strong>Quick Friendly Picture:</strong> ${renderInline(noteV6.analogy)}${noteV6.commonMistakeFix ? `<div style="margin-top:4px;"><strong>Exam-Hall Save:</strong> ${renderInline(noteV6.commonMistakeFix)}</div>` : ""}</div>` : ""}
+            ${noteV6.analogy ? `<div class="note-tldr-strip" id="sec-ntldr"><strong>Quick Friendly Picture:</strong> ${clozeHtml(renderInline(noteV6.analogy))}${noteV6.commonMistakeFix ? `<div style="margin-top:4px;"><strong>Exam-Hall Save:</strong> ${clozeHtml(renderInline(noteV6.commonMistakeFix))}</div>` : ""}</div>` : ""}
             ${nSimOpen && noteSimKind ? `<div class="note-sim-drawer"><div class="viz-hdr"><span>★ Inline PRO Interactive Simulator</span><span class="chip chip-primary chip-mono">${escHtml(noteSimKind)}</span></div><div id="noteSimMount"></div>${SIM_EXAMPLES[noteSimKind] ? `<div class="sim-compare-grid" style="margin-top:8px;"><div class="sim-cmp-box sim-cmp-std"><strong>Standard Example</strong>${escHtml(SIM_EXAMPLES[noteSimKind][0])}</div><div class="sim-cmp-box sim-cmp-twist"><strong>Twist / Trap Example</strong>${escHtml(SIM_EXAMPLES[noteSimKind][1])}</div></div>` : ""}</div>` : ""}
 
-            ${renderPlaylistDeck(active.code)}
+            <div class="depth-deep">${renderPlaylistDeck(active.code)}</div>
+            ${noteV11.fcHtml ? `<div class="depth-exam" id="sec-chart">${noteV11.fcHtml}</div>` : ""}
+            ${noteV11.mcHtml}
 
-            <section class="playbook-block b-theory">
+            <section class="playbook-block b-theory" id="sec-ntheory">
               <div class="block-hdr">1. Core Theory &amp; Formulas</div>
-              ${renderRich(active.theory)}
+              ${clozeHtml(renderRich(active.theory))}
             </section>
-            <section class="playbook-block b-examples">
+            ${noteV11.drvHtml}
+            <section class="playbook-block b-examples depth-exam" id="sec-nexamples">
               <div class="block-hdr">2. Worked Examples (Step-by-Step)</div>
-              <ul>${active.examples.map((ex) => `<li>${renderInline(ex)}</li>`).join("")}</ul>
+              <ul>${active.examples.map((ex) => `<li>${clozeHtml(renderInline(ex))}</li>`).join("")}</ul>
             </section>
-            <section class="playbook-block b-angles">
+            <section class="playbook-block b-angles depth-exam" id="sec-nangles">
               <div class="block-hdr">3. All Exam Angles (How IITs Twist This)</div>
-              <ul>${active.angles.map((ag) => `<li>${renderInline(ag)}</li>`).join("")}</ul>
+              <ul>${active.angles.map((ag) => `<li>${clozeHtml(renderInline(ag))}</li>`).join("")}</ul>
             </section>
             <section class="playbook-block b-tricks">
               <div class="block-hdr">4. Hidden Techniques &amp; Speed Shortcuts</div>
-              <ul>${active.tricks.map((tr) => `<li>${renderInline(tr)}</li>`).join("")}</ul>
+              <ul>${active.tricks.map((tr) => `<li>${clozeHtml(renderInline(tr))}</li>`).join("")}</ul>
             </section>
-            <section class="playbook-block b-terms">
+            <section class="playbook-block b-terms depth-deep">
               <div class="block-hdr">5. Look-Alike Terms Decoder</div>
               <table class="data-table">
                 <thead><tr><th>Term A</th><th>Term B</th><th>Exact Difference / Trap</th></tr></thead>
@@ -2541,12 +2821,13 @@
                     <tr>
                       <td><strong>${renderInline(row[0])}</strong></td>
                       <td><strong>${renderInline(row[1])}</strong></td>
-                      <td>${renderInline(row[2])}</td>
+                      <td>${clozeHtml(renderInline(row[2]))}</td>
                     </tr>
                   `).join("")}
                 </tbody>
               </table>
             </section>
+            ${noteV11.marginHtml}
 
             ${matchingLinks.length ? `
               <div class="inline-res-strip">
@@ -2593,6 +2874,7 @@
     );
     if (prevC) $("#prevNoteBtn").addEventListener("click", () => { state.lastNoteId = prevC.id; saveState(); render(); window.scrollTo(0, 0); });
     if (nextC) $("#nextNoteBtn").addEventListener("click", () => { state.lastNoteId = nextC.id; saveState(); render(); window.scrollTo(0, 0); });
+    bindV11Events(root, active.id);
   }
 
   // ========================================================================
@@ -2796,7 +3078,7 @@
               ${checked
                 ? `<button class="btn" id="retryOneBtn">Try Again</button>`
                 : `<button class="btn btn-primary" id="checkBtn">Check Answer</button><button class="btn" id="clearAnsBtn">Clear</button>`}
-              <button class="btn btn-sm ${showHint ? "active-toggle" : ""}" id="hintBtn">${showHint ? "Hide Hint" : "Pattern Angle Hint"}</button>
+              <button class="btn btn-sm ${hintStep > 0 ? "active-toggle" : ""}" id="hintBtn">${hintStep === 0 ? "Hint Ladder (0/3)" : (hintStep < 3 ? `Next Hint (${hintStep}/3)` : "Hide Hints (3/3)")}</button>
               ${noteMatch ? `<button class="btn btn-sm btn-ghost" id="jumpNoteFromQ">Concept Notes ↗</button>` : ""}
             </div>
             <div class="q-actions-group">
@@ -2805,7 +3087,7 @@
             </div>
           </div>
 
-          ${showHint ? `<div class="hint-drawer"><strong>Exam Pattern Angle:</strong> ${renderInline(q.pattern_angle)}</div>` : ""}
+          ${hintStep > 0 ? `<div class="hint-ladder">${buildHintLadder(q).slice(0, hintStep).map((h, hi) => `<div class="hint-step"><strong>Hint ${hi+1} (${h.lbl}):</strong> ${renderInline(h.txt)}</div>`).join("")}</div>` : ""}
 
           ${checked ? `
             <div class="sol-drawer">
@@ -2862,7 +3144,7 @@
     bindBankBannerBtns(secMeta);
     $("#resetFiltersTop").addEventListener("click", () => {
       state.filters = defaultState().filters;
-      currentIdx = 0; palPage = 0; draftAns = null; showHint = false;
+      currentIdx = 0; palPage = 0; draftAns = null; hintStep = 0;
       applyFilters(); render();
     });
 
@@ -2892,7 +3174,7 @@
     const retryOne = $("#retryOneBtn");
     if (retryOne) retryOne.addEventListener("click", () => { delete state.attempts[q.id]; draftAns = null; saveState(); render(); });
 
-    $("#hintBtn").addEventListener("click", () => { showHint = !showHint; render(); });
+    $("#hintBtn").addEventListener("click", () => { hintStep = (hintStep + 1) % 4; render(); });
     $("#qBmBtn").addEventListener("click", () => { state.bookmarks[q.id] = !state.bookmarks[q.id]; saveState(); render(); });
     $("#qFlagBtn").addEventListener("click", () => { state.flags[q.id] = !state.flags[q.id]; saveState(); render(); });
     if (noteMatch) $("#jumpNoteFromQ").addEventListener("click", () => navigate("notes", { noteId: noteMatch.id }));
@@ -2927,7 +3209,7 @@
           state.filters[key] = e.target.value;
           clearTimeout(searchDebounce);
           searchDebounce = setTimeout(() => {
-            currentIdx = 0; palPage = 0; draftAns = null; showHint = false;
+            currentIdx = 0; palPage = 0; draftAns = null; hintStep = 0;
             applyFilters(); saveState(); render();
             const inp = $("#fSearch");
             if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
@@ -2938,7 +3220,7 @@
       el.addEventListener("change", async (e) => {
         state.filters[key] = e.target.value;
         if (resetSub) state.filters.subtopic = "ALL";
-        currentIdx = 0; palPage = 0; draftAns = null; showHint = false;
+        currentIdx = 0; palPage = 0; draftAns = null; hintStep = 0;
         if (key === "section" && e.target.value !== "ALL") {
           const meta = NAME_TO_META[e.target.value];
           if (meta && !loadedCodes.has(meta.code)) {
@@ -2966,7 +3248,7 @@
     if (idx < 0 || idx >= filteredQs.length) return;
     currentIdx = idx;
     palPage = Math.floor(idx / PAL_SIZE);
-    draftAns = null; showHint = false;
+    draftAns = null; hintStep = 0;
     state.lastQid = filteredQs[idx].id;
     saveState(); render();
   }
@@ -4344,7 +4626,7 @@
       const k = e.key.toLowerCase();
       if (k === "arrowright") goQ(currentIdx + 1);
       else if (k === "arrowleft") goQ(currentIdx - 1);
-      else if (k === "h") { showHint = !showHint; render(); }
+      else if (k === "h") { hintStep = (hintStep + 1) % 4; render(); }
       else if (k === "b") { state.bookmarks[q.id] = !state.bookmarks[q.id]; saveState(); render(); }
       else if (k === "enter") checkCurrent(q);
       else if (["1", "2", "3", "4"].includes(k) && q.type !== "NAT" && !(state.attempts[q.id] && state.attempts[q.id].checked)) {

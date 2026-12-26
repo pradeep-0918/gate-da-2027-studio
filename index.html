@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GATE DA 2027 Studio v10 — +10,300 Concept Solved Q&amp;As, 70 Animated Labs &amp; Mobile Responsive</title>
+  <title>GATE DA 2027 Studio v11 — Mini-Solvers, Concept Showdowns, 3-Depth Cloze Notes &amp; 10,300 Solved Q&amp;As</title>
   <meta name="description" content="Free open-source GATE DA (Data Science &amp; AI) 2027 preparation hub: Official 2024–2026 PYQ Hardness Report, 70 animated visualizers (26 PRO), 103 syllabus topics with 10,300 extra solved Q&amp;As (100 per concept), Tanglish &amp; concept graph, Live Exam Center, GA Master Lab (18 FS, 52 patterns, 550 Qs), and 10,000 verified MCQ/MSQ/NAT questions — fully mobile responsive." />
   <meta name="keywords" content="GATE DA, GATE DA 2027, Data Science and AI, GATE DA preparation, GATE DA practice questions, GATE DA notes, GATE DA mock test, GATE DA formula sheet, GATE General Aptitude, GATE DA Tanglish, IIT Madras GATE DA 2027" />
   <meta name="author" content="pradeep-0918" />
@@ -64,7 +64,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="assets/styles.css?v=10" />
+  <link rel="stylesheet" href="assets/styles.css?v=11" />
 </head>
 <body>
   <!-- Reading Progress Bar (scroll-linked on Atlas / Notes / PYQ Report) -->
@@ -92,7 +92,7 @@
           <div class="brand-mark">DA</div>
           <div>
             <div class="brand-title">GATE DA 2027</div>
-            <div class="brand-sub">103×100 Q&amp;As &amp; Labs v10</div>
+            <div class="brand-sub">Solvers &amp; Pro Notes v11</div>
           </div>
         </div>
         <button class="cmd-trigger" id="cmdOpenBtn" type="button" title="Jump to any topic, pattern, visualizer, or view (Ctrl+K)">
@@ -114,6 +114,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <span>Visual Lab</span>
             <span class="nav-badge nav-badge-hot" id="navVizBadge">70</span>
+          </button>
+          <button class="nav-btn" data-view="solvers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+            <span>Solvers &amp; Compare</span>
+            <span class="nav-badge nav-badge-hot">4+10</span>
           </button>
           <button class="nav-btn" data-view="atlas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
@@ -255,7 +260,7 @@
     <div class="cmd-card" role="dialog" aria-label="Quick Jump Command Palette">
       <div class="cmd-input-row">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="cmdInput" placeholder="Search 12 views, 103 syllabus topics, 52 GA patterns, 70 visualizers..." autocomplete="off" />
+        <input type="text" id="cmdInput" placeholder="Search 13 views, 4 solvers, 10 showdowns, 103 topics, 70 sims..." autocomplete="off" />
         <button class="btn btn-sm btn-ghost" id="cmdCloseBtn" type="button">Esc</button>
       </div>
       <div id="cmdResults" class="cmd-results"></div>
@@ -267,54 +272,57 @@
     </div>
   </div>
 
-  <!-- Fast Core Bundles (10K bank, 1K predictable pool & 10.3K concept packs lazy-load dynamically; ?v=10 busts stale cache!) -->
-  <script src="assets/monitor.js?v=10"></script>
-  <script src="data/questions_all.js?v=10"></script>
-  <script src="data/notes_all.js?v=10"></script>
-  <script src="data/atlas/ps.js?v=10"></script>
-  <script src="data/atlas/la.js?v=10"></script>
-  <script src="data/atlas/co.js?v=10"></script>
-  <script src="data/atlas/pdsa.js?v=10"></script>
-  <script src="data/atlas/dbms.js?v=10"></script>
-  <script src="data/atlas/ml.js?v=10"></script>
-  <script src="data/atlas/ai.js?v=10"></script>
-  <script src="data/atlas/ga.js?v=10"></script>
-  <script src="data/atlas_deep/ps.js?v=10"></script>
-  <script src="data/atlas_deep/la.js?v=10"></script>
-  <script src="data/atlas_deep/co.js?v=10"></script>
-  <script src="data/atlas_deep/pdsa.js?v=10"></script>
-  <script src="data/atlas_deep/dbms.js?v=10"></script>
-  <script src="data/atlas_deep/ml.js?v=10"></script>
-  <script src="data/atlas_deep/ai.js?v=10"></script>
-  <script src="data/atlas_deep/ga.js?v=10"></script>
-  <script src="data/atlas_deep_v5/ps.js?v=10"></script>
-  <script src="data/atlas_deep_v5/la.js?v=10"></script>
-  <script src="data/atlas_deep_v5/co.js?v=10"></script>
-  <script src="data/atlas_deep_v5/pdsa.js?v=10"></script>
-  <script src="data/atlas_deep_v5/dbms.js?v=10"></script>
-  <script src="data/atlas_deep_v5/ml.js?v=10"></script>
-  <script src="data/atlas_deep_v5/ai.js?v=10"></script>
-  <script src="data/atlas_deep_v5/ga.js?v=10"></script>
-  <script src="data/atlas_v6/ps.js?v=10"></script>
-  <script src="data/atlas_v6/la.js?v=10"></script>
-  <script src="data/atlas_v6/co.js?v=10"></script>
-  <script src="data/atlas_v6/pdsa.js?v=10"></script>
-  <script src="data/atlas_v6/dbms.js?v=10"></script>
-  <script src="data/atlas_v6/ml.js?v=10"></script>
-  <script src="data/atlas_v6/ai.js?v=10"></script>
-  <script src="data/atlas_v6/ga.js?v=10"></script>
-  <script src="data/ga_master.js?v=10"></script>
-  <script src="data/concept_questions.js?v=10"></script>
-  <script src="data/predicted_2027.js?v=10"></script>
-  <script src="data/pyq_report.js?v=10"></script>
-  <script src="data/playlists.js?v=10"></script>
-  <script src="data/formula_sheets.js?v=10"></script>
-  <script src="data/sim_examples.js?v=10"></script>
-  <script src="data/topic_sims.js?v=10"></script>
-  <script src="data/resources.js?v=10"></script>
-  <script src="assets/visuals.js?v=10"></script>
-  <script src="assets/sim_v8.js?v=10"></script>
-  <script src="assets/sim_v9.js?v=10"></script>
-  <script src="assets/app.js?v=10"></script>
+  <!-- Fast Core Bundles (10K bank, 1K predictable pool & 10.3K concept packs lazy-load dynamically; ?v=11 busts stale cache!) -->
+  <script src="assets/monitor.js?v=11"></script>
+  <script src="data/questions_all.js?v=11"></script>
+  <script src="data/notes_all.js?v=11"></script>
+  <script src="data/atlas/ps.js?v=11"></script>
+  <script src="data/atlas/la.js?v=11"></script>
+  <script src="data/atlas/co.js?v=11"></script>
+  <script src="data/atlas/pdsa.js?v=11"></script>
+  <script src="data/atlas/dbms.js?v=11"></script>
+  <script src="data/atlas/ml.js?v=11"></script>
+  <script src="data/atlas/ai.js?v=11"></script>
+  <script src="data/atlas/ga.js?v=11"></script>
+  <script src="data/atlas_deep/ps.js?v=11"></script>
+  <script src="data/atlas_deep/la.js?v=11"></script>
+  <script src="data/atlas_deep/co.js?v=11"></script>
+  <script src="data/atlas_deep/pdsa.js?v=11"></script>
+  <script src="data/atlas_deep/dbms.js?v=11"></script>
+  <script src="data/atlas_deep/ml.js?v=11"></script>
+  <script src="data/atlas_deep/ai.js?v=11"></script>
+  <script src="data/atlas_deep/ga.js?v=11"></script>
+  <script src="data/atlas_deep_v5/ps.js?v=11"></script>
+  <script src="data/atlas_deep_v5/la.js?v=11"></script>
+  <script src="data/atlas_deep_v5/co.js?v=11"></script>
+  <script src="data/atlas_deep_v5/pdsa.js?v=11"></script>
+  <script src="data/atlas_deep_v5/dbms.js?v=11"></script>
+  <script src="data/atlas_deep_v5/ml.js?v=11"></script>
+  <script src="data/atlas_deep_v5/ai.js?v=11"></script>
+  <script src="data/atlas_deep_v5/ga.js?v=11"></script>
+  <script src="data/atlas_v6/ps.js?v=11"></script>
+  <script src="data/atlas_v6/la.js?v=11"></script>
+  <script src="data/atlas_v6/co.js?v=11"></script>
+  <script src="data/atlas_v6/pdsa.js?v=11"></script>
+  <script src="data/atlas_v6/dbms.js?v=11"></script>
+  <script src="data/atlas_v6/ml.js?v=11"></script>
+  <script src="data/atlas_v6/ai.js?v=11"></script>
+  <script src="data/atlas_v6/ga.js?v=11"></script>
+  <script src="data/ga_master.js?v=11"></script>
+  <script src="data/concept_questions.js?v=11"></script>
+  <script src="data/predicted_2027.js?v=11"></script>
+  <script src="data/pyq_report.js?v=11"></script>
+  <script src="data/playlists.js?v=11"></script>
+  <script src="data/formula_sheets.js?v=11"></script>
+  <script src="data/sim_examples.js?v=11"></script>
+  <script src="data/topic_sims.js?v=11"></script>
+  <script src="data/v11_tools.js?v=11"></script>
+  <script src="data/resources.js?v=11"></script>
+  <script src="assets/visuals.js?v=11"></script>
+  <script src="assets/sim_v8.js?v=11"></script>
+  <script src="assets/sim_v9.js?v=11"></script>
+  <script src="assets/flowcharts.js?v=11"></script>
+  <script src="assets/solvers.js?v=11"></script>
+  <script src="assets/app.js?v=11"></script>
 </body>
 </html>

@@ -1891,3 +1891,173 @@ html.dark .sim-pro-badge { background: #ADC8F5; color: #0D2542; }
 @media print {
   .nav-backdrop, .c100-mode-toggle, .c100-toolbar, .c100-pager { display: none !important; }
 }
+
+/* ==========================================================================
+   v11 MINI-SOLVERS, SHOWDOWNS, FLOWCHARTS, 3-DEPTH/CLOZE NOTES & HINT LADDER
+   ========================================================================== */
+/* Depth reading modes on .reader-card */
+.reader-card[data-depth="quick"] .depth-exam,
+.reader-card[data-depth="quick"] .depth-deep { display: none !important; }
+.reader-card[data-depth="exam"] .depth-deep { display: none !important; }
+
+.v11-note-bar {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 11px 13px; margin: 10px 0 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-low); border: 1px solid var(--border-subtle);
+}
+.roi-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v11-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.depth-toggle {
+  display: inline-flex; padding: 3px; border-radius: var(--radius-md);
+  background: var(--surface-mid); border: 1px solid var(--border); gap: 2px;
+}
+.depth-btn {
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 11.5px; font-weight: 600; padding: 5px 10px;
+  border-radius: var(--radius-sm); cursor: pointer;
+}
+.depth-btn.active { background: var(--primary); color: var(--on-primary); }
+
+.mini-toc {
+  display: flex; gap: 5px; overflow-x: auto; flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: thin;
+}
+.mini-toc-btn {
+  flex: 0 0 auto; border: 1px solid var(--border-subtle); background: var(--surface-lowest);
+  color: var(--primary); font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 99px; cursor: pointer; white-space: nowrap;
+}
+.mini-toc-btn:hover { background: var(--primary-tint); border-color: var(--primary); }
+
+/* Active Recall Cloze pills */
+.cloze-pill {
+  display: inline-flex; align-items: center; cursor: pointer;
+  padding: 1px 7px; border-radius: 5px; font-family: var(--font-mono); font-size: 0.9em;
+  background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary);
+  vertical-align: baseline; user-select: none;
+}
+.cloze-pill .cloze-a { display: none; }
+.cloze-pill.revealed {
+  background: var(--success-container); color: var(--on-success-container);
+  border-color: var(--success);
+}
+.cloze-pill.revealed .cloze-q { display: none; }
+.cloze-pill.revealed .cloze-a { display: inline; }
+
+/* Foldable Step-by-Step Proof Accordions */
+.proof-acc {
+  border: 1px solid var(--border); border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg); background: var(--surface-lowest);
+  margin: 12px 0; overflow: hidden;
+}
+.proof-acc summary {
+  padding: 11px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  background: var(--primary-tint); color: var(--on-primary-tint); list-style: none;
+}
+.proof-acc summary::-webkit-details-marker { display: none; }
+.proof-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.proof-step {
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  background: var(--surface-low); border-left: 3px solid var(--primary);
+}
+.proof-step strong { display: block; font-size: 11.5px; color: var(--primary); margin-bottom: 2px; }
+
+/* Inline 1-Tap Micro Check */
+.micro-chk {
+  border: 1.5px solid var(--warning); border-left: 4px solid var(--warning);
+  border-radius: var(--radius-lg); background: var(--tertiary-container);
+  color: var(--on-tertiary-container); padding: 12px 14px; margin: 12px 0;
+}
+.micro-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+.micro-q { font-size: 13.2px; font-weight: 500; margin-bottom: 8px; }
+.micro-opts { display: flex; gap: 7px; flex-wrap: wrap; }
+.micro-why { margin-top: 8px; font-size: 12.2px; line-height: 1.45; }
+
+/* Personal Margin Note Box */
+.margin-note-box {
+  margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--primary); background: var(--surface-low);
+}
+.margin-note-ta { width: 100%; resize: vertical; font-size: 13px; line-height: 1.45; }
+
+/* Progressive 3-Step Hint Ladder */
+.hint-ladder { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.hint-step {
+  padding: 8px 11px; border-radius: var(--radius-md);
+  background: var(--tertiary-container); color: var(--on-tertiary-container);
+  border-left: 3px solid var(--warning); font-size: 12.6px; line-height: 1.45;
+}
+
+/* Mini-Solvers, Showdowns & Decision Flowcharts */
+.solver-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.solver-card {
+  background: var(--surface-lowest); border: 1px solid var(--border);
+  border-top: 3px solid var(--primary); border-radius: var(--radius-lg); padding: 16px 18px;
+}
+.solver-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.solver-form {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+.solver-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.solver-kpi-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px;
+}
+.solver-kpi {
+  padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--primary-tint); color: var(--on-primary-tint);
+  border: 1px solid var(--border-subtle);
+}
+.solver-kpi span { display: block; font-size: 11px; opacity: 0.85; }
+.solver-kpi strong { font-family: var(--font-mono); font-size: 15px; display: block; margin-top: 2px; word-break: break-word; }
+.solver-trace {
+  padding: 11px 13px; border-radius: var(--radius-md); background: var(--surface-low);
+  border: 1px solid var(--border-subtle); font-size: 12.6px; line-height: 1.55;
+}
+.solver-trace ol { margin: 4px 0 0; padding-left: 18px; }
+.mat-mini { border-collapse: collapse; margin-top: 4px; font-family: var(--font-mono); font-size: 12px; }
+.mat-mini td { border: 1px solid var(--border); padding: 4px 8px; text-align: right; background: var(--surface-lowest); }
+
+.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cmp-card {
+  background: var(--surface-lowest); border: 1px solid var(--border);
+  border-top: 3px solid var(--primary); border-radius: var(--radius-lg); padding: 14px 16px;
+}
+.fc-card {
+  background: var(--surface-lowest); border: 1px solid var(--border);
+  border-left: 4px solid var(--success); border-radius: var(--radius-lg);
+  padding: 14px 16px; margin: 14px 0;
+}
+.fc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.fc-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.fc-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center; }
+.fc-svg { width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; }
+
+@media (max-width: 960px) {
+  .solver-kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .cmp-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .solver-form { grid-template-columns: 1fr; }
+  .solver-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .solver-tabs > * { flex: 0 0 auto; white-space: nowrap; }
+  .depth-toggle { width: 100%; }
+  .depth-btn { flex: 1; text-align: center; min-height: 36px; }
+  .solver-kpi-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .solver-kpi-row { grid-template-columns: 1fr; }
+}
+
+/* Condensed 1-Page Print Cram Card mode */
+@media print {
+  .v11-note-bar, .micro-chk, .proof-acc summary .chip, .solver-presets { display: none !important; }
+  body.print-cram .depth-exam,
+  body.print-cram .depth-deep,
+  body.print-cram .yt-deck,
+  body.print-cram .connect-chips,
+  body.print-cram .study-steps-bar { display: none !important; }
+  body.print-cram .reader-card { padding: 8px !important; }
+  body.print-cram .margin-note-box { border-style: solid !important; }
+}
